@@ -51,7 +51,16 @@ function mount(...nodes) {
   closeModal();
   // 연습·세트 문항 화면은 화면 높이에 고정, 나머지 안내 화면은 스크롤 가능
   app.classList.toggle('exam-layout', nodes.some((n) => n.classList && n.classList.contains('exam-bar')));
-  app.replaceChildren(...(storageWarning ? [el('div', { class: 'banner', role: 'alert' }, storageWarning)] : []), ...nodes);
+  const banners = [];
+  if (storageWarning) banners.push(storageWarning);
+  // 링크의 응시자 번호(?id=)와 이 기기에서 진행 중·종료된 응시자가 다르면 진행자에게 알림
+  const linkId = (new URLSearchParams(location.search).get('id') || '').trim().toUpperCase();
+  if (rec && linkId && linkId !== rec.examineeId) {
+    banners.push(rec.phase === 'done'
+      ? `진행자: 링크의 응시자 번호는 ${linkId}이지만, 이 기기에는 ${rec.examineeId}의 종료 화면이 열려 있습니다. ${rec.examineeId}의 파일을 저장한 뒤 '다음 응시자 준비'를 2초 누르세요.`
+      : `진행자: 링크의 응시자 번호는 ${linkId}이지만, 이 기기에서 ${rec.examineeId}의 응시가 진행 중이라 이어서 보여 줍니다.`);
+  }
+  app.replaceChildren(...banners.map((b) => el('div', { class: 'banner', role: 'alert' }, b)), ...nodes);
 }
 
 /** 밀리초 → "mm:ss" */
