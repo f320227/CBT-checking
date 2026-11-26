@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildReplay, buildTimelines, recordsAt, stateAt, alertsUntil, formatClock } from '../src/replay.js';
-import { Recorder } from '../src/recorder.js';
+import { Recorder, indexItems } from '../src/recorder.js';
 import { parseCSV } from '../src/csv.js';
 import { runEngine } from '../src/engine.js';
 
@@ -61,8 +61,8 @@ test('⑧ 합성 데이터 리플레이: 판단 보류 → 단계 변화 순서�
 
 test('⑧-2 응시 화면이 만든 이벤트로 리플레이하면 최종 기록이 responses 파일과 같다 (재방문·답 변경·복원 포함)', () => {
   const clock = { t: 1_700_000_000_000 };
-  const items = { X: ['X1', 'X2', 'X3', 'X4', 'X5', 'X6', 'X7', 'X8'], Y: ['Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6', 'Y7', 'Y8'] };
-  let rec = new Recorder({ examinee_id: 'P05', seat_id: 'A-05', order: ['X', 'Y'], itemsBySet: items, timeLimitMs: 1_200_000, now: () => clock.t });
+  const items = indexItems(JSON.parse(fs.readFileSync(path.join(ROOT, 'items/items.json'), 'utf8'))).itemsBySet; // 세트당 10문항
+  let rec = new Recorder({ examinee_id: 'P05', seat_id: 'A-05', order: ['X', 'Y'], itemsBySet: items, timeLimitMs: config.exam.time_limit_min * 60000, now: () => clock.t });
   rec.startPractice(); rec.endPractice(); rec.startSet();
   const step = (ms) => { clock.t += ms; };
   step(30_000); rec.selectOption(2); rec.next();
@@ -73,10 +73,10 @@ test('⑧-2 응시 화면이 만든 이벤트로 리플레이하면 최종 기�
   const backup = rec.toBackup(); step(60_000);
   rec = Recorder.restore(backup, { now: () => clock.t }); // 새로고침
   step(9_000); rec.selectOption(5); rec.goTo(3);
-  for (let i = 3; i < 8; i += 1) { step(15_000 + i * 1000); if (i % 2) rec.selectOption(1); if (i < 7) rec.next(); }
+  for (let i = 3; i < 10; i += 1) { step(15_000 + i * 1000); if (i % 2) rec.selectOption(1); if (i < 9) rec.next(); }
   rec.submitSet();
   rec.startSet();
-  for (let i = 0; i < 8; i += 1) { step(50_000); rec.selectOption(2); if (i < 7) rec.next(); }
+  for (let i = 0; i < 10; i += 1) { step(50_000); rec.selectOption(2); if (i < 9) rec.next(); }
   rec.submitSet();
 
   const responses = parseCSV(rec.exportFiles()[0].text);
@@ -87,9 +87,9 @@ test('⑧-2 응시 화면이 만든 이벤트로 리플레이하면 최종 기�
   const a = Object.fromEntries(responses.map((r) => [key(r), `${r.answer}/${r.time_sec}`]));
   const b = Object.fromEntries(rebuilt.map((r) => [key(r), `${r.answer}/${r.time_sec}`]));
   assert.deepEqual(b, a);
-  // 손 계산: X2 첫 방문 41.5 + 0.5 = 42초, 재방문 5초 → 47초 (답은 마지막에 고른 3)
-  assert.equal(a['X|X2'], '3/47.000');
-  // X3: 첫 방문 12.345초 + 재방문(20초 + 가림 4초 + 1초 = 25초, 백업 시점) + 닫혀 있던 60초 제외 + 복원 후 9초 = 46.345초
-  assert.equal(a['X|X3'], '5/46.345');
-  console.log(`    responses와 리플레이 최종 기록 16문항 일치 (예: X2 = ${a['X|X2']}, X3 = ${a['X|X3']})`);
+  // 손 계산: X02 첫 방문 41.5 + 0.5 = 42초, 재방문 5초 → 47초 (답은 마지막에 고른 3)
+  assert.equal(a['X|X02'], '3/47.000');
+  // X03: 첫 방문 12.345초 + 재방문(20초 + 가림 4초 + 1초 = 25초, 백업 시점) + 닫혀 있던 60초 제외 + 복원 후 9초 = 46.345초
+  assert.equal(a['X|X03'], '5/46.345');
+  console.log(`    responses와 리플레이 최종 기록 20문항 일치 (예: X02 = ${a['X|X02']}, X03 = ${a['X|X03']})`);
 });

@@ -1,98 +1,122 @@
 [
-  {
-    "set_id": "X",
-    "item_id": "X1",
-    "points": null,
-    "image": "items/images/X1.png"
-  },
-  {
-    "set_id": "X",
-    "item_id": "X2",
-    "points": null,
-    "image": "items/images/X2.png"
-  },
-  {
-    "set_id": "X",
-    "item_id": "X3",
-    "points": null,
-    "image": "items/images/X3.png"
-  },
-  {
-    "set_id": "X",
-    "item_id": "X4",
-    "points": null,
-    "image": "items/images/X4.png"
-  },
-  {
-    "set_id": "X",
-    "item_id": "X5",
-    "points": null,
-    "image": "items/images/X5.png"
-  },
-  {
-    "set_id": "X",
-    "item_id": "X6",
-    "points": null,
-    "image": "items/images/X6.png"
-  },
-  {
-    "set_id": "X",
-    "item_id": "X7",
-    "points": null,
-    "image": "items/images/X7.png"
-  },
-  {
-    "set_id": "X",
-    "item_id": "X8",
-    "points": null,
-    "image": "items/images/X8.png"
-  },
-  {
-    "set_id": "Y",
-    "item_id": "Y1",
-    "points": null,
-    "image": "items/images/Y1.png"
-  },
-  {
-    "set_id": "Y",
-    "item_id": "Y2",
-    "points": null,
-    "image": "items/images/Y2.png"
-  },
-  {
-    "set_id": "Y",
-    "item_id": "Y3",
-    "points": null,
-    "image": "items/images/Y3.png"
-  },
-  {
-    "set_id": "Y",
-    "item_id": "Y4",
-    "points": null,
-    "image": "items/images/Y4.png"
-  },
-  {
-    "set_id": "Y",
-    "item_id": "Y5",
-    "points": null,
-    "image": "items/images/Y5.png"
-  },
-  {
-    "set_id": "Y",
-    "item_id": "Y6",
-    "points": null,
-    "image": "items/images/Y6.png"
-  },
-  {
-    "set_id": "Y",
-    "item_id": "Y7",
-    "points": null,
-    "image": "items/images/Y7.png"
-  },
-  {
-    "set_id": "Y",
-    "item_id": "Y8",
-    "points": null,
-    "image": "items/images/Y8.png"
-  }
+ {
+  "set_id": "X",
+  "item_id": "X01",
+  "points": 2,
+  "image": "items/X01.png"
+ },
+ {
+  "set_id": "X",
+  "item_id": "X02",
+  "points": 2,
+  "image": "items/X02.png"
+ },
+ {
+  "set_id": "X",
+  "item_id": "X03",
+  "points": 2,
+  "image": "items/X03.png"
+ },
+ {
+  "set_id": "X",
+  "item_id": "X04",
+  "points": 3,
+  "image": "items/X04.png"
+ },
+ {
+  "set_id": "X",
+  "item_id": "X05",
+  "points": 3,
+  "image": "items/X05.png"
+ },
+ {
+  "set_id": "X",
+  "item_id": "X06",
+  "points": 3,
+  "image": "items/X06.png"
+ },
+ {
+  "set_id": "X",
+  "item_id": "X07",
+  "points": 3,
+  "image": "items/X07.png"
+ },
+ {
+  "set_id": "X",
+  "item_id": "X08",
+  "points": 3,
+  "image": "items/X08.png"
+ },
+ {
+  "set_id": "X",
+  "item_id": "X09",
+  "points": 3,
+  "image": "items/X09.png"
+ },
+ {
+  "set_id": "X",
+  "item_id": "X10",
+  "points": 3,
+  "image": "items/X10.png"
+ },
+ {
+  "set_id": "Y",
+  "item_id": "Y01",
+  "points": 2,
+  "image": "items/Y01.png"
+ },
+ {
+  "set_id": "Y",
+  "item_id": "Y02",
+  "points": 2,
+  "image": "items/Y02.png"
+ },
+ {
+  "set_id": "Y",
+  "item_id": "Y03",
+  "points": 2,
+  "image": "items/Y03.png"
+ },
+ {
+  "set_id": "Y",
+  "item_id": "Y04",
+  "points": 3,
+  "image": "items/Y04.png"
+ },
+ {
+  "set_id": "Y",
+  "item_id": "Y05",
+  "points": 3,
+  "image": "items/Y05.png"
+ },
+ {
+  "set_id": "Y",
+  "item_id": "Y06",
+  "points": 3,
+  "image": "items/Y06.png"
+ },
+ {
+  "set_id": "Y",
+  "item_id": "Y07",
+  "points": 3,
+  "image": "items/Y07.png"
+ },
+ {
+  "set_id": "Y",
+  "item_id": "Y08",
+  "points": 3,
+  "image": "items/Y08.png"
+ },
+ {
+  "set_id": "Y",
+  "item_id": "Y09",
+  "points": 3,
+  "image": "items/Y09.png"
+ },
+ {
+  "set_id": "Y",
+  "item_id": "Y10",
+  "points": 3,
+  "image": "items/Y10.png"
+ }
 ]

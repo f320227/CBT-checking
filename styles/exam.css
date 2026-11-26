@@ -37,6 +37,10 @@
   flex: 1; min-height: 0; width: 100%; position: relative;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
 }
+.img-error {
+  position: absolute; inset: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; background: #fde8e8; border: 2px dashed #c43c3c; border-radius: var(--radius); color: #7a1c1c; font-size: 18px;
+}
 .question img {
   position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px);
   object-fit: contain; -webkit-user-drag: none;

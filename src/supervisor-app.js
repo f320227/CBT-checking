@@ -7,7 +7,7 @@
 // =============================================================================
 import { runEngine, METRIC_INFO, formatMetric } from './engine.js';
 import { parseCSV } from './csv.js';
-import { RESPONSE_COLUMNS, EVENT_COLUMNS } from './recorder.js';
+import { RESPONSE_COLUMNS, EVENT_COLUMNS, isAppCheckId } from './recorder.js';
 import { buildReplay, stateAt, alertsUntil, recordsAt, formatClock } from './replay.js';
 
 // -----------------------------------------------------------------------------
@@ -121,6 +121,16 @@ function bindInputs() {
     });
   }
   $('btn-sample').addEventListener('click', loadSample);
+  $('btn-sample-ref').addEventListener('click', async () => {
+    S.error = '';
+    try {
+      files.reference = readTable('reference', 'sample_synthetic_reference_responses.csv', await fetchText('data/sample_synthetic_reference_responses.csv'));
+      $('f-reference').value = '';
+    } catch (err) {
+      S.error = `합성 기준 데이터를 불러오지 못했습니다: ${err.message}`;
+    }
+    recompute();
+  });
   $('btn-clear').addEventListener('click', () => {
     files.responses = []; files.events = []; files.reference = null; files.answerKey = null; files.aiLibrary = null;
     for (const id of ['f-responses', 'f-events', 'f-reference', 'f-answer-key', 'f-ai']) $(id).value = '';
@@ -276,13 +286,28 @@ function renderFileSlots() {
   }
 }
 
+/** 불러온 응시 기록·이벤트 중 앱 점검용(T로 시작) 응시자 번호 */
+function appCheckIds() {
+  const ids = new Set();
+  for (const t of [...files.responses, ...files.events]) {
+    for (const r of t.rows) if (isAppCheckId(r.examinee_id)) ids.add(String(r.examinee_id).trim());
+  }
+  return [...ids].sort();
+}
+
 function renderTopNotices() {
   const synthetic = allTables().some((t) => t.synthetic);
+  const checkIds = appCheckIds();
   $('synthetic-badge').hidden = !synthetic;
+  $('appcheck-badge').hidden = checkIds.length === 0;
   const box = $('notices');
   box.replaceChildren();
   const notices = [];
+  if (checkIds.length) notices.push(`앱 점검용 기록(${checkIds.join(', ')})을 불러온 상태입니다. 실험 데이터가 아닙니다.`);
   if (synthetic) notices.push('합성 데이터(테스트용)를 불러온 상태입니다. 실제 응시 기록이 아닙니다.');
+  if (synthetic && files.reference && files.reference.synthetic && files.responses.some((t) => !t.synthetic)) {
+    notices.push('기준 그룹 기록이 합성 데이터(테스트용)이므로, 단계와 기준값은 앱 동작 확인용입니다.');
+  }
   if (S.final) notices.push(...S.final.dashboard.notices);
   for (const n of notices) box.append(el('p', {}, `⚠ ${n}`));
   if (S.final && S.final.warnings.length) {
@@ -337,7 +362,7 @@ function seatCell(seatId, sessions) {
   return el('button', { class: 'seat', type: 'button', onclick: () => openDetail(seatId) },
     el('span', { class: 'seat-id' }, seatId),
     sessions.map((s) => el('span', { class: `sess ${(STAGE_STYLE[s.stage] || STAGE_STYLE['판단 보류']).cls}` },
-      el('span', { class: 'who' }, `${s.examinee_id} · 세트 ${s.set_id}`),
+      el('span', { class: 'who' }, `${s.examinee_id} · 세트 ${s.set_id}`, isAppCheckId(s.examinee_id) ? el('span', { class: 'check-tag' }, '앱 점검용') : null),
       stageBadge(s.stage),
       el('span', { class: 'hits' }, s.result ? `해당 ${s.hit_count}/3` : '끝난 문항 0'))));
 }
@@ -395,7 +420,7 @@ function renderDetail() {
 
   const content = [
     el('div', { class: 'row', style: 'justify-content: space-between' },
-      el('h2', {}, `좌석 ${s.seat_id} · ${s.examinee_id} · 세트 ${s.set_id}`),
+      el('h2', {}, `좌석 ${s.seat_id} · ${s.examinee_id} · 세트 ${s.set_id}`, isAppCheckId(s.examinee_id) ? el('span', { class: 'check-tag' }, '앱 점검용 기록') : null),
       el('button', { onclick: closeDetail }, '닫기')),
   ];
   if (list.length > 1) {

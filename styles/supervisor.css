@@ -10,6 +10,14 @@
   padding: 8px 14px; border-radius: 8px; background: #fff4d6; border: 2px solid #c98a00;
   color: #6b4a00; font-weight: 700;
 }
+.appcheck-badge {
+  padding: 8px 14px; border-radius: 8px; background: #e6eef9; border: 2px solid #1f5fae; color: #123c6e; font-weight: 700;
+}
+.check-tag {
+  display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  background: #e6eef9; color: #123c6e; border: 1px solid #1f5fae; vertical-align: middle;
+}
+button.small { min-height: 44px; font-size: 14px; padding: 0 12px; }
 .notices { margin: 12px 24px 0; padding: 10px 16px; background: #fff4d6; border: 1px solid #e6c46a; border-radius: 8px; }
 .notices p { margin: 4px 0; }
 

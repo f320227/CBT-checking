@@ -4,14 +4,14 @@
 // =============================================================================
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Recorder, parseOrder, RESPONSE_COLUMNS } from '../src/recorder.js';
+import fs from 'node:fs';
+import { Recorder, parseOrder, RESPONSE_COLUMNS, indexItems } from '../src/recorder.js';
 import { parseCSV } from '../src/csv.js';
 
-const ITEMS = {
-  X: ['X1', 'X2', 'X3', 'X4', 'X5', 'X6', 'X7', 'X8'],
-  Y: ['Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6', 'Y7', 'Y8'],
-};
-const LIMIT = 20 * 60 * 1000;
+// 실제 문항 설정(items/items.json, 세트당 10문항)과 제한 시간(config.json, 25분)을 그대로 사용
+const ITEMS = indexItems(JSON.parse(fs.readFileSync(new URL('../items/items.json', import.meta.url), 'utf8'))).itemsBySet;
+const CONFIG = JSON.parse(fs.readFileSync(new URL('../config.json', import.meta.url), 'utf8'));
+const LIMIT = CONFIG.exam.time_limit_min * 60 * 1000;
 
 /** 가짜 시계: clock.t를 바꾸면 now()가 그 값을 돌려줌 */
 function fakeClock(start = 1_000_000) {
@@ -35,20 +35,20 @@ const row = (rec, item) => rec.responsesRows().find((r) => r.item_id === item);
 // -----------------------------------------------------------------------------
 test('① 문항을 다시 방문하면 time_sec는 머문 시간의 합 (화면 가림 시간 포함)', () => {
   const { rec, clock } = started();
-  // X1: 0~10초 머묾 → X2로 이동
+  // X01: 0~10초 머묾 → X2로 이동
   clock.advance(10_000); rec.goTo(1);
-  // X2: 15.5초 머묾 → X1로 돌아감
+  // X02: 15.5초 머묾 → X01로 돌아감
   clock.advance(15_500); rec.goTo(0);
-  // X1 재방문: 7.25초 중 3초는 다른 앱으로 가려짐 → X3으로 이동
+  // X01 재방문: 7.25초 중 3초는 다른 앱으로 가려짐 → X3으로 이동
   clock.advance(2_000); rec.pageHidden();
   clock.advance(3_000); rec.pageVisible();
   clock.advance(2_250); rec.goTo(2);
-  assert.equal(row(rec, 'X1').time_sec, '17.250'); // 10 + 7.25
-  assert.equal(row(rec, 'X2').time_sec, '15.500');
-  assert.equal(row(rec, 'X3').time_sec, '0.000');  // 아직 보고 있는 중(닫힌 방문 없음)
+  assert.equal(row(rec, 'X01').time_sec, '17.250'); // 10 + 7.25
+  assert.equal(row(rec, 'X02').time_sec, '15.500');
+  assert.equal(row(rec, 'X03').time_sec, '0.000');  // 아직 보고 있는 중(닫힌 방문 없음)
   const types = rec.eventsRows().map((e) => e.event_type);
   assert.ok(types.includes('page_hidden') && types.includes('page_visible'));
-  console.log(`    X1 = ${row(rec, 'X1').time_sec}초 (10 + 7.25, 가림 3초 포함), X2 = ${row(rec, 'X2').time_sec}초`);
+  console.log(`    X01 = ${row(rec, 'X01').time_sec}초 (10 + 7.25, 가림 3초 포함), X02 = ${row(rec, 'X02').time_sec}초`);
 });
 
 // -----------------------------------------------------------------------------
@@ -59,11 +59,11 @@ test('② 답을 바꾸면 responses에는 최종 답만, events에는 변경 �
   clock.advance(1000); rec.goTo(1);
   clock.advance(1000); rec.goTo(0);
   clock.advance(1000); rec.selectOption(3); // 다시 와서 3으로 변경
-  assert.equal(row(rec, 'X1').answer, '3');
-  assert.equal(rec.responsesRows().filter((r) => r.item_id === 'X1').length, 1);
-  const changes = rec.eventsRows().filter((e) => e.event_type === 'option_selected' && e.item_id === 'X1').map((e) => e.option);
+  assert.equal(row(rec, 'X01').answer, '3');
+  assert.equal(rec.responsesRows().filter((r) => r.item_id === 'X01').length, 1);
+  const changes = rec.eventsRows().filter((e) => e.event_type === 'option_selected' && e.item_id === 'X01').map((e) => e.option);
   assert.deepEqual(changes, ['2', '4', '3']);
-  console.log(`    responses X1 answer = ${row(rec, 'X1').answer}, events 선택 과정 = ${changes.join(' → ')}`);
+  console.log(`    responses X01 answer = ${row(rec, 'X01').answer}, events 선택 과정 = ${changes.join(' → ')}`);
 });
 
 // -----------------------------------------------------------------------------
@@ -81,12 +81,12 @@ test('③ 백업으로 복원하면 진행 위치와 기록이 그대로 (닫혀
   assert.equal(back.phase, 'set');
   assert.equal(back.currentSetId, 'X');
   assert.equal(back.currentIndex, 4);
-  assert.equal(back.currentItemId, 'X5');
-  assert.equal(row(back, 'X1').answer, '1');
-  assert.equal(row(back, 'X2').answer, '5');
-  assert.equal(row(back, 'X1').time_sec, '5.000');
-  assert.equal(row(back, 'X2').time_sec, '8.000');
-  assert.equal(row(back, 'X5').time_sec, '4.000'); // 백업 시점까지만 (닫혀 있던 30초 제외)
+  assert.equal(back.currentItemId, 'X05');
+  assert.equal(row(back, 'X01').answer, '1');
+  assert.equal(row(back, 'X02').answer, '5');
+  assert.equal(row(back, 'X01').time_sec, '5.000');
+  assert.equal(row(back, 'X02').time_sec, '8.000');
+  assert.equal(row(back, 'X05').time_sec, '4.000'); // 백업 시점까지만 (닫혀 있던 30초 제외)
   const after = back.eventsRows();
   assert.deepEqual(after.slice(0, eventsBefore.length), eventsBefore); // 이전 기록 그대로
   assert.deepEqual(after.slice(eventsBefore.length).map((e) => e.event_type), ['item_left', 'session_resume', 'item_shown']);
@@ -94,8 +94,8 @@ test('③ 백업으로 복원하면 진행 위치와 기록이 그대로 (닫혀
   assert.equal(back.remainingMs(), LIMIT - 47_000);
   // 복원 후에도 계속 기록됨
   clock.advance(6000); back.goTo(5);
-  assert.equal(row(back, 'X5').time_sec, '10.000');
-  console.log(`    복원 후 위치 ${back.currentSetId} 세트 5번째 문항, X5 = 4초(백업 전) + 6초(복원 후) = ${row(back, 'X5').time_sec}초`);
+  assert.equal(row(back, 'X05').time_sec, '10.000');
+  console.log(`    복원 후 위치 ${back.currentSetId} 세트 5번째 문항, X05 = 4초(백업 전) + 6초(복원 후) = ${row(back, 'X05').time_sec}초`);
 });
 
 // -----------------------------------------------------------------------------
@@ -115,7 +115,7 @@ test('④ order=YX면 Y 세트가 먼저 나오고, 연습 문항은 어떤 파�
   assert.equal(rec.eventsRows().length, 0); // 연습 중 이벤트 없음
   rec.startSet();
   assert.equal(rec.currentSetId, 'Y');
-  assert.equal(rec.currentItemId, 'Y1');
+  assert.equal(rec.currentItemId, 'Y01');
   clock.advance(1000); rec.submitSet();
   rec.startSet();
   assert.equal(rec.currentSetId, 'X');
@@ -127,7 +127,7 @@ test('④ order=YX면 Y 세트가 먼저 나오고, 연습 문항은 어떤 파�
   for (const f of files) assert.ok(!/practice/i.test(f.text), `${f.name}에 연습 문항 기록`);
   const resp = parseCSV(files[0].text);
   assert.deepEqual([...new Set(resp.map((r) => r.set_id))], ['Y', 'X']);
-  assert.equal(resp.length, 16);
+  assert.equal(resp.length, 20); // 세트당 10문항 × 2
   const firstStart = rec.eventsRows().find((e) => e.event_type === 'session_start');
   assert.equal(firstStart.set_id, 'Y');
   console.log(`    순서 ${rec.order.join('→')}, 첫 session_start = 세트 ${firstStart.set_id}, 파일 3개에 연습 문항 없음`);
@@ -138,13 +138,13 @@ test('⑤ 제한 시간이 끝나면 자동 제출되고 미응답 문항은 ans
   const { rec, clock } = started();
   clock.advance(60_000); rec.selectOption(2); rec.goTo(1);
   clock.advance(60_000); rec.selectOption(3); rec.goTo(2);
-  // X3을 보고 있는 중에 제한 시간(20분)이 끝나고, 0.7초 뒤에 tick이 호출됨
+  // X3을 보고 있는 중에 제한 시간(25분)이 끝나고, 0.7초 뒤에 tick이 호출됨
   clock.advance(LIMIT - 120_000 + 700);
   assert.equal(rec.tick(), true);
   assert.equal(rec.phase, 'break');
   const resp = rec.responsesRows().filter((r) => r.set_id === 'X');
-  assert.deepEqual(resp.map((r) => r.answer), ['2', '3', '', '', '', '', '', '']);
-  // 열려 있던 X3 방문은 마감 시각에 닫힘 (0.7초 지연은 넣지 않음)
+  assert.deepEqual(resp.map((r) => r.answer), ['2', '3', '', '', '', '', '', '', '', '']);
+  // 열려 있던 X03 방문은 마감 시각에 닫힘 (0.7초 지연은 넣지 않음)
   assert.equal(resp[2].time_sec, (LIMIT / 1000 - 120).toFixed(3));
   assert.equal(resp[3].time_sec, '0.000'); // 한 번도 열지 않은 문항
   const end = rec.eventsRows().find((e) => e.event_type === 'session_end');
@@ -159,11 +159,11 @@ test('⑤-2 닫혀 있는 동안 제한 시간이 끝났으면 복원할 때 자
   const { rec, clock } = started();
   clock.advance(10_000); rec.selectOption(4);
   const backup = rec.toBackup();
-  clock.advance(LIMIT); // 20분 넘게 닫혀 있음
+  clock.advance(LIMIT); // 제한 시간보다 오래 닫혀 있음
   const back = Recorder.restore(backup, { now: clock.now });
   assert.equal(back.phase, 'break');
-  assert.equal(row(back, 'X1').time_sec, '10.000');
-  assert.equal(row(back, 'X1').answer, '4');
+  assert.equal(row(back, 'X01').time_sec, '10.000');
+  assert.equal(row(back, 'X01').answer, '4');
   assert.equal(back.eventsRows().at(-1).event_type, 'session_end');
 });
 

@@ -4,6 +4,14 @@ data/private/
 P[0-9]*_responses.csv
 P[0-9]*_events.csv
 P[0-9]*_selfreport.csv
+# 앱 점검용(T01, T02…) 기록도 저장소에 올리지 않음
+T[0-9]*_responses.csv
+T[0-9]*_events.csv
+T[0-9]*_selfreport.csv
+# 정답표·풀이 문서(진행자용)
+answer_key*.csv
+!data/answer_key.csv
+*.pdf
 *answer_key_real*.csv
 .DS_Store
 node_modules/

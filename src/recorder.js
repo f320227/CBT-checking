@@ -37,6 +37,40 @@ export function parseOrder(param, sets = ['X', 'Y']) {
   return arr;
 }
 
+/**
+ * items/items.json 읽기 → 세트별 문항 번호 목록과 이미지 경로
+ * 형식: [{ set_id, item_id, points, image }, ...]  (파일에 적힌 순서대로 출제)
+ * @returns { itemsBySet: { X: ['X01', ...] }, imageOf: { X01: 'items/X01.png' } }
+ */
+export function indexItems(items) {
+  if (!Array.isArray(items)) throw new Error('items.json은 배열이어야 합니다.');
+  const itemsBySet = {};
+  const imageOf = {};
+  for (const it of items) {
+    const setId = String(it.set_id || '').trim();
+    const itemId = String(it.item_id || '').trim();
+    if (!setId || !itemId) throw new Error('items.json의 각 항목에는 set_id와 item_id가 필요합니다.');
+    (itemsBySet[setId] = itemsBySet[setId] || []).push(itemId);
+    imageOf[itemId] = it.image || '';
+  }
+  return { itemsBySet, imageOf };
+}
+
+/**
+ * items/practice.json 읽기 → 연습 문항 하나 { item_id, image }
+ * 배열([{ set_id: 'P', item_id: 'P01', points: 0, image }])과 객체({ item_id, image }) 형식 모두 받음
+ */
+export function practiceItem(practice) {
+  const p = Array.isArray(practice) ? practice[0] : practice;
+  if (!p || !p.image) throw new Error('practice.json에 연습 문항 이미지가 없습니다.');
+  return { item_id: String(p.item_id || 'practice'), image: p.image };
+}
+
+/** 응시자 번호가 T로 시작하면(T01, T02…) '앱 점검용' 기록 */
+export function isAppCheckId(examineeId) {
+  return /^T\d+$/i.test(String(examineeId || '').trim());
+}
+
 /** 밀리초 → 초 문자열 (소수점 셋째 자리). 예) 41237 → "41.237" */
 export function formatTimeSec(ms) {
   return (ms / 1000).toFixed(3);

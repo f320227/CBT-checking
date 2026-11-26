@@ -7,7 +7,7 @@
 // - 진행 상태는 브라우저 저장소(localStorage)에 계속 백업해서,
 //   새로고침하거나 실수로 닫아도 이어서 진행할 수 있습니다.
 // =============================================================================
-import { Recorder, parseOrder } from './recorder.js';
+import { Recorder, parseOrder, indexItems, practiceItem, isAppCheckId } from './recorder.js';
 
 const STORE_PREFIX = 'patternguard_exam:';   // 응시자별 백업 키 앞부분
 const ACTIVE_KEY = 'patternguard_exam_active'; // 지금 진행 중인 응시자 번호
@@ -17,9 +17,9 @@ const app = document.getElementById('app');
 const modalRoot = document.getElementById('modal-root');
 
 let config = null;        // config.json
-let itemsBySet = {};      // { X: ['X1', ...], Y: [...] }
+let itemsBySet = {};      // { X: ['X01', ...], Y: [...] }
 let imageOf = {};         // 문항 번호 → 이미지 경로
-let practice = null;      // 연습 문항 정보
+let practice = null;      // 연습 문항 { item_id, image }
 let urlOrder = null;      // URL의 세트 순서
 let rec = null;           // 지금 응시 기록기 (Recorder)
 let storageWarning = '';  // 저장소 오류 안내
@@ -62,12 +62,21 @@ function mmss(ms) {
 
 const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
 
-/** 문항 이미지: 파일이 없으면 회색 자리표시 이미지로 바꿈 */
+/**
+ * 문항 이미지. 이미지를 불러오지 못하면 자리표시 그림 대신 '불러오지 못함' 안내를 크게 보여 줌
+ * (실제 시험에서 빠진 이미지를 놓치지 않도록. items/placeholder.svg는 지우지 않고 쓰지만 않음)
+ */
 function itemImage(src, alt) {
-  const img = el('img', { src: src || 'items/placeholder.svg', alt, draggable: 'false' });
-  img.addEventListener('error', () => {
-    if (!img.src.endsWith('items/placeholder.svg')) img.src = 'items/placeholder.svg';
-  });
+  const img = el('img', { src: src || '', alt, draggable: 'false' });
+  const fail = () => {
+    const box = el('div', { class: 'img-error', role: 'alert' },
+      el('strong', {}, '문항 이미지를 불러오지 못했습니다.'),
+      el('span', {}, `파일: ${src || '(경로 없음)'}`),
+      el('span', {}, '진행자에게 알려 주세요.'));
+    img.replaceWith(box);
+  };
+  if (!src) setTimeout(fail, 0);
+  img.addEventListener('error', fail);
   return img;
 }
 
@@ -154,6 +163,16 @@ function renderStart(message = '') {
     for (let c = 1; c <= (layout.cols || 0); c += 1) seatOptions.push(`${r}-${String(c).padStart(2, '0')}`);
   }
   const idInput = el('input', { type: 'text', id: 'examinee', placeholder: '예: P01', autocomplete: 'off', autocapitalize: 'characters', inputmode: 'text', maxlength: '5' });
+  // 링크에 ?id=T01 처럼 응시자 번호가 있으면 미리 채움 (진행자가 확인 후 시작)
+  const presetId = new URLSearchParams(location.search).get('id');
+  if (presetId) idInput.value = presetId.trim().toUpperCase().slice(0, 5);
+  const checkNote = el('p', { class: 'hint' });
+  const updateCheckNote = () => {
+    checkNote.textContent = isAppCheckId(idInput.value)
+      ? 'T로 시작하는 번호는 앱 점검용 기록으로 취급됩니다 (실험 데이터에 넣지 않음).' : '';
+  };
+  idInput.addEventListener('input', updateCheckNote);
+  updateCheckNote();
   const seatInput = el('input', { type: 'text', id: 'seat', placeholder: '예: A-03', list: 'seat-list', autocomplete: 'off', autocapitalize: 'characters', maxlength: '5' });
   const msg = el('p', { class: 'error', role: 'alert' }, message);
 
@@ -189,11 +208,13 @@ function renderStart(message = '') {
       : el('div', {},
         el('p', { class: 'error' }, '세트 순서가 정해지지 않았습니다. 아래 버튼으로 순서를 고르면 주소에 ?order=…가 붙어 다시 열립니다.'),
         el('div', { class: 'row' }, orderChoices().map((o) => el('button', {
-          type: 'button', onclick: () => { location.search = `?order=${o.join('')}`; },
+          type: 'button',
+          onclick: () => { const q = new URLSearchParams(location.search); q.set('order', o.join('')); location.search = `?${q}`; },
         }, `세트 순서 ${o.join(' → ')}`)))),
     el('div', { class: 'form-grid' },
       el('label', { for: 'examinee' }, '응시자 번호'), idInput,
       el('label', { for: 'seat' }, '좌석 번호'), seatInput),
+    checkNote,
     el('datalist', { id: 'seat-list' }, seatOptions.map((s) => el('option', { value: s }))),
     msg,
     el('div', { class: 'big-actions' },
@@ -422,7 +443,7 @@ function renderDone() {
     el('h1', {}, '응시가 끝났습니다'),
     el('p', {}, '수고하셨습니다. 진행자에게 알려 주세요.'),
     el('section', { class: 'operator' },
-      el('h2', {}, `진행자: 결과 파일 저장 (${rec.examineeId}, 좌석 ${rec.state.seat_id})`),
+      el('h2', {}, `진행자: 결과 파일 저장 (${rec.examineeId}, 좌석 ${rec.state.seat_id})${isAppCheckId(rec.examineeId) ? ' · 앱 점검용 기록' : ''}`),
       el('div', { class: 'file-list' }, fileButtons),
       el('div', { class: 'row' },
         el('button', { onclick: saveAll }, '3개 모두 다시 저장'),
@@ -519,11 +540,8 @@ async function init() {
       loadJSON('config.json'), loadJSON('items/items.json'), loadJSON('items/practice.json'),
     ]);
     config = cfg;
-    practice = prac;
-    for (const it of items) {
-      (itemsBySet[it.set_id] = itemsBySet[it.set_id] || []).push(it.item_id);
-      imageOf[it.item_id] = it.image;
-    }
+    practice = practiceItem(prac);
+    ({ itemsBySet, imageOf } = indexItems(items));
   } catch (e) {
     mount(el('div', { class: 'screen-center' }, el('div', { class: 'card' },
       el('h1', {}, '설정 파일을 불러오지 못했습니다'),

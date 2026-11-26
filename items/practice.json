@@ -1,4 +1,8 @@
-{
-  "item_id": "practice",
-  "image": "items/images/practice.png"
-}
+[
+ {
+  "set_id": "P",
+  "item_id": "P01",
+  "points": 0,
+  "image": "items/P01.png"
+ }
+]

@@ -38,18 +38,19 @@ const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI 
 const pick = (arr) => arr[Math.floor(rand() * arr.length)];
 const round1 = (v) => Math.round(v * 10) / 10;
 
-// ---- 문항 만들기: 세트 X, Y 각 8문항 ----
+// ---- 문항 만들기: 세트 X, Y 각 10문항 (번호 형식은 실제 문항과 같은 X01~X10, 정답은 무작위) ----
+const ITEMS_PER_SET = 10;
 const SETS = ['X', 'Y'];
 const items = [];
 for (const setId of SETS) {
-  for (let i = 1; i <= 8; i += 1) {
+  for (let i = 1; i <= ITEMS_PER_SET; i += 1) {
     const correct = 1 + Math.floor(rand() * 5);
     const others = [1, 2, 3, 4, 5].filter((v) => v !== correct);
     const aiWrong = pick(others);                                   // AI가 잘 고르는 오답
     const humanWrong = pick(others.filter((v) => v !== aiWrong));   // 사람이 잘 고르는 오답
     const d = uniform(0.15, 0.85);                                  // 난이도 (클수록 어려움)
     items.push({
-      set_id: setId, item_id: `${setId}${i}`, correct, aiWrong, humanWrong, d,
+      set_id: setId, item_id: `${setId}${String(i).padStart(2, '0')}`, correct, aiWrong, humanWrong, d,
       baseTime: 20 + 110 * d,                                       // 혼자 풀 때 기본 시간(초)
       pAi: 0.97 - 0.25 * d,                                         // AI가 맞힐 확률
     });
@@ -86,8 +87,8 @@ for (let n = 1; n <= 24; n += 1) {
     reference.push({ examinee_id: person.id, set_id: setId, seat_id: `R-${String(n).padStart(2, '0')}`, item_id: it.item_id, answer: r.answer, time_sec: round1(r.time) });
   }
 }
-// 기준 데이터에도 기록 이상 1건 (R05, X4 시간 누락)
-reference.find((r) => r.examinee_id === 'R05' && r.item_id === 'X4').time_sec = '';
+// 기준 데이터에도 기록 이상 1건 (R05, X04 시간 누락)
+reference.find((r) => r.examinee_id === 'R05' && r.item_id === 'X04').time_sec = '';
 
 // ---- 실험 응시자: P01~P10, 세트 2개 (한 세트는 혼자, 한 세트는 AI 도움) ----
 for (let n = 1; n <= 10; n += 1) {
@@ -114,14 +115,15 @@ for (let n = 1; n <= 10; n += 1) {
 
 // ---- 기록 이상 일부러 넣기 (행은 지우지 않음) ----
 const find = (e, item) => responses.find((r) => r.examinee_id === e && r.item_id === item);
-find('P02', 'X3').time_sec = '';     // 시간 누락
-find('P03', 'Y5').time_sec = 0;      // 0초
-find('P05', 'X7').time_sec = -3.2;   // 음수
-find('P06', 'Y2').answer = '';       // 미응답 (기록 이상 아님, 오답 처리)
-const dup = { ...find('P06', 'Y2'), answer: 3, time_sec: 12.4 };
-responses.splice(responses.indexOf(find('P06', 'Y2')) + 1, 0, dup); // 같은 세션 중복 문항
-responses.push({ examinee_id: 'P08', set_id: 'X', seat_id: 'B-03', item_id: 'X9', answer: 2, time_sec: 30.0 }); // 정답표에 없는 문항
-for (const item of ['Y1', 'Y2', 'Y3']) find('P10', item).time_sec = '';  // 유효 5문항 → 판단 보류 예시
+find('P02', 'X03').time_sec = '';    // 시간 누락
+find('P03', 'Y05').time_sec = 0;     // 0초
+find('P05', 'X07').time_sec = -3.2;  // 음수
+find('P06', 'Y02').answer = '';      // 미응답 (기록 이상 아님, 오답 처리)
+const dup = { ...find('P06', 'Y02'), answer: 3, time_sec: 12.4 };
+responses.splice(responses.indexOf(find('P06', 'Y02')) + 1, 0, dup); // 같은 세션 중복 문항
+responses.push({ examinee_id: 'P08', set_id: 'X', seat_id: 'B-03', item_id: 'X99', answer: 2, time_sec: 30.0 }); // 정답표에 없는 문항
+// 10문항 중 5문항 시간 누락 → 유효 5문항(< min_items 6) → 판단 보류 예시
+for (const item of ['Y01', 'Y02', 'Y03', 'Y04', 'Y05']) find('P10', item).time_sec = '';
 
 // ---- AI 풀이 라이브러리: AI 3종 × 사진 입력 ----
 const aiLibrary = [];

@@ -9,7 +9,7 @@
   "min_sample_sessions": 8,
   "exam": {
     "sets": ["X", "Y"],
-    "time_limit_min": 20,
+    "time_limit_min": 25,
     "options": 5
   },
   "seat_layout": {

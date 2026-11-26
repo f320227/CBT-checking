@@ -199,13 +199,13 @@ CLI는 이를 `results/thresholds.json`으로 저장합니다. **evaluate는 이
 
 ```html
 <script type="module">
-  import { runEngine } from './patternguard/src/engine.js';
-  import { parseCSV } from './patternguard/src/csv.js';   // CSV를 쓸 때만 필요
+  import { runEngine } from './src/engine.js';
+  import { parseCSV } from './src/csv.js';   // CSV를 쓸 때만 필요
 
   // 1) 객체 배열로 바로 넣기 (CBT 화면이 이미 가진 기록)
   const records = [
-    { examinee_id: 'P01', set_id: 'X', seat_id: 'A-01', item_id: 'X1', answer: 3, time_sec: 41.2 },
-    { examinee_id: 'P01', set_id: 'X', seat_id: 'A-01', item_id: 'X2', answer: null, time_sec: 55.0 }, // 미응답
+    { examinee_id: 'P01', set_id: 'X', seat_id: 'A-01', item_id: 'X01', answer: 3, time_sec: 41.2 },
+    { examinee_id: 'P01', set_id: 'X', seat_id: 'A-01', item_id: 'X02', answer: null, time_sec: 55.0 }, // 미응답
     // ...
   ];
   // 2) 또는 CSV 텍스트에서 읽기
@@ -228,44 +228,43 @@ CLI는 이를 `results/thresholds.json`으로 저장합니다. **evaluate는 이
 
 Node에서도 똑같이 `import { runEngine } from './src/engine.js'` 로 씁니다.
 
-### runEngine 출력 예 (합성 데이터의 한 세션, 일부 생략)
+### runEngine 출력 예 (10문항 합성 데이터의 한 세션, 일부 생략)
 
 ```jsonc
 {
   "sessions": [{
-    "session_id": "P02|Y", "examinee_id": "P02", "set_id": "Y", "seat_id": "A-02",
-    "A": 0.0643, "B": 1, "C": 53.25,
-    "n_items_total": 8, "n_correct": 8, "n_rows": 8, "n_time_valid": 8, "n_record_issues": 0,
-    "flags": { "A": "해당", "B": "해당", "C": "해당" },
-    "hit_count": 3, "stage": "확인 필요", "summary": "확인 필요 · 해당 3/3",
+    "session_id": "P01|X", "examinee_id": "P01", "set_id": "X", "seat_id": "A-01",
+    "A": 0.0548, "B": 0.8, "C": 48.45,
+    "n_items_total": 10, "n_correct": 8, "n_rows": 10, "n_time_valid": 10, "n_record_issues": 0,
+    "flags": { "A": "해당", "B": "해당", "C": "비해당" },
+    "hit_count": 2, "stage": "관찰", "summary": "관찰 · 해당 2/3",
     "reasons": [
-      "문항과 무관하게 풀이 시간이 일정함 (0.064, 기준 0.256 미만)",
-      "정답률이 높음 (1.000, 기준 0.750 초과)",
-      "빨리 푼 문항이 하나도 없음 (53.3초, 기준 50.9초 초과)",
-      "(참고) AI 오답 일치 판단 불가 (틀린 문항 0개)"
+      "문항과 무관하게 풀이 시간이 일정함 (0.055, 기준 0.325 미만)",
+      "정답률이 높음 (0.800, 기준 0.700 초과)",
+      "(참고) AI 오답 일치 0/2"
     ],
-    "thresholds_used": { "A": 0.2563, "B": 0.75, "C": 50.9, "rule_A": "range", "rule_B": "range", "rule_C": "range", "n_reference_sessions": 12 },
-    "ai_match": { "matched": 0, "wrong": 0, "status": "판단 불가", "text": "(참고) AI 오답 일치 판단 불가 (틀린 문항 0개)" }
+    "thresholds_used": { "A": 0.3252, "B": 0.7, "C": 61.45, "rule_A": "range", "rule_B": "range", "rule_C": "range", "n_reference_sessions": 12 },
+    "ai_match": { "matched": 0, "wrong": 2, "status": "계산됨", "text": "(참고) AI 오답 일치 0/2" }
   }],
   "thresholds": {
-    "baseline_source": "reference_file", "computed_at": "2026-11-26T10:50:42.774Z",
+    "baseline_source": "reference_file", "computed_at": "2026-11-26T15:30:00.000Z",
     "config_used": { "k": 2, "min_items": 6, "mad_switch_n": 20, "mad_multiplier": 2, "mad_scale": 1.4826, "min_reference_per_set": 5 },
-    "by_set": { "Y": { "n_reference_sessions": 12,
-      "A": { "value": 0.2563, "rule": "range", "rule_text": "범위 규칙", "direction": "below", "n": 12 },
-      "B": { "value": 0.75, "rule": "range", "rule_text": "범위 규칙", "direction": "above", "n": 12 },
-      "C": { "value": 50.9, "rule": "range", "rule_text": "범위 규칙", "direction": "above", "n": 12 } } },
+    "by_set": { "X": { "n_reference_sessions": 12,
+      "A": { "value": 0.3252, "rule": "range", "rule_text": "범위 규칙", "direction": "below", "n": 12 },
+      "B": { "value": 0.7, "rule": "range", "rule_text": "범위 규칙", "direction": "above", "n": 12 },
+      "C": { "value": 61.45, "rule": "range", "rule_text": "범위 규칙", "direction": "above", "n": 12 } } },
     "warnings": []
   },
   "warnings": [
-    { "source": "records", "type": "time_missing", "session_id": "P02|X", "set_id": "X", "item_id": "X3",
-      "message": "문항 X3: 시간 기록 없음 (시간 지표에서 제외)" }
+    { "source": "records", "type": "time_missing", "session_id": "P02|X", "set_id": "X", "item_id": "X03",
+      "message": "문항 X03: 시간 기록 없음 (시간 지표에서 제외)" }
   ],
   "dashboard": {
     "baseline_source": "reference_file", "n_sessions": 20,
-    "stage_counts": { "확인 필요": 1, "관찰": 4, "정상 범위": 14, "판단 보류": 1 },
+    "stage_counts": { "확인 필요": 0, "관찰": 7, "정상 범위": 12, "판단 보류": 1 },
     "notices": [],
-    "seats": [{ "seat_id": "A-02", "set_id": "Y", "stage": "확인 필요", "hit_count": 3,
-                "summary": "확인 필요 · 해당 3/3", "flags": { "A": "해당", "B": "해당", "C": "해당" }, "reasons": ["..."] }]
+    "seats": [{ "seat_id": "A-01", "set_id": "X", "stage": "관찰", "hit_count": 2,
+                "summary": "관찰 · 해당 2/3", "flags": { "A": "해당", "B": "해당", "C": "비해당" }, "reasons": ["..."] }]
   }
 }
 ```
@@ -362,7 +361,7 @@ Node에서도 똑같이 `import { runEngine } from './src/engine.js'` 로 씁니
 | 한 번도 열지 않은 문항 | `time_sec = 0.000` (측정값 그대로). 엔진에서는 '기록 이상(time_zero)'으로 시간 지표에서 빠짐 |
 | 시간 종료 | 마감 시각에 보고 있던 문항 방문을 닫고 `session_end`(option = `timeout`)를 마감 시각으로 기록 |
 | 새로고침·닫힘 | 1초마다, 그리고 모든 동작·화면 전환 때 브라우저 저장소에 백업. 다시 열면 자동으로 이어서 진행. 열려 있던 방문은 **마지막 백업 시각**에 닫고(닫혀 있던 시간은 `time_sec`에 넣지 않음) `session_resume` 이벤트를 남김 |
-| 제한 시간 | 세트 시작 시각 기준으로 계속 흐름 (닫혀 있던 시간도 20분에서 빠짐). 닫혀 있는 동안 끝났으면 다시 열 때 자동 제출 |
+| 제한 시간 | 세트당 25분(`config.json`의 `exam.time_limit_min`). 세트 시작 시각 기준으로 계속 흐름 (닫혀 있던 시간도 빠짐). 닫혀 있는 동안 끝났으면 다시 열 때 자동 제출 |
 
 ### 출력 파일 (파일명 앞에 응시자 번호)
 
@@ -379,10 +378,23 @@ Node에서도 똑같이 `import { runEngine } from './src/engine.js'` 로 씁니
 
 ### 문항 설정
 
-- `items/items.json`: `[{ "set_id": "X", "item_id": "X1", "points": null, "image": "items/images/X1.png" }, ...]`
-- `items/practice.json`: `{ "item_id": "practice", "image": "items/images/practice.png" }`
-- 이미지 파일이 없으면 회색 '문항 이미지 자리' 그림이 나옵니다. **`points`(배점)는 팀이 채워야 합니다(현재 비어 있음).**
+| 파일 | 형식 | 내용 |
+|---|---|---|
+| `items/items.json` | `[{ "set_id": "X", "item_id": "X01", "points": 2, "image": "items/X01.png" }, ...]` | 세트 X·Y 각 10문항, 파일에 적힌 순서대로 출제 |
+| `items/practice.json` | `[{ "set_id": "P", "item_id": "P01", "points": 0, "image": "items/P01.png" }]` | 연습 문항 1개 (배열의 첫 항목 사용, 기록하지 않음) |
+| `items/*.png` | 1600px 너비 PNG 21개 | X01~X10, Y01~Y10, P01 |
+
+- 세 파일은 팀이 올린 그대로입니다. 앱이 이 형식(`practice.json`은 배열, `{item_id, image}` 객체도 가능)을 읽도록 맞췄습니다.
+- 문항 파일에는 정답이 없습니다. 정답표는 감독관 기기에서만 파일로 불러옵니다(저장소에 넣지 않음).
+- 이미지를 불러오지 못하면 회색 자리표시 그림 대신 빨간 '문항 이미지를 불러오지 못했습니다 (파일: …)' 안내가 나옵니다. `items/placeholder.svg`는 지우지 않았지만 쓰지 않습니다.
 - 제한 시간·세트·보기 수는 `config.json`의 `exam`, 좌석 배치는 `seat_layout`에서 바꿉니다(엔진은 이 값들을 쓰지 않음).
+- 문항 수는 `items.json`에 적힌 개수를 그대로 씁니다(앱·엔진에 8이나 10을 고정한 곳 없음). 엔진의 B 분모는 정답표의 문항 수입니다.
+
+### 앱 점검용 기록 (응시자 번호 T01, T02…)
+
+- 응시자 번호가 **T로 시작**하면 '앱 점검용' 기록입니다. 시작 화면·종료 화면에 안내가 나옵니다.
+- 감독관 화면에서 T 기록을 불러오면 상단에 **'🛠 앱 점검용 기록'** 표시와 안내가 나오고, 좌석마다 '앱 점검용' 표시가 붙습니다.
+- 실험 분석에는 T 기록 파일을 넣지 마세요. (현재 저장소에는 응시자별 파일을 `responses.csv`로 합치는 병합 스크립트가 없습니다. 만들게 되면 T 기록은 따로 저장하도록 해야 합니다.)
 
 ## 15. 감독관 화면 (`supervisor.html`)
 
@@ -396,14 +408,16 @@ Node에서도 똑같이 `import { runEngine } from './src/engine.js'` 로 씁니
    - 재생/일시정지, 1×·5×·20×, 진행 막대(끌어서 이동)
    - 재생 시각까지 **끝난 문항**(item_left로 닫힌 방문)만으로 응시 기록을 다시 만들어 `runEngine`을 다시 호출합니다. 처음에는 모두 '판단 보류'였다가 끝난 문항이 6개가 되면 단계가 나타납니다.
    - 단계가 '확인 필요'로 바뀐 좌석은 상단 알림 목록에 `[06:48] 좌석 A-02 확인 필요 · 해당 3/3`처럼 시간순으로 추가됩니다.
-   - 리플레이 중 B(정답률)의 분모는 정답표 문항 수(8)이므로, 아직 안 푼 문항은 오답으로 계산됩니다(엔진 규칙 그대로).
+   - 리플레이 중 B(정답률)의 분모는 정답표 문항 수(10)이므로, 아직 안 푼 문항은 오답으로 계산됩니다(엔진 규칙 그대로).
+5. **합성 기준 데이터 사용 (앱 점검용)** 버튼: 실제 기준 그룹 기록이 아직 없을 때, 저장소의 합성 기준 그룹(`data/sample_synthetic_reference_responses.csv`)만 불러옵니다.
+   이때 단계·기준값은 앱이 동작하는지 보는 용도일 뿐입니다. (합성 기준 그룹은 무작위 정답으로 만든 것이라, 실제 정답표와 함께 쓰면 특히 B 기준값이 낮게 나옵니다.)
 
 감독관 화면에는 실험 조건(정상/AI) 정보를 불러오거나 입력하는 기능이 없고, 기준값을 바꾸는 기능도 없습니다. 평가는 `cli/evaluate.mjs`로만 합니다.
 
 ## 16. 진행자 체크리스트
 
 **실험 전**
-- [ ] `items/images/`에 문항 이미지 17개(X1~X8, Y1~Y8, practice) 넣기, `items/items.json`의 `points` 채우기
+- [ ] 문항 이미지 21개(X01~X10, Y01~Y10, P01)와 `items.json`·`practice.json`이 `items/`에 있는지 확인 (`npm test`의 문항 검사)
 - [ ] 응시자별 세트 순서표 만들기 (어느 세트를 AI로 풀지는 진행자만 보관)
 - [ ] 응시자별 주소 만들기: `https://<배포 주소>/index.html?order=XY` 또는 `?order=YX`
 - [ ] 응시 기기에서 주소를 미리 열어 '세트 순서: X → Y'가 맞게 나오는지 확인
@@ -418,7 +432,7 @@ Node에서도 똑같이 `import { runEngine } from './src/engine.js'` 로 씁니
 **응시 후 (파일 회수)**
 - [ ] 종료 화면에서 파일 3개 저장 (`P01_responses.csv`, `P01_events.csv`, `P01_selfreport.csv`)
   - 아이패드: '공유 메뉴로 3개 보내기' → '파일에 저장' 또는 버튼별 저장 후 '파일' 앱 → 다운로드 폴더 확인
-- [ ] 저장한 파일을 열어 행 수 확인 (responses 16행, selfreport 2행)
+- [ ] 저장한 파일을 열어 행 수 확인 (responses 20행, selfreport 2행)
 - [ ] '다음 응시자 준비'(2초 누르기) → 다음 응시자
 - [ ] 회수가 끝난 기록은 시작 화면 '이 기기에 저장된 기록'에서 삭제
 - [ ] 회수한 실제 파일은 **저장소에 커밋하지 말고** `data/private/` 또는 저장소 밖에 보관 (`.gitignore`로 막아 둠)
@@ -426,12 +440,27 @@ Node에서도 똑같이 `import { runEngine } from './src/engine.js'` 로 씁니
 
 ## 17. GitHub Pages 배포
 
-1. GitHub 저장소 → **Settings → Pages**
-2. Source: **Deploy from a branch**, Branch: 배포할 브랜치(예: `main`), 폴더: **/ (root)** → Save
-3. 1~2분 뒤 `https://<계정>.github.io/<저장소 이름>/` 에서 열림 (이 저장소라면 `https://f320227.github.io/CBT-checking/` 예상, 실제 주소는 Pages 설정 화면에서 확인)
-   - 응시자: `.../index.html?order=XY`, 감독관: `.../supervisor.html`
-4. 주의: 공개 저장소의 Pages는 **누구나 볼 수 있습니다.** 문항 이미지도 공개되며, 실제 정답표·응시 기록은 절대 올리지 마세요.
-   (`data/answer_key.csv`는 빈 양식만 유지, 정답표는 감독관 기기에서 파일로 불러옴)
+**처음 한 번만** (저장소 관리자가 GitHub 웹에서):
+1. https://github.com/f320227/CBT-checking/settings/pages 열기 (Settings → Pages)
+2. **Build and deployment → Source: Deploy from a branch**
+3. **Branch: `claude/patternguard-anomaly-detection-mvp-y8ivan`**, 폴더 **`/ (root)`** → **Save**
+   (지금은 이 브랜치가 저장소의 기본 브랜치입니다. 나중에 `main`을 만들면 그 브랜치로 바꿔도 됩니다.)
+4. 1~3분 뒤 같은 화면 위쪽에 **"Your site is live at …"** 주소가 나옵니다. 그 주소가 아래 링크의 앞부분과 같은지 확인하세요.
+
+이후에는 이 브랜치에 커밋을 올릴 때마다 1~3분 안에 자동으로 다시 배포됩니다.
+
+**테스트용 링크** (위 주소가 `https://f320227.github.io/CBT-checking/`일 때)
+
+| 용도 | 링크 |
+|---|---|
+| 응시자 T01 (세트 순서 X → Y) | https://f320227.github.io/CBT-checking/index.html?order=XY&id=T01 |
+| 응시자 T02 (세트 순서 Y → X) | https://f320227.github.io/CBT-checking/index.html?order=YX&id=T02 |
+| 감독관 화면 | https://f320227.github.io/CBT-checking/supervisor.html |
+
+- `order=`는 세트 순서, `id=`는 시작 화면에 미리 채울 응시자 번호입니다(진행자가 확인 후 시작). 좌석 번호는 시작 화면에서 입력합니다.
+- 실제 실험에서는 `id=P01`처럼 바꾸거나 `id=`를 빼고 쓰면 됩니다.
+- 주의: 공개 저장소의 Pages는 **누구나 볼 수 있습니다.** 문항 이미지도 공개됩니다. 정답표·풀이 PDF·실제 응시 기록은 절대 올리지 마세요
+  (`data/answer_key.csv`는 빈 양식만 유지, 정답표는 감독관 기기에서 파일로 불러옴).
 
 ## 18. 로컬 미리보기와 화면 고치기
 
@@ -465,6 +494,8 @@ node cli/serve.mjs                 # http://localhost:8000/index.html?order=XY, 
 | ⑧ | 합성 데이터 리플레이: 판단 보류 → 단계 변화 순서, 응시 화면 이벤트로 리플레이한 최종 기록 = responses | test/replay.test.mjs |
 | ⑨ | 기존 엔진 테스트 그대로 통과 | test/engine.test.mjs |
 | 추가 | 더블클릭용 HTML이 최신이고, 응시자 HTML 안에 엔진·정답표가 없음 | test/screens.test.mjs |
+| 추가 | 세트당 10문항·번호 형식, 이미지 21개 경로가 실제 PNG, 자리표시 이미지 미사용, 제한 시간 25분, T 번호 판별 | test/items.test.mjs |
+| 추가 | 10문항 1세션: 응시 기록 로직 → CSV → 엔진 → 리플레이 계산까지 (판단 보류 → 단계 변화, 최종값 일치, 알림 문구) | test/pipeline.test.mjs |
 
 ## 20. 직접 확인할 항목 (자동 테스트로 확인할 수 없는 것)
 
@@ -478,3 +509,46 @@ node cli/serve.mjs                 # http://localhost:8000/index.html?order=XY, 
 - [ ] 감독관 화면에서 여러 응시자의 `*_responses.csv`, `*_events.csv`를 한 번에 고를 수 있는가 (아이패드 '파일' 앱)
 - [ ] 리플레이 20× 재생이 끊기지 않는가 (실제 응시자 수 기준)
 - [ ] 팀원 노트북(Windows/Mac)에서 ZIP을 풀고 `index.html`, `supervisor.html`을 더블클릭해 열리는가
+
+## 21. 팀원 테스트 (아이패드로 따라 하기)
+
+앱이 실험 당일처럼 동작하는지 팀원끼리 점검하는 순서입니다. 응시자 번호는 **T01, T02**(앱 점검용)를 씁니다.
+
+**준비**
+- [ ] GitHub Pages가 켜져 있다 (17장). 아이패드 Safari에서 감독관 화면 링크가 열린다
+- [ ] 진행자 아이패드 '파일' 앱에 `answer_key.csv`(정답표)를 저장해 둔다 — 팀 공유 폴더에서 받기, **저장소에는 올리지 않음**
+- [ ] 아이패드: 일반 탭 사용(개인정보 보호 브라우징 X), 방해 금지 모드 켜기, 자동 잠금 '안 함'
+
+**응시자 T01 (세트 순서 X → Y)**
+1. [ ] **시작 입력**: T01 링크 열기 → 응시자 번호에 `T01`이 미리 채워져 있고 '앱 점검용' 안내가 보임 → 좌석 `A-01` 입력 → '연습 문항 시작'
+2. [ ] **연습 문항**: 연습 문항 이미지(3²−2)가 보임 → 보기를 눌러 선택 표시 확인 → '연습 마치기' → '시작'
+3. [ ] **세트 1**: 상단 '첫 번째 세트', '남은 시간 25:00'부터 줄어듦 / 문항 이미지 10개가 모두 보임(빨간 '불러오지 못했습니다' 안내가 없어야 함) /
+   보기 선택 → 번호 버튼에 ✓ / '이전'·'다음'·번호 버튼 이동 / 한 문항은 답을 바꿔 보기 / 한 문항은 일부러 비워 두기 /
+   중간에 홈 화면으로 나갔다가 돌아오기 / Safari를 새로고침해도 같은 문항으로 돌아오는지 확인 → '제출' → 미응답 개수 안내 확인 → '제출'
+4. [ ] **대기 화면**: "진행자에게 알려 주세요" / '진행자: 계속'을 **짧게** 누르면 안 넘어감, **2초 누르면** 세트 2 시작
+5. [ ] **세트 2**: '두 번째 세트', 세트 Y 문항 10개가 모두 보임 → 끝까지 풀고 '제출'
+6. [ ] **자기보고**: 세트 X·Y 각각 예/아니오 선택 → '제출' (둘 다 골라야 버튼이 켜짐)
+7. [ ] **파일 저장**: 종료 화면 제목에 '앱 점검용 기록' 표시 → 파일 3개 저장(또는 '공유 메뉴로 3개 보내기' → '파일에 저장') →
+   '파일' 앱 → 다운로드 폴더에 `T01_responses.csv`, `T01_events.csv`, `T01_selfreport.csv`가 있는지 확인
+8. [ ] '다음 응시자 준비'를 2초 눌러 시작 화면으로
+
+**응시자 T02 (세트 순서 Y → X)**
+9. [ ] T02 링크로 1~8 반복 (좌석 `A-02`). 세트 1이 **Y 세트**(첫 문항 (1/9)^(-1/2)×27^(2/3))로 나오는지 확인
+
+**감독관 화면에서 불러오기**
+10. [ ] 감독관 링크 열기 → '응시 기록'에서 `T01_responses.csv`, `T02_responses.csv` 함께 선택 → '이벤트 기록'에서 `T01_events.csv`, `T02_events.csv` 선택 →
+    '정답표'에서 `answer_key.csv` 선택 → 기준 그룹 칸의 **'합성 기준 데이터 사용 (앱 점검용)'** 누르기
+11. [ ] 상단에 **'🛠 앱 점검용 기록'**과 '합성 데이터(테스트용)' 표시, 안내 문구가 보임
+12. [ ] 좌석 배치도 A-01·A-02 칸에 T01·T02, 세트, 단계(글자+기호+색), '해당 n/3', '앱 점검용' 표시
+13. [ ] 좌석을 눌러 상세 보기: 정답 수가 일부러 비운·틀린 문항 수와 맞는지, 문항별 걸린 시간 막대 10개가 실제로 머문 시간과 비슷한지
+    (단계와 기준값은 합성 기준 그룹으로 계산되므로 **앱 동작 확인용**입니다)
+
+**리플레이**
+14. [ ] 리플레이 칸에서 20× 선택 → '▶ 재생': 처음에는 모든 좌석이 '판단 보류' → 끝난 문항이 6개가 되면 단계가 나타남
+15. [ ] 진행 막대를 끌어 앞뒤로 이동해도 좌석 상태가 그 시점에 맞게 바뀜 / '확인 필요'로 바뀐 좌석이 있으면 상단 알림 목록에 `[mm:ss] 좌석 A-0n 확인 필요 · 해당 3/3`
+16. [ ] '최종 결과 보기'로 돌아오면 좌석 상태가 응시 기록 파일로 계산한 결과로 바뀜
+
+**마무리**
+- [ ] 응시 아이패드 시작 화면의 '이 기기에 저장된 기록'에서 T01, T02 삭제
+- [ ] 문제가 있으면: 어느 단계(번호), 어떤 화면, 무엇을 눌렀는지, 화면 캡처를 함께 기록
+- [ ] T 기록 파일은 실험 데이터 폴더에 넣지 않기

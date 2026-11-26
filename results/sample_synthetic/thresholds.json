@@ -7,7 +7,7 @@
     "answer_key": "sample_synthetic_answer_key.csv"
   },
   "baseline_source": "reference_file",
-  "computed_at": "2026-11-26T11:31:15.890Z",
+  "computed_at": "2026-11-26T15:15:37.162Z",
   "config_used": {
     "k": 2,
     "min_items": 6,
@@ -21,21 +21,21 @@
       "set_id": "X",
       "n_reference_sessions": 12,
       "A": {
-        "value": 0.15573417459881903,
+        "value": 0.3251756760287128,
         "rule": "range",
         "rule_text": "범위 규칙",
         "direction": "below",
         "n": 12
       },
       "B": {
-        "value": 0.875,
+        "value": 0.7,
         "rule": "range",
         "rule_text": "범위 규칙",
         "direction": "above",
         "n": 12
       },
       "C": {
-        "value": 73.1,
+        "value": 61.45,
         "rule": "range",
         "rule_text": "범위 규칙",
         "direction": "above",
@@ -46,21 +46,21 @@
       "set_id": "Y",
       "n_reference_sessions": 12,
       "A": {
-        "value": 0.25630375342909684,
+        "value": 0.33244513375073254,
         "rule": "range",
         "rule_text": "범위 규칙",
         "direction": "below",
         "n": 12
       },
       "B": {
-        "value": 0.75,
+        "value": 0.7,
         "rule": "range",
         "rule_text": "범위 규칙",
         "direction": "above",
         "n": 12
       },
       "C": {
-        "value": 50.9,
+        "value": 58.25,
         "rule": "range",
         "rule_text": "범위 규칙",
         "direction": "above",
@@ -75,9 +75,9 @@
       "session_id": "R05|X",
       "examinee_id": "R05",
       "set_id": "X",
-      "item_id": "X4",
+      "item_id": "X04",
       "metric": "",
-      "message": "문항 X4: 시간 기록 없음 (시간 지표에서 제외)"
+      "message": "문항 X04: 시간 기록 없음 (시간 지표에서 제외)"
     }
   ]
 }
