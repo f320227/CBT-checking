@@ -1,0 +1,10 @@
+{
+  "k": 2,
+  "min_items": 6,
+  "baseline_source": "reference_file",
+  "mad_switch_n": 20,
+  "mad_multiplier": 2,
+  "mad_scale": 1.4826,
+  "min_reference_per_set": 5,
+  "min_sample_sessions": 8
+}

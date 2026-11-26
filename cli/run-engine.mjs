@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+// =============================================================================
+// run-engine: data/ 파일을 읽어 엔진을 실행하고 results/에 저장합니다.
+// -----------------------------------------------------------------------------
+// 사용법
+//   node cli/run-engine.mjs            → data/responses.csv 등 → results/
+//   node cli/run-engine.mjs --sample   → data/sample_synthetic_*.csv → results/sample_synthetic/
+//   옵션: --data-dir <폴더> --prefix <파일명 앞부분> --out-dir <폴더> --config <config.json 경로>
+//
+// 이 스크립트는 평가 단계 전용 파일(실험 방식 정보)을 읽지 않습니다. (블라인드 유지)
+// 읽는 파일: responses, reference_responses, answer_key, ai_library(선택) 네 가지뿐입니다.
+// =============================================================================
+import path from 'node:path';
+import { runEngine, formatMetric } from '../src/engine.js';
+import { ROOT, SYNTHETIC_NOTICE, parseArgs, readCSVFile, writeText, writeCSV, loadConfig } from './io.mjs';
+import { drawScatter, panelsFromSessions } from './svg.mjs';
+
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const prefix = args.prefix || (args.sample ? 'sample_synthetic_' : '');
+  const dataDir = path.resolve(args['data-dir'] || path.join(ROOT, 'data'));
+  const outDir = path.resolve(args['out-dir'] || path.join(ROOT, 'results', args.sample ? 'sample_synthetic' : ''));
+  const config = loadConfig(args.config ? path.resolve(args.config) : undefined);
+
+  const files = {
+    records: path.join(dataDir, `${prefix}responses.csv`),
+    reference: path.join(dataDir, `${prefix}reference_responses.csv`),
+    answerKey: path.join(dataDir, `${prefix}answer_key.csv`),
+    aiLibrary: path.join(dataDir, `${prefix}ai_library.csv`),
+  };
+  // 입력 파일명에 sample_synthetic이 있으면 합성 데이터로 보고 모든 출력에 표시
+  const isSynthetic = Object.values(files).some((f) => path.basename(f).includes('sample_synthetic'));
+
+  const records = readCSVFile(files.records);
+  const answerKey = readCSVFile(files.answerKey);
+  const referenceRecords = readCSVFile(files.reference, { optional: config.baseline_source !== 'reference_file' }) || [];
+  const aiRows = readCSVFile(files.aiLibrary, { optional: true });
+  const aiLibrary = aiRows && aiRows.length > 0 ? aiRows : null;
+
+  const { sessions, thresholds, warnings, dashboard } = runEngine({ records, referenceRecords, answerKey, aiLibrary, config });
+
+  const notices = [...(isSynthetic ? [SYNTHETIC_NOTICE] : []), ...dashboard.notices];
+
+  // 1) session_scores.csv
+  const scoreRows = sessions.map((s) => ({
+    session_id: s.session_id, examinee_id: s.examinee_id, set_id: s.set_id, seat_id: s.seat_id,
+    // 반올림하지 않은 값을 그대로 저장 (evaluate에서 표시가 엔진 사유 문구와 같도록)
+    A: s.A === null ? '' : String(s.A),
+    B: s.B === null ? '' : String(s.B),
+    C: s.C === null ? '' : String(s.C),
+    n_correct: s.n_correct, n_items_total: s.n_items_total,
+    n_rows: s.n_rows, n_time_valid: s.n_time_valid, n_record_issues: s.n_record_issues,
+    flag_A: s.flags.A, flag_B: s.flags.B, flag_C: s.flags.C,
+    hit_count: s.hit_count, stage: s.stage, summary: s.summary,
+    threshold_A: s.thresholds_used.A ?? '', threshold_B: s.thresholds_used.B ?? '', threshold_C: s.thresholds_used.C ?? '',
+    rule_A: s.thresholds_used.rule_A, rule_B: s.thresholds_used.rule_B, rule_C: s.thresholds_used.rule_C,
+    n_reference_sessions: s.thresholds_used.n_reference_sessions,
+    ai_match: s.ai_match ? s.ai_match.text : '',
+    reasons: s.reasons.join(' / '),
+    notes: s.notes.join(' / '),
+  }));
+  writeCSV(path.join(outDir, 'session_scores.csv'), scoreRows, Object.keys(scoreRows[0]), notices);
+
+  // 2) thresholds.json (evaluate가 이 파일을 그대로 씁니다)
+  writeText(path.join(outDir, 'thresholds.json'), JSON.stringify({
+    _notices: notices,
+    source_files: { reference: path.basename(files.reference), answer_key: path.basename(files.answerKey) },
+    ...thresholds,
+  }, null, 2));
+
+  // 3) warnings.csv
+  const warnCols = ['source', 'type', 'session_id', 'set_id', 'item_id', 'metric', 'message'];
+  writeCSV(path.join(outDir, 'warnings.csv'), warnings, warnCols, notices);
+
+  // 4) dashboard.json (좌석별 단계·해당 수·지표별 해당 여부·사유)
+  writeText(path.join(outDir, 'dashboard.json'), JSON.stringify({ _notices: notices, ...dashboard }, null, 2));
+
+  // 5) scatter.svg (단색)
+  const plotRows = sessions.map((s) => ({ ...s }));
+  const svg = drawScatter({
+    title: '패턴가드 엔진 결과 - A(가로) × C(세로), 점 옆 숫자 = B',
+    notices,
+    panels: panelsFromSessions(plotRows, thresholds, () => 'session'),
+    groups: [{ name: 'session', color: '#257de0', shape: 'circle' }],
+  });
+  writeText(path.join(outDir, 'scatter.svg'), svg);
+
+  // 콘솔 요약
+  console.log(isSynthetic ? `\n[${SYNTHETIC_NOTICE}]` : '');
+  for (const n of dashboard.notices) console.log(`⚠ ${n}`);
+  console.log(`기준 데이터 출처: ${thresholds.baseline_source}`);
+  if (thresholds.by_set) {
+    for (const [setId, t] of Object.entries(thresholds.by_set)) {
+      console.log(`  세트 ${setId}: 기준 세션 ${t.n_reference_sessions}개 | A < ${formatMetric('A', t.A.value)} (${t.A.rule_text}) | B > ${formatMetric('B', t.B.value)} (${t.B.rule_text}) | C > ${formatMetric('C', t.C.value)} (${t.C.rule_text})`);
+    }
+  }
+  console.log(`판단 대상 ${sessions.length}세션: ` + Object.entries(dashboard.stage_counts).map(([k, v]) => `${k} ${v}/${sessions.length}`).join(', '));
+  console.log(`경고 ${warnings.length}건 → ${path.relative(process.cwd(), path.join(outDir, 'warnings.csv'))}`);
+  console.log(`저장 위치: ${path.relative(process.cwd(), outDir) || '.'}/ (session_scores.csv, thresholds.json, warnings.csv, dashboard.json, scatter.svg)`);
+}
+
+try {
+  main();
+} catch (e) {
+  console.error(`오류: ${e.message}`);
+  process.exit(1);
+}

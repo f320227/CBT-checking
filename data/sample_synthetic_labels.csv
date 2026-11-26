@@ -1,0 +1,22 @@
+# 합성 데이터(테스트용) - make-sample-data.mjs로 만든 가상의 데이터이며 실제 응시 기록이 아님
+examinee_id,set_id,condition,self_report_help
+P01,X,ai,yes
+P01,Y,normal,no
+P02,X,normal,no
+P02,Y,ai,yes
+P03,X,ai,yes
+P03,Y,normal,no
+P04,X,normal,yes
+P04,Y,ai,yes
+P05,X,ai,yes
+P05,Y,normal,no
+P06,X,normal,no
+P06,Y,ai,yes
+P07,X,ai,yes
+P07,Y,normal,no
+P08,X,normal,no
+P08,Y,ai,yes
+P09,X,ai,yes
+P09,Y,normal,no
+P10,X,normal,no
+P10,Y,ai,yes

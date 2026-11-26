@@ -1,0 +1,18 @@
+# 합성 데이터(테스트용) - make-sample-data.mjs로 만든 가상의 데이터이며 실제 응시 기록이 아님
+set_id,item_id,correct_answer
+X,X1,5
+X,X2,4
+X,X3,5
+X,X4,1
+X,X5,1
+X,X6,3
+X,X7,1
+X,X8,5
+Y,Y1,3
+Y,Y2,2
+Y,Y3,4
+Y,Y4,4
+Y,Y5,3
+Y,Y6,3
+Y,Y7,5
+Y,Y8,1

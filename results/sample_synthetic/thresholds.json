@@ -1,0 +1,83 @@
+{
+  "_notices": [
+    "합성 데이터(테스트용) - 가정을 넣어 만든 데이터로 엔진 동작만 확인한 결과이며 실제 응시 기록·검증 결과가 아님"
+  ],
+  "source_files": {
+    "reference": "sample_synthetic_reference_responses.csv",
+    "answer_key": "sample_synthetic_answer_key.csv"
+  },
+  "baseline_source": "reference_file",
+  "computed_at": "2026-11-26T11:09:47.529Z",
+  "config_used": {
+    "k": 2,
+    "min_items": 6,
+    "mad_switch_n": 20,
+    "mad_multiplier": 2,
+    "mad_scale": 1.4826,
+    "min_reference_per_set": 5
+  },
+  "by_set": {
+    "X": {
+      "set_id": "X",
+      "n_reference_sessions": 12,
+      "A": {
+        "value": 0.15573417459881903,
+        "rule": "range",
+        "rule_text": "범위 규칙",
+        "direction": "below",
+        "n": 12
+      },
+      "B": {
+        "value": 0.875,
+        "rule": "range",
+        "rule_text": "범위 규칙",
+        "direction": "above",
+        "n": 12
+      },
+      "C": {
+        "value": 73.1,
+        "rule": "range",
+        "rule_text": "범위 규칙",
+        "direction": "above",
+        "n": 12
+      }
+    },
+    "Y": {
+      "set_id": "Y",
+      "n_reference_sessions": 12,
+      "A": {
+        "value": 0.25630375342909684,
+        "rule": "range",
+        "rule_text": "범위 규칙",
+        "direction": "below",
+        "n": 12
+      },
+      "B": {
+        "value": 0.75,
+        "rule": "range",
+        "rule_text": "범위 규칙",
+        "direction": "above",
+        "n": 12
+      },
+      "C": {
+        "value": 50.9,
+        "rule": "range",
+        "rule_text": "범위 규칙",
+        "direction": "above",
+        "n": 12
+      }
+    }
+  },
+  "warnings": [
+    {
+      "source": "reference",
+      "type": "time_missing",
+      "session_id": "R05|X",
+      "examinee_id": "R05",
+      "set_id": "X",
+      "item_id": "X4",
+      "metric": "",
+      "message": "문항 X4: 시간 기록 없음 (시간 지표에서 제외)"
+    }
+  ]
+}
