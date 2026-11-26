@@ -2,14 +2,17 @@
   "name": "patternguard-engine",
   "version": "0.1.0",
   "private": true,
-  "description": "패턴가드(가칭) CBT 이상치 탐지 엔진 MVP - 외부 패키지 없음",
+  "description": "패턴가드(가칭) CBT 이상치 탐지 MVP - 엔진, 응시자 화면, 감독관 화면 (외부 패키지 없음)",
   "type": "module",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "sample": "node cli/make-sample-data.mjs",
+    "serve": "node cli/serve.mjs",
+    "sample": "node cli/make-sample-data.mjs && node cli/make-sample-events.mjs",
     "run-engine": "node cli/run-engine.mjs",
     "evaluate": "node cli/evaluate.mjs",
-    "demo": "node cli/make-sample-data.mjs && node cli/run-engine.mjs --sample && node cli/evaluate.mjs --sample",
-    "test": "node --test test/engine.test.mjs"
+    "demo": "node cli/make-sample-data.mjs && node cli/make-sample-events.mjs && node cli/run-engine.mjs --sample && node cli/evaluate.mjs --sample",
+    "test": "node --test test/engine.test.mjs test/recorder.test.mjs test/replay.test.mjs test/screens.test.mjs"
   }
 }

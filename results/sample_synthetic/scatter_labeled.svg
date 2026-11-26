@@ -59,27 +59,27 @@
 <path d="M123.7,254.8 L129.7,265.6 L117.7,265.6 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
 <text x="131.7" y="254.8" font-size="10" fill="#666666">1.00</text>
 </g>
-<g><title>P06|X (좌석 A-06) · 정상 범위 · 해당 0/3 · A 0.398 / B 0.625 / C 53.1초</title>
+<g><title>P06|X (좌석 B-01) · 정상 범위 · 해당 0/3 · A 0.398 / B 0.625 / C 53.1초</title>
 <circle cx="331.3" cy="221.4" r="10" fill="transparent"/>
 <circle cx="331.3" cy="221.4" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="339.3" y="215.4" font-size="10" fill="#666666">0.63</text>
 </g>
-<g><title>P07|X (좌석 A-07) · 정상 범위 · 해당 1/3 · A 0.095 / B 0.875 / C 44.5초</title>
+<g><title>P07|X (좌석 B-02) · 정상 범위 · 해당 1/3 · A 0.095 / B 0.875 / C 44.5초</title>
 <circle cx="146.0" cy="248.6" r="10" fill="transparent"/>
 <path d="M146.0,242.6 L152.0,253.4 L140.0,253.4 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
 <text x="154.0" y="242.6" font-size="10" fill="#666666">0.88</text>
 </g>
-<g><title>P08|X (좌석 A-08) · 정상 범위 · 해당 0/3 · A 0.305 / B 0.250 / C 35.3초</title>
+<g><title>P08|X (좌석 B-03) · 정상 범위 · 해당 0/3 · A 0.305 / B 0.250 / C 35.3초</title>
 <circle cx="274.9" cy="278.1" r="10" fill="transparent"/>
 <circle cx="274.9" cy="278.1" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="282.9" y="272.1" font-size="10" fill="#666666">0.25</text>
 </g>
-<g><title>P09|X (좌석 A-09) · 정상 범위 · 해당 1/3 · A 0.050 / B 0.875 / C 47.4초</title>
+<g><title>P09|X (좌석 B-04) · 정상 범위 · 해당 1/3 · A 0.050 / B 0.875 / C 47.4초</title>
 <circle cx="118.5" cy="239.7" r="10" fill="transparent"/>
 <path d="M118.5,233.7 L124.5,244.5 L112.5,244.5 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
 <text x="126.5" y="233.7" font-size="10" fill="#666666">0.88</text>
 </g>
-<g><title>P10|X (좌석 A-10) · 정상 범위 · 해당 0/3 · A 0.449 / B 0.500 / C 68.8초</title>
+<g><title>P10|X (좌석 B-05) · 정상 범위 · 해당 0/3 · A 0.449 / B 0.500 / C 68.8초</title>
 <circle cx="362.6" cy="171.6" r="10" fill="transparent"/>
 <circle cx="362.6" cy="171.6" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="370.6" y="165.6" font-size="10" fill="#666666">0.50</text>
@@ -136,27 +136,27 @@
 <circle cx="717.3" cy="311.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="725.3" y="305.3" font-size="10" fill="#666666">0.38</text>
 </g>
-<g><title>P06|Y (좌석 A-06) · 관찰 · 해당 2/3 · A 0.113 / B 0.875 / C 49.5초</title>
+<g><title>P06|Y (좌석 B-01) · 관찰 · 해당 2/3 · A 0.113 / B 0.875 / C 49.5초</title>
 <circle cx="609.4" cy="232.7" r="10" fill="transparent"/>
 <path d="M609.4,226.7 L615.4,237.5 L603.4,237.5 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
 <text x="617.4" y="226.7" font-size="10" fill="#666666">0.88</text>
 </g>
-<g><title>P07|Y (좌석 A-07) · 정상 범위 · 해당 1/3 · A 0.439 / B 0.875 / C 32.8초</title>
+<g><title>P07|Y (좌석 B-02) · 정상 범위 · 해당 1/3 · A 0.439 / B 0.875 / C 32.8초</title>
 <circle cx="775.9" cy="285.9" r="10" fill="transparent"/>
 <circle cx="775.9" cy="285.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="783.9" y="279.9" font-size="10" fill="#666666">0.88</text>
 </g>
-<g><title>P08|Y (좌석 A-08) · 관찰 · 해당 2/3 · A 0.070 / B 0.875 / C 40.0초</title>
+<g><title>P08|Y (좌석 B-03) · 관찰 · 해당 2/3 · A 0.070 / B 0.875 / C 40.0초</title>
 <circle cx="587.9" cy="263.2" r="10" fill="transparent"/>
 <path d="M587.9,257.2 L593.9,268.0 L581.9,268.0 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
 <text x="595.9" y="257.2" font-size="10" fill="#666666">0.88</text>
 </g>
-<g><title>P09|Y (좌석 A-09) · 정상 범위 · 해당 0/3 · A 0.526 / B 0.250 / C 35.0초</title>
+<g><title>P09|Y (좌석 B-04) · 정상 범위 · 해당 0/3 · A 0.526 / B 0.250 / C 35.0초</title>
 <circle cx="820.2" cy="278.9" r="10" fill="transparent"/>
 <circle cx="820.2" cy="278.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="828.2" y="272.9" font-size="10" fill="#666666">0.25</text>
 </g>
-<g><title>P10|Y (좌석 A-10) · 판단 보류 · 시간 기록 유효 5문항 (최소 6문항) · A 0.071 / B 1.000 / C 41.5초</title>
+<g><title>P10|Y (좌석 B-05) · 판단 보류 · 시간 기록 유효 5문항 (최소 6문항) · A 0.071 / B 1.000 / C 41.5초</title>
 <circle cx="588.2" cy="258.1" r="10" fill="transparent"/>
 <path d="M588.2,252.1 L594.2,262.9 L582.2,262.9 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
 <text x="596.2" y="252.1" font-size="10" fill="#666666">1.00</text>

@@ -2,7 +2,7 @@
   "_notices": [
     "합성 데이터(테스트용) - 가정을 넣어 만든 데이터로 엔진 동작만 확인한 결과이며 실제 응시 기록·검증 결과가 아님"
   ],
-  "generated_at": "2026-11-26T11:09:47.536Z",
+  "generated_at": "2026-11-26T11:31:15.897Z",
   "baseline_source": "reference_file",
   "n_sessions": 20,
   "stage_counts": {
@@ -197,7 +197,7 @@
       ]
     },
     {
-      "seat_id": "A-06",
+      "seat_id": "B-01",
       "examinee_id": "P06",
       "set_id": "X",
       "session_id": "P06|X",
@@ -214,7 +214,7 @@
       ]
     },
     {
-      "seat_id": "A-06",
+      "seat_id": "B-01",
       "examinee_id": "P06",
       "set_id": "Y",
       "session_id": "P06|Y",
@@ -234,7 +234,7 @@
       ]
     },
     {
-      "seat_id": "A-07",
+      "seat_id": "B-02",
       "examinee_id": "P07",
       "set_id": "X",
       "session_id": "P07|X",
@@ -252,7 +252,7 @@
       ]
     },
     {
-      "seat_id": "A-07",
+      "seat_id": "B-02",
       "examinee_id": "P07",
       "set_id": "Y",
       "session_id": "P07|Y",
@@ -270,7 +270,7 @@
       ]
     },
     {
-      "seat_id": "A-08",
+      "seat_id": "B-03",
       "examinee_id": "P08",
       "set_id": "X",
       "session_id": "P08|X",
@@ -288,7 +288,7 @@
       ]
     },
     {
-      "seat_id": "A-08",
+      "seat_id": "B-03",
       "examinee_id": "P08",
       "set_id": "Y",
       "session_id": "P08|Y",
@@ -307,7 +307,7 @@
       ]
     },
     {
-      "seat_id": "A-09",
+      "seat_id": "B-04",
       "examinee_id": "P09",
       "set_id": "X",
       "session_id": "P09|X",
@@ -325,7 +325,7 @@
       ]
     },
     {
-      "seat_id": "A-09",
+      "seat_id": "B-04",
       "examinee_id": "P09",
       "set_id": "Y",
       "session_id": "P09|Y",
@@ -342,7 +342,7 @@
       ]
     },
     {
-      "seat_id": "A-10",
+      "seat_id": "B-05",
       "examinee_id": "P10",
       "set_id": "X",
       "session_id": "P10|X",
@@ -359,7 +359,7 @@
       ]
     },
     {
-      "seat_id": "A-10",
+      "seat_id": "B-05",
       "examinee_id": "P10",
       "set_id": "Y",
       "session_id": "P10|Y",

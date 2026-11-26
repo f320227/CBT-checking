@@ -1,0 +1,562 @@
+// =============================================================================
+// 감독관 화면 (supervisor.html) - 파일 불러오기, 좌석 배치도, 좌석 상세, 리플레이
+// -----------------------------------------------------------------------------
+// - 판정은 이상 탐지 엔진(src/engine.js)의 runEngine을 그대로 불러 씁니다. 엔진은 고치지 않습니다.
+// - 불러온 파일은 이 기기의 브라우저 안에서만 처리하고 어디에도 보내지 않습니다.
+// - 기준값은 화면에서 바꿀 수 없습니다. 평가용 실험 조건 정보는 이 화면에서 다루지 않습니다.
+// =============================================================================
+import { runEngine, METRIC_INFO, formatMetric } from './engine.js';
+import { parseCSV } from './csv.js';
+import { RESPONSE_COLUMNS, EVENT_COLUMNS } from './recorder.js';
+import { buildReplay, stateAt, alertsUntil, recordsAt, formatClock } from './replay.js';
+
+// -----------------------------------------------------------------------------
+// 상태
+// -----------------------------------------------------------------------------
+const files = { responses: [], events: [], reference: null, answerKey: null, aiLibrary: null };
+const S = {
+  config: null,
+  final: null,        // 응시 기록 파일로 계산한 최종 결과 (runEngine 출력)
+  replay: null,       // 리플레이 미리 계산 결과
+  mode: 'final',      // 'final' | 'replay'
+  t: 0,               // 재생 시각(ms)
+  playing: false,
+  speed: 1,
+  lastFrame: 0,
+  cpIndex: -1,        // 지금 표시 중인 리플레이 계산 지점
+  setFilter: 'all',
+  detailSeat: null,   // 열려 있는 좌석 상세
+  detailSession: null,
+  error: '',
+};
+
+const STAGE_STYLE = {
+  '확인 필요': { cls: 'st-check', icon: '▲' },
+  '관찰': { cls: 'st-watch', icon: '◆' },
+  '정상 범위': { cls: 'st-normal', icon: '●' },
+  '판단 보류': { cls: 'st-hold', icon: '○' },
+};
+const RULE_TEXT = { range: '범위 규칙', mad: 'MAD 규칙', range_mad0: '범위 규칙(MAD=0 대체)', none: '기준 데이터 없음' };
+
+// 파일 종류별 필요한 열
+const REQUIRED = {
+  responses: RESPONSE_COLUMNS,
+  events: EVENT_COLUMNS,
+  reference: RESPONSE_COLUMNS,
+  answerKey: ['set_id', 'item_id', 'correct_answer'],
+  aiLibrary: ['set_id', 'item_id', 'ai_answer'],
+};
+
+const $ = (id) => document.getElementById(id);
+
+/** 요소 만들기 */
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+    else if (k === 'class') node.className = v;
+    else node.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of children.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return node;
+}
+
+/** SVG 요소 만들기 */
+function svgEl(tag, attrs = {}, text) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/** 단계 배지: 기호 + 글자 + 색 */
+function stageBadge(stage) {
+  const st = STAGE_STYLE[stage] || STAGE_STYLE['판단 보류'];
+  return el('span', { class: `stage-badge ${st.cls}` }, el('span', { 'aria-hidden': 'true' }, st.icon), stage);
+}
+
+// -----------------------------------------------------------------------------
+// 파일 불러오기
+// -----------------------------------------------------------------------------
+
+/** CSV 텍스트를 확인해서 { name, rows, synthetic } 로 만듦 */
+function readTable(kind, name, text) {
+  const rows = parseCSV(text);
+  if (rows.length === 0) throw new Error(`${name}: 데이터 행이 없습니다.`);
+  const cols = Object.keys(rows[0]);
+  const missing = REQUIRED[kind].filter((c) => !cols.includes(c));
+  if (missing.length) throw new Error(`${name}: 필요한 열이 없습니다 (${missing.join(', ')}). 다른 칸에 넣을 파일인지 확인해 주세요.`);
+  const synthetic = name.includes('sample_synthetic') || text.includes('합성 데이터(테스트용)');
+  return { name, rows, synthetic };
+}
+
+async function readInput(input, kind) {
+  const list = [...input.files];
+  const tables = [];
+  for (const f of list) tables.push(readTable(kind, f.name, await f.text()));
+  return tables;
+}
+
+function bindInputs() {
+  const slots = [
+    ['f-responses', 'responses', true], ['f-events', 'events', true],
+    ['f-reference', 'reference', false], ['f-answer-key', 'answerKey', false], ['f-ai', 'aiLibrary', false],
+  ];
+  for (const [id, kind, multi] of slots) {
+    $(id).addEventListener('change', async (e) => {
+      S.error = '';
+      try {
+        const tables = await readInput(e.target, kind);
+        if (multi) files[kind] = tables;
+        else files[kind] = tables[0] || null;
+      } catch (err) {
+        S.error = err.message;
+        e.target.value = '';
+      }
+      recompute();
+    });
+  }
+  $('btn-sample').addEventListener('click', loadSample);
+  $('btn-clear').addEventListener('click', () => {
+    files.responses = []; files.events = []; files.reference = null; files.answerKey = null; files.aiLibrary = null;
+    for (const id of ['f-responses', 'f-events', 'f-reference', 'f-answer-key', 'f-ai']) $(id).value = '';
+    S.error = '';
+    recompute();
+  });
+}
+
+/** 저장소에 들어 있는 합성 데이터(테스트용) 불러오기 */
+async function loadSample() {
+  S.error = '';
+  try {
+    const get = async (kind, name) => {
+      const res = await fetch(`data/${name}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`${name}: ${res.status}`);
+      return readTable(kind, name, await res.text());
+    };
+    files.responses = [await get('responses', 'sample_synthetic_responses.csv')];
+    files.events = [await get('events', 'sample_synthetic_events.csv')];
+    files.reference = await get('reference', 'sample_synthetic_reference_responses.csv');
+    files.answerKey = await get('answerKey', 'sample_synthetic_answer_key.csv');
+    files.aiLibrary = await get('aiLibrary', 'sample_synthetic_ai_library.csv');
+  } catch (err) {
+    S.error = `합성 데이터를 불러오지 못했습니다: ${err.message}`;
+  }
+  recompute();
+}
+
+function allTables() {
+  return [...files.responses, ...files.events, files.reference, files.answerKey, files.aiLibrary].filter(Boolean);
+}
+
+// -----------------------------------------------------------------------------
+// 계산
+// -----------------------------------------------------------------------------
+
+function engineInput(records) {
+  return {
+    records,
+    referenceRecords: files.reference ? files.reference.rows : [],
+    answerKey: files.answerKey ? files.answerKey.rows : [],
+    aiLibrary: files.aiLibrary ? files.aiLibrary.rows : null,
+    config: S.config,
+  };
+}
+
+/** 파일이 바뀔 때마다: 최종 결과와 리플레이를 다시 계산 */
+function recompute() {
+  pause();
+  S.final = null;
+  S.replay = null;
+  const needRef = S.config.baseline_source === 'reference_file';
+  const missing = [];
+  if (!files.answerKey) missing.push('정답표');
+  if (needRef && !files.reference) missing.push('기준 그룹 기록');
+
+  if (files.responses.length && missing.length === 0) {
+    try {
+      S.final = runEngine(engineInput(files.responses.flatMap((t) => t.rows)));
+    } catch (err) {
+      S.error = `계산 오류: ${err.message}`;
+    }
+  }
+  if (files.events.length && missing.length === 0) {
+    try {
+      S.replay = buildReplay({
+        eventRows: files.events.flatMap((t) => t.rows),
+        referenceRecords: files.reference ? files.reference.rows : [],
+        answerKey: files.answerKey.rows,
+        aiLibrary: files.aiLibrary ? files.aiLibrary.rows : null,
+        config: S.config,
+      });
+    } catch (err) {
+      S.error = `리플레이 계산 오류: ${err.message}`;
+    }
+  }
+  S.t = 0;
+  S.cpIndex = -1;
+  S.mode = S.final ? 'final' : (S.replay ? 'replay' : 'final');
+
+  const status = [];
+  if (files.responses.length) status.push(`응시 기록 ${files.responses.length}개 파일`);
+  if (files.events.length) status.push(`이벤트 ${files.events.length}개 파일`);
+  if (missing.length && (files.responses.length || files.events.length)) status.push(`계산하려면 필요: ${missing.join(', ')}`);
+  $('file-status').textContent = S.error || status.join(' · ');
+  $('file-status').className = S.error ? 'error' : 'muted';
+  renderFileSlots();
+  renderAll();
+}
+
+// -----------------------------------------------------------------------------
+// 화면에 보일 세션 목록 (최종 결과 또는 리플레이 시각의 상태)
+// -----------------------------------------------------------------------------
+
+function viewSessions() {
+  if (S.mode === 'replay' && S.replay) {
+    return Object.values(stateAt(S.replay, S.t).states);
+  }
+  if (!S.final) return [];
+  return S.final.sessions.map((s) => ({
+    session_id: s.session_id, seat_id: s.seat_id, examinee_id: s.examinee_id, set_id: s.set_id,
+    stage: s.stage, hit_count: s.hit_count, summary: s.summary, result: s,
+  }));
+}
+
+/** 세션의 문항별 시간 (막대그래프용) */
+function sessionTimes(sessionId) {
+  if (S.mode === 'replay' && S.replay) {
+    return recordsAt(S.replay.timelines, S.t).filter((r) => `${r.examinee_id}|${r.set_id}` === sessionId);
+  }
+  return files.responses.flatMap((t) => t.rows).filter((r) => `${r.examinee_id}|${r.set_id}` === sessionId);
+}
+
+// -----------------------------------------------------------------------------
+// 그리기
+// -----------------------------------------------------------------------------
+
+function renderAll() {
+  renderTopNotices();
+  renderReplayPanel();
+  renderFilter();
+  renderMap();
+  renderDetail();
+}
+
+function renderFileSlots() {
+  const info = {
+    'f-responses': files.responses, 'f-events': files.events,
+    'f-reference': files.reference ? [files.reference] : [], 'f-answer-key': files.answerKey ? [files.answerKey] : [],
+    'f-ai': files.aiLibrary ? [files.aiLibrary] : [],
+  };
+  for (const [id, tables] of Object.entries(info)) {
+    const slot = $(id).closest('.file-slot');
+    slot.querySelectorAll('.loaded').forEach((n) => n.remove());
+    if (tables.length) {
+      const rows = tables.reduce((s, t) => s + t.rows.length, 0);
+      slot.append(el('span', { class: 'loaded' }, `✓ ${tables.map((t) => t.name).join(', ')} (${rows}행)`));
+    }
+  }
+}
+
+function renderTopNotices() {
+  const synthetic = allTables().some((t) => t.synthetic);
+  $('synthetic-badge').hidden = !synthetic;
+  const box = $('notices');
+  box.replaceChildren();
+  const notices = [];
+  if (synthetic) notices.push('합성 데이터(테스트용)를 불러온 상태입니다. 실제 응시 기록이 아닙니다.');
+  if (S.final) notices.push(...S.final.dashboard.notices);
+  for (const n of notices) box.append(el('p', {}, `⚠ ${n}`));
+  if (S.final && S.final.warnings.length) {
+    const d = el('details', {}, el('summary', {}, `기록 이상·기준값 경고 ${S.final.warnings.length}건 보기`),
+      el('ul', {}, S.final.warnings.map((w) => el('li', {}, `${w.session_id ? `${w.session_id} · ` : ''}${w.message}`))));
+    box.append(d);
+  }
+  box.hidden = box.childElementCount === 0;
+}
+
+function renderReplayPanel() {
+  const panel = $('replay-panel');
+  panel.hidden = !S.replay;
+  if (!S.replay) return;
+  const range = $('replay-range');
+  range.max = String(S.replay.durationMs);
+  range.value = String(Math.round(S.t));
+  $('replay-clock').textContent = `${formatClock(S.t)} / ${formatClock(S.replay.durationMs)}`;
+  $('btn-play').textContent = S.playing ? '⏸ 일시정지' : '▶ 재생';
+  $('btn-replay-off').hidden = !S.final;
+  $('btn-replay-off').textContent = S.mode === 'replay' ? '최종 결과 보기' : '리플레이 보기';
+  renderAlerts();
+}
+
+function renderAlerts() {
+  const box = $('alerts');
+  if (!S.replay || S.mode !== 'replay') { box.replaceChildren(); return; }
+  const list = alertsUntil(S.replay, S.t);
+  box.replaceChildren(...list.map((a) => el('div', { class: 'alert', role: 'status' },
+    el('time', {}, formatClock(a.t)), `${a.text} (세트 ${a.set_id})`)));
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderFilter() {
+  const sets = [...new Set(viewSessions().map((s) => s.set_id))].sort();
+  const box = $('set-filter');
+  const opts = ['all', ...sets];
+  if (!opts.includes(S.setFilter)) S.setFilter = 'all';
+  box.replaceChildren(...opts.map((v) => el('button', {
+    type: 'button', 'aria-pressed': S.setFilter === v ? 'true' : 'false',
+    onclick: () => { S.setFilter = v; renderFilter(); renderMap(); },
+  }, v === 'all' ? '전체 세트' : `세트 ${v}`)));
+  $('mode-label').textContent = S.mode === 'replay' && S.replay ? `· 리플레이 ${formatClock(S.t)} 시점` : (S.final ? '· 최종 결과' : '');
+  $('legend').replaceChildren(...Object.keys(STAGE_STYLE).map(stageBadge));
+}
+
+/** 좌석 하나의 칸 */
+function seatCell(seatId, sessions) {
+  if (sessions.length === 0) {
+    return el('div', { class: 'seat empty' }, el('span', { class: 'seat-id' }, seatId), el('span', {}, '기록 없음'));
+  }
+  return el('button', { class: 'seat', type: 'button', onclick: () => openDetail(seatId) },
+    el('span', { class: 'seat-id' }, seatId),
+    sessions.map((s) => el('span', { class: `sess ${(STAGE_STYLE[s.stage] || STAGE_STYLE['판단 보류']).cls}` },
+      el('span', { class: 'who' }, `${s.examinee_id} · 세트 ${s.set_id}`),
+      stageBadge(s.stage),
+      el('span', { class: 'hits' }, s.result ? `해당 ${s.hit_count}/3` : '끝난 문항 0'))));
+}
+
+function renderMap() {
+  const layout = S.config.seat_layout || { rows: 4, cols: 5, row_labels: 'ABCD' };
+  const rows = String(layout.row_labels || '').split('').slice(0, layout.rows);
+  const sessions = viewSessions().filter((s) => S.setFilter === 'all' || s.set_id === S.setFilter);
+  const map = $('seat-map');
+  map.style.gridTemplateColumns = `repeat(${layout.cols}, minmax(0, 1fr))`;
+  const inLayout = new Set();
+  const cells = [];
+  for (const r of rows) {
+    for (let c = 1; c <= layout.cols; c += 1) {
+      const seatId = `${r}-${String(c).padStart(2, '0')}`;
+      inLayout.add(seatId);
+      cells.push(seatCell(seatId, sessions.filter((s) => s.seat_id === seatId)));
+    }
+  }
+  map.replaceChildren(...cells);
+
+  // 배치도에 없는 좌석 번호
+  const outside = [...new Set(sessions.map((s) => s.seat_id).filter((id) => !inLayout.has(id)))].sort();
+  $('outside-seats').replaceChildren(...(outside.length ? [
+    el('h3', {}, '배치도 밖 좌석 번호'),
+    el('div', { class: 'seat-map', style: 'grid-template-columns: repeat(5, minmax(0, 1fr))' },
+      outside.map((id) => seatCell(id || '(좌석 없음)', sessions.filter((s) => s.seat_id === id)))),
+  ] : []));
+}
+
+// -----------------------------------------------------------------------------
+// 좌석 상세
+// -----------------------------------------------------------------------------
+
+function openDetail(seatId) {
+  S.detailSeat = seatId;
+  const list = viewSessions().filter((s) => s.seat_id === seatId);
+  const preferred = list.find((s) => S.setFilter === 'all' || s.set_id === S.setFilter);
+  S.detailSession = preferred ? preferred.session_id : (list[0] && list[0].session_id);
+  renderDetail();
+}
+
+function closeDetail() {
+  S.detailSeat = null;
+  S.detailSession = null;
+  renderDetail();
+}
+
+function renderDetail() {
+  const root = $('detail-root');
+  if (!S.detailSeat) { root.replaceChildren(); return; }
+  const list = viewSessions().filter((s) => s.seat_id === S.detailSeat);
+  const s = list.find((x) => x.session_id === S.detailSession) || list[0];
+  if (!s) { root.replaceChildren(); return; }
+
+  const content = [
+    el('div', { class: 'row', style: 'justify-content: space-between' },
+      el('h2', {}, `좌석 ${s.seat_id} · ${s.examinee_id} · 세트 ${s.set_id}`),
+      el('button', { onclick: closeDetail }, '닫기')),
+  ];
+  if (list.length > 1) {
+    content.push(el('div', { class: 'tabs row', role: 'group', 'aria-label': '세션 선택' }, list.map((x) => el('button', {
+      'aria-pressed': x.session_id === s.session_id ? 'true' : 'false',
+      onclick: () => { S.detailSession = x.session_id; renderDetail(); },
+    }, `세트 ${x.set_id}`))));
+  }
+  content.push(el('p', { class: `sess-line` }, stageBadge(s.stage), ` · ${s.summary.replace(`${s.stage} · `, '')}`));
+  if (S.mode === 'replay') content.push(el('p', { class: 'hint' }, `리플레이 ${formatClock(S.t)} 시점까지 끝난 문항으로 계산한 값입니다.`));
+
+  const r = s.result;
+  if (!r) {
+    content.push(el('p', { class: 'muted' }, '아직 끝난 문항이 없습니다.'));
+  } else {
+    const th = r.thresholds_used;
+    const row = (m) => {
+      const info = METRIC_INFO[m];
+      const word = info.direction === 'below' ? '미만이면 해당' : '초과면 해당';
+      const flag = r.flags[m];
+      return el('tr', {},
+        el('td', {}, `${m} ${info.name}`),
+        el('td', {}, formatMetric(m, r[m])),
+        el('td', {}, th[m] === null || th[m] === undefined ? '기준값 없음' : `${formatMetric(m, th[m])} ${word}`, el('br'), el('small', { class: 'muted' }, RULE_TEXT[th[`rule_${m}`]] || '')),
+        el('td', { class: flag === '해당' ? 'flag-hit' : '' }, flag));
+    };
+    content.push(el('table', {},
+      el('thead', {}, el('tr', {}, el('th', {}, '지표'), el('th', {}, '값'), el('th', {}, '기준값'), el('th', {}, '판정'))),
+      el('tbody', {}, ['A', 'B', 'C'].map(row))));
+    content.push(el('p', { class: 'muted' },
+      `정답 ${r.n_correct}/${r.n_items_total} · 시간 기록 유효 ${r.n_time_valid}문항 · 기록 이상 ${r.n_record_issues}문항 · 기준 세션 ${th.n_reference_sessions}개`));
+
+    const reasons = r.reasons.filter((x) => !x.startsWith('(참고)'));
+    content.push(el('h3', {}, '사유'), reasons.length ? el('ul', {}, reasons.map((x) => el('li', {}, x))) : el('p', { class: 'muted' }, '해당한 지표 없음'));
+    content.push(el('h3', {}, '(참고) AI 오답 일치'),
+      el('p', {}, r.ai_match ? r.ai_match.text : 'AI 풀이 라이브러리를 불러오지 않았습니다.'),
+      el('p', { class: 'hint' }, '참고 정보이며 단계 판정에는 쓰지 않습니다.'));
+    if (r.notes && r.notes.length) content.push(el('ul', { class: 'muted' }, r.notes.map((x) => el('li', {}, x))));
+  }
+
+  content.push(el('h3', {}, '문항별 걸린 시간'), el('div', { class: 'chart-wrap' }, barChart(s, sessionTimes(s.session_id))));
+
+  root.replaceChildren(el('div', {
+    class: 'detail-backdrop',
+    onclick: (e) => { if (e.target === e.currentTarget) closeDetail(); },
+  }, el('aside', { class: 'detail', role: 'dialog', 'aria-label': `좌석 ${s.seat_id} 상세` }, content)));
+}
+
+/** 문항별 걸린 시간 막대그래프 (단색, 평균 점선) */
+function barChart(session, rows) {
+  const keyOrder = files.answerKey ? files.answerKey.rows.filter((k) => k.set_id === session.set_id).map((k) => k.item_id) : [];
+  const ordered = [...rows].sort((a, b) => {
+    const ia = keyOrder.indexOf(a.item_id); const ib = keyOrder.indexOf(b.item_id);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+  });
+  if (ordered.length === 0) return el('p', { class: 'muted' }, '표시할 문항이 없습니다.');
+  const vals = ordered.map((r) => {
+    const v = r.time_sec === '' || r.time_sec === null ? NaN : Number(r.time_sec);
+    return Number.isFinite(v) && v > 0 ? v : null;
+  });
+  const valid = vals.filter((v) => v !== null);
+  const max = Math.max(...valid, 1);
+  const mean = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
+  const W = Math.max(520, ordered.length * 62 + 60);
+  const H = 250;
+  const pad = { l: 44, r: 76, t: 24, b: 40 };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+  const bw = Math.min(40, pw / ordered.length - 14);
+  const y = (v) => pad.t + ph - (v / (max * 1.1)) * ph;
+  const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': '문항별 걸린 시간 막대그래프' });
+  svg.append(svgEl('line', { x1: pad.l, x2: W - pad.r, y1: pad.t + ph, y2: pad.t + ph, stroke: '#9c9c9c' }));
+  ordered.forEach((r, i) => {
+    const cx = pad.l + (i + 0.5) * (pw / ordered.length);
+    const v = vals[i];
+    const g = svgEl('g');
+    g.append(svgEl('title', {}, `${r.item_id}: ${v === null ? `기록 이상 (${r.time_sec === '' ? '빈칸' : r.time_sec})` : `${r.time_sec}초`}`));
+    if (v === null) {
+      g.append(svgEl('text', { x: cx, y: pad.t + ph - 6, 'text-anchor': 'middle', 'font-size': 11, fill: '#8a1f1f' }, '기록 이상'));
+    } else {
+      const top = y(v);
+      g.append(svgEl('rect', { x: cx - bw / 2, y: top, width: bw, height: pad.t + ph - top, rx: 4, fill: '#257de0' }));
+      g.append(svgEl('text', { x: cx, y: top - 5, 'text-anchor': 'middle', 'font-size': 11, fill: '#333' }, v.toFixed(1)));
+    }
+    g.append(svgEl('text', { x: cx, y: H - 18, 'text-anchor': 'middle', 'font-size': 12, fill: '#191919' }, r.item_id));
+    svg.append(g);
+  });
+  if (mean !== null) {
+    svg.append(svgEl('line', { x1: pad.l, x2: W - pad.r, y1: y(mean), y2: y(mean), stroke: '#555', 'stroke-dasharray': '5 4' }));
+    svg.append(svgEl('text', { x: W - pad.r + 6, y: y(mean) + 4, 'font-size': 11, fill: '#555' }, `평균 ${mean.toFixed(1)}초`));
+  }
+  svg.append(svgEl('text', { x: 4, y: 14, 'font-size': 11, fill: '#555' }, '초'));
+  return svg;
+}
+
+// -----------------------------------------------------------------------------
+// 리플레이 재생
+// -----------------------------------------------------------------------------
+
+function pause() {
+  S.playing = false;
+  if ($('btn-play')) $('btn-play').textContent = '▶ 재생';
+}
+
+/** 재생 시각이 바뀌었을 때: 계산 지점이 바뀐 경우에만 배치도를 다시 그림 */
+function onTimeChanged(force = false) {
+  if (!S.replay) return;
+  $('replay-range').value = String(Math.round(S.t));
+  $('replay-clock').textContent = `${formatClock(S.t)} / ${formatClock(S.replay.durationMs)}`;
+  const idx = stateAt(S.replay, S.t).index;
+  if (force || idx !== S.cpIndex) {
+    S.cpIndex = idx;
+    renderAlerts();
+    renderFilter();
+    renderMap();
+    if (S.detailSeat) renderDetail();
+  } else {
+    $('mode-label').textContent = `· 리플레이 ${formatClock(S.t)} 시점`;
+  }
+}
+
+function frame(ts) {
+  if (!S.playing) return;
+  const dt = S.lastFrame ? ts - S.lastFrame : 0;
+  S.lastFrame = ts;
+  S.t = Math.min(S.replay.durationMs, S.t + dt * S.speed);
+  onTimeChanged();
+  if (S.t >= S.replay.durationMs) { pause(); return; }
+  requestAnimationFrame(frame);
+}
+
+function bindReplay() {
+  $('btn-play').addEventListener('click', () => {
+    if (!S.replay) return;
+    if (S.mode !== 'replay') { S.mode = 'replay'; renderAll(); }
+    if (S.playing) { pause(); return; }
+    if (S.t >= S.replay.durationMs) S.t = 0;
+    S.playing = true;
+    S.lastFrame = 0;
+    $('btn-play').textContent = '⏸ 일시정지';
+    onTimeChanged(true);
+    requestAnimationFrame(frame);
+  });
+  document.querySelectorAll('[data-speed]').forEach((b) => b.addEventListener('click', () => {
+    S.speed = Number(b.dataset.speed);
+    document.querySelectorAll('[data-speed]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  }));
+  $('replay-range').addEventListener('input', (e) => {
+    if (S.mode !== 'replay') { S.mode = 'replay'; renderAll(); }
+    S.t = Number(e.target.value);
+    onTimeChanged();
+  });
+  $('btn-replay-off').addEventListener('click', () => {
+    pause();
+    S.mode = S.mode === 'replay' ? 'final' : 'replay';
+    S.cpIndex = -1;
+    renderAll();
+  });
+}
+
+// -----------------------------------------------------------------------------
+// 시작
+// -----------------------------------------------------------------------------
+
+async function init() {
+  try {
+    const res = await fetch('config.json', { cache: 'no-store' });
+    S.config = await res.json();
+  } catch (err) {
+    document.body.prepend(el('p', { class: 'error', style: 'padding:16px' }, 'config.json을 불러오지 못했습니다. 웹 서버(GitHub Pages 또는 로컬 미리보기)로 열어 주세요.'));
+    return;
+  }
+  bindInputs();
+  bindReplay();
+  recompute();
+}
+
+init();

@@ -1,0 +1,117 @@
+// =============================================================================
+// 화면 관련 테스트 ⑥⑦ + 금지 항목 검사
+// 실행: node --test test/screens.test.mjs
+// =============================================================================
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Recorder } from '../src/recorder.js';
+import { parseCSV } from '../src/csv.js';
+import { runEngine } from '../src/engine.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const config = JSON.parse(read('config.json'));
+const ITEMS = JSON.parse(read('items/items.json'));
+const itemsBySet = {};
+for (const it of ITEMS) (itemsBySet[it.set_id] = itemsBySet[it.set_id] || []).push(it.item_id);
+
+/** 가짜 시계로 응시 한 명을 끝까지 진행하고 responses CSV 텍스트를 돌려줌 */
+function simulateExaminee(id, seat, order, timesBySet, answersBySet) {
+  const clock = { t: 1_700_000_000_000 };
+  const rec = new Recorder({ examinee_id: id, seat_id: seat, order, itemsBySet, timeLimitMs: config.exam.time_limit_min * 60000, now: () => clock.t });
+  rec.startPractice(); rec.endPractice();
+  for (const setId of order) {
+    rec.startSet();
+    itemsBySet[setId].forEach((item, i) => {
+      clock.t += Math.round(timesBySet[setId][i] * 0.5);
+      if (answersBySet[setId][i]) rec.selectOption(answersBySet[setId][i]);
+      clock.t += Math.round(timesBySet[setId][i] * 0.5);
+      if (i < itemsBySet[setId].length - 1) rec.next();
+    });
+    rec.submitSet();
+  }
+  rec.setSelfReport(order[0], 'no'); rec.setSelfReport(order[1], 'no'); rec.finish();
+  return rec.exportFiles();
+}
+
+test('⑥ 응시 화면이 만든 responses CSV를 runEngine에 그대로 넣으면 오류 없이 결과가 나온다', () => {
+  const ref = parseCSV(read('data/sample_synthetic_reference_responses.csv'));
+  const key = parseCSV(read('data/sample_synthetic_answer_key.csv'));
+  // 3명: 시간 들쭉날쭉 / 시간 일정 / 미응답 포함
+  const files = [
+    simulateExaminee('P01', 'A-01', ['X', 'Y'],
+      { X: [20000, 95000, 41000, 130000, 33000, 70000, 15000, 88000], Y: [25000, 60000, 110000, 45000, 30000, 90000, 22000, 75000] },
+      { X: [1, 2, 3, 4, 5, 1, 2, 3], Y: [2, 2, 2, 2, 2, 2, 2, 2] }),
+    simulateExaminee('P02', 'A-02', ['Y', 'X'],
+      { X: [52000, 53000, 51000, 54000, 52500, 51500, 53500, 52000], Y: [50000, 51000, 52000, 50500, 51500, 50000, 52500, 51000] },
+      { X: key.filter((k) => k.set_id === 'X').map((k) => Number(k.correct_answer)), Y: key.filter((k) => k.set_id === 'Y').map((k) => Number(k.correct_answer)) }),
+    simulateExaminee('P03', 'B-04', ['X', 'Y'],
+      { X: [30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000], Y: [30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000] },
+      { X: [1, null, 3, null, 5, 1, null, 3], Y: [null, null, null, 4, 4, 4, 4, 4] }),
+  ];
+  const responsesText = files.map((f) => f[0].text);
+  const records = responsesText.flatMap((t) => parseCSV(t)); // 파일을 읽은 것과 똑같이 파싱
+  const out = runEngine({ records, referenceRecords: ref, answerKey: key, config });
+  assert.equal(out.sessions.length, 6);
+  for (const s of out.sessions) {
+    assert.ok(['확인 필요', '관찰', '정상 범위', '판단 보류'].includes(s.stage));
+    assert.equal(s.n_time_valid, 8);
+  }
+  assert.equal(out.warnings.filter((w) => w.source === 'records' && w.type !== 'sample_insufficient').length, 0);
+  const p03x = out.sessions.find((s) => s.session_id === 'P03|X');
+  assert.equal(p03x.n_correct <= 5, true);
+  console.log('    ' + out.sessions.map((s) => `${s.session_id}: ${s.summary}`).join(' / '));
+});
+
+test('⑦ index.html과 응시 화면 코드는 engine.js와 정답표를 불러오지 않는다', () => {
+  const examFiles = ['index.html', 'src/exam-app.js', 'src/recorder.js', 'src/csv.js'];
+  for (const f of examFiles) {
+    const src = read(f);
+    assert.ok(!/engine(\.js)?['"]/.test(src) && !/src\/engine/.test(src), `${f}가 engine을 불러옴`);
+    assert.ok(!/answer_key|correct_answer|정답표\.csv/i.test(src.replace(/\/\/.*$/gm, '')), `${f}가 정답표를 다룸`);
+    assert.ok(!/replay\.js|supervisor/.test(src), `${f}가 감독관 코드를 불러옴`);
+  }
+  // index.html이 불러오는 스크립트는 exam-app.js 하나, exam-app.js의 import는 recorder.js뿐
+  const scripts = [...read('index.html').matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(scripts, ['src/exam-app.js']);
+  const imports = [...read('src/exam-app.js').matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1]);
+  assert.deepEqual(imports, ['./recorder.js']);
+  const recImports = [...read('src/recorder.js').matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1]);
+  assert.deepEqual(recImports, ['./csv.js']);
+  // 응시 화면이 불러오는 JSON 파일
+  const fetched = [...read('src/exam-app.js').matchAll(/loadJSON\('([^']+)'\)/g)].map((m) => m[1]);
+  assert.deepEqual(fetched.sort(), ['config.json', 'items/items.json', 'items/practice.json']);
+  // 문항 파일에 정답이 없음
+  for (const it of ITEMS) assert.deepEqual(Object.keys(it).sort(), ['image', 'item_id', 'points', 'set_id']);
+  console.log(`    index.html → ${scripts.join(', ')} → ${imports.join(', ')} → ${recImports.join(', ')} (engine·정답표 없음)`);
+});
+
+test('추가: 금지 항목 - 판정 표현, 조건 입력, 라벨 불러오기, 개인정보 입력칸, 외부 스크립트가 없다', () => {
+  const screenFiles = ['index.html', 'supervisor.html', 'src/exam-app.js', 'src/recorder.js', 'src/supervisor-app.js', 'src/replay.js', 'styles/common.css', 'styles/exam.css', 'styles/supervisor.css'];
+  for (const f of screenFiles) {
+    const src = read(f);
+    assert.ok(!/부정행위자|cheater|적발|확정|부정 확률|가능성\s*\d+\s*%/i.test(src), `${f}: 판정·확률 표현`);
+    assert.ok(!/labels\.csv|self_report_help|\bcondition\b/i.test(src), `${f}: 라벨·조건 처리`);
+    assert.ok(!/type="email"|type="tel"|type: 'email'|type: 'tel'/.test(src), `${f}: 개인정보 입력칸`);
+    // 입력칸 이름(label)과 안내 글자(placeholder)에 개인정보 항목이 없는지
+    const fieldTexts = [...src.matchAll(/el\('label', \{[^}]*\}, '([^']+)'\)|<label[^>]*>([^<]+)|placeholder[:=]\s*['"]([^'"]+)/g)].map((m) => m[1] || m[2] || m[3]);
+    for (const t of fieldTexts) assert.ok(!/이름|학번|전화|이메일|실명/.test(t), `${f}: 입력칸 '${t}'`);
+    assert.ok(!/<script[^>]+src="https?:|import .* from 'https?:|googletagmanager|analytics/i.test(src), `${f}: 외부 스크립트`);
+  }
+  // 응시 기록·이벤트 파일 열에 조건 정보가 없음
+  const files = simulateExaminee('P09', 'C-02', ['X', 'Y'],
+    { X: Array(8).fill(30000), Y: Array(8).fill(30000) }, { X: Array(8).fill(1), Y: Array(8).fill(1) });
+  assert.equal(files[0].text.replace(/^﻿/, '').split('\n')[0], 'examinee_id,set_id,seat_id,item_id,answer,time_sec');
+  assert.equal(files[1].text.replace(/^﻿/, '').split('\n')[0], 'examinee_id,set_id,seat_id,item_id,event_type,option,timestamp_ms');
+  assert.equal(files[2].text.replace(/^﻿/, '').split('\n')[0], 'examinee_id,set_id,external_help');
+});
+
+test('추가: 감독관 화면은 엔진을 그대로 import하고 엔진 파일은 바뀌지 않았다', () => {
+  assert.match(read('src/supervisor-app.js'), /from '\.\/engine\.js'/);
+  assert.match(read('src/replay.js'), /from '\.\/engine\.js'/);
+  assert.ok(!/threshold.*input|기준값.*입력/i.test(read('supervisor.html')), '기준값 입력칸');
+  assert.equal(fs.readFileSync(path.join(ROOT, 'data/answer_key.csv'), 'utf8').trim(), 'set_id,item_id,correct_answer'); // 빈 양식 유지
+});

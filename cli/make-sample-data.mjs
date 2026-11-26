@@ -93,7 +93,8 @@ reference.find((r) => r.examinee_id === 'R05' && r.item_id === 'X4').time_sec = 
 for (let n = 1; n <= 10; n += 1) {
   const id = `P${String(n).padStart(2, '0')}`;
   const person = { id, ability: uniform(0.35, 0.75), speed: uniform(0.7, 1.3), relay: uniform(45, 60) };
-  const seat = `A-${String(n).padStart(2, '0')}`;
+  // 좌석: 4행 × 5열 배치도 안에 앉힘 (P01~P05 → A-01~A-05, P06~P10 → B-01~B-05)
+  const seat = `${n <= 5 ? 'A' : 'B'}-${String(((n - 1) % 5) + 1).padStart(2, '0')}`;
   const aiSet = n % 2 === 1 ? 'X' : 'Y';
   for (const setId of SETS) {
     const isAi = setId === aiSet;
@@ -119,7 +120,7 @@ find('P05', 'X7').time_sec = -3.2;   // 음수
 find('P06', 'Y2').answer = '';       // 미응답 (기록 이상 아님, 오답 처리)
 const dup = { ...find('P06', 'Y2'), answer: 3, time_sec: 12.4 };
 responses.splice(responses.indexOf(find('P06', 'Y2')) + 1, 0, dup); // 같은 세션 중복 문항
-responses.push({ examinee_id: 'P08', set_id: 'X', seat_id: 'A-08', item_id: 'X9', answer: 2, time_sec: 30.0 }); // 정답표에 없는 문항
+responses.push({ examinee_id: 'P08', set_id: 'X', seat_id: 'B-03', item_id: 'X9', answer: 2, time_sec: 30.0 }); // 정답표에 없는 문항
 for (const item of ['Y1', 'Y2', 'Y3']) find('P10', item).time_sec = '';  // 유효 5문항 → 판단 보류 예시
 
 // ---- AI 풀이 라이브러리: AI 3종 × 사진 입력 ----

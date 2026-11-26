@@ -6,5 +6,15 @@
   "mad_multiplier": 2,
   "mad_scale": 1.4826,
   "min_reference_per_set": 5,
-  "min_sample_sessions": 8
+  "min_sample_sessions": 8,
+  "exam": {
+    "sets": ["X", "Y"],
+    "time_limit_min": 20,
+    "options": 5
+  },
+  "seat_layout": {
+    "rows": 4,
+    "cols": 5,
+    "row_labels": "ABCD"
+  }
 }

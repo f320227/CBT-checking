@@ -1,0 +1,69 @@
+/* 두 화면 공통 스타일 */
+:root {
+  --ink: #191919;
+  --ink-2: #555555;
+  --line: #d6d6d6;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --accent: #1f5fae;
+  --accent-soft: #e6eef9;
+  --danger: #a32121;
+  --radius: 10px;
+  --touch: 48px; /* 터치 버튼 최소 높이 (44px 이상) */
+  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); }
+button, input, select { font: inherit; color: inherit; }
+button {
+  min-height: var(--touch);
+  min-width: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.ghost { background: transparent; }
+button:focus-visible, input:focus-visible { outline: 3px solid #7aa7e6; outline-offset: 2px; }
+input[type="text"] {
+  min-height: var(--touch);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 18px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+}
+.muted { color: var(--ink-2); }
+.error { color: var(--danger); font-weight: 600; }
+.loading { padding: 40px; text-align: center; color: var(--ink-2); }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+/* 모달 */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35);
+  display: flex; align-items: center; justify-content: center; z-index: 100;
+}
+.modal { max-width: 520px; width: calc(100% - 48px); }
+.modal h2 { margin-top: 0; font-size: 22px; }
+.modal .row { justify-content: flex-end; margin-top: 20px; }
+
+/* 길게 누르기 버튼 (진행자용) */
+.hold-button { position: relative; overflow: hidden; }
+.hold-button .hold-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+  background: rgba(255, 255, 255, 0.35); pointer-events: none;
+}
+.hold-button.holding .hold-fill { width: 100%; transition: width 2s linear; }
+.hold-button span { position: relative; }

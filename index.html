@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="robots" content="noindex">
+  <title>CBT 응시 화면</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <link rel="stylesheet" href="styles/exam.css">
+</head>
+<body class="exam-body">
+  <!-- 응시자 화면: 화면 코드는 src/exam-app.js, 시간 기록 로직은 src/recorder.js -->
+  <main id="app" aria-live="polite">
+    <p class="loading">불러오는 중…</p>
+  </main>
+  <div id="modal-root"></div>
+  <script type="module" src="src/exam-app.js"></script>
+</body>
+</html>

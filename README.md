@@ -1,11 +1,17 @@
-# 패턴가드(가칭) 이상 탐지 엔진 - MVP
+# 패턴가드(가칭) CBT 이상치 탐지 - MVP
 
 CBT(컴퓨터 기반 시험) 응시 기록에서 **풀이 시간과 정답 패턴이 기준 집단과 다른 세션**을 찾아 감독관에게
-"확인 필요 / 관찰 / 정상 범위 / 판단 보류" 네 단계로 알려 주는 엔진입니다.
+"확인 필요 / 관찰 / 정상 범위 / 판단 보류" 네 단계로 알려 주는 실험용 MVP입니다.
 
-- 이번 범위는 **엔진뿐**입니다. CBT 응시 화면이나 감독관 대시보드 화면은 만들지 않았습니다.
+| 구성 | 파일 | 설명 |
+|---|---|---|
+| 이상 탐지 엔진 | `src/engine.js` | 지표 A·B·C 계산, 기준값, 판정 (1~13장) |
+| 응시자 CBT 화면 | `index.html` | 연습 → 세트 2개 → 자기보고 → 결과 파일 3개 저장 (14장) |
+| 감독관 화면 | `supervisor.html` | 파일 불러오기, 좌석 배치도, 좌석 상세, 리플레이 (15장) |
+
 - 엔진의 결과는 판정이 아니라 **사람이 다시 확인할 순서를 정하는 참고 정보**입니다.
-- 외부 npm 패키지가 없습니다. Node.js 18 이상만 있으면 됩니다(`npm install` 불필요).
+- 서버·DB·로그인·외부 패키지가 없습니다. HTML·CSS·ES 모듈만으로 GitHub Pages에서 그대로 동작합니다.
+- 명령줄 도구와 테스트에는 Node.js 18 이상만 있으면 됩니다(`npm install` 불필요).
 
 ---
 
@@ -24,8 +30,11 @@ node cli/evaluate.mjs --sample         # → results/sample_synthetic/evaluation
 node cli/run-engine.mjs                # data/responses.csv 등 → results/
 node cli/evaluate.mjs                  # results/ + data/labels.csv → results/evaluation.md
 
-# (3) 기술 테스트
-node --test test/engine.test.mjs       # 또는 npm test
+# (3) 기술 테스트 (엔진 + 응시 기록기 + 리플레이 + 화면 검사)
+npm test
+
+# (4) 화면 미리보기 (로컬 서버)
+node cli/serve.mjs                     # → http://localhost:8000/index.html?order=XY
 ```
 
 `run-engine` 옵션: `--data-dir <폴더>`, `--prefix <파일명 앞부분>`, `--out-dir <폴더>`, `--config <config.json 경로>`
@@ -42,9 +51,22 @@ CBT-checking/ (저장소 루트)
 ├─ cli/run-engine.mjs       data/ → 엔진 → results/  (labels 파일을 읽지 않음)
 ├─ cli/evaluate.mjs         저장된 results/ + labels.csv → 평가표
 ├─ cli/make-sample-data.mjs 합성 데이터 생성 (파일명에 sample_synthetic)
+├─ cli/make-sample-events.mjs 합성 이벤트 기록 생성 (리플레이 시연용)
+├─ cli/serve.mjs            로컬 미리보기 서버
 ├─ cli/svg.mjs, cli/io.mjs  CLI 도우미 (산점도 그리기, 파일 입출력)
-├─ test/engine.test.mjs     기술 테스트 (node:test)
-├─ data/                    빈 양식 5개 + 합성 데이터
+├─ index.html               응시자 CBT 화면
+├─ src/exam-app.js          응시자 화면 코드 (recorder.js만 사용)
+├─ src/recorder.js          시간 측정·기록 로직 (DOM 없음, Node 테스트 가능)
+├─ supervisor.html          감독관 화면
+├─ src/supervisor-app.js    감독관 화면 코드 (engine.js를 그대로 import)
+├─ src/replay.js            리플레이 계산 (DOM 없음, Node 테스트 가능)
+├─ styles/                  화면 스타일 (common, exam, supervisor)
+├─ items/items.json         문항 설정 (set_id, item_id, points, image) - 정답 없음
+├─ items/practice.json      연습 문항
+├─ items/placeholder.svg    '문항 이미지 자리' 회색 이미지
+├─ items/images/            팀이 캡처한 문항 이미지를 넣는 곳
+├─ test/*.test.mjs          기술 테스트 (node:test)
+├─ data/                    빈 양식 5개 + 합성 데이터(sample_synthetic_*)
 └─ results/                 실제 데이터 결과 / results/sample_synthetic/ 합성 데이터 결과
 ```
 
@@ -286,4 +308,147 @@ Node에서도 똑같이 `import { runEngine } from './src/engine.js'` 로 씁니
 
 - `baseline_source: "past_rounds"`: 문제은행 출제 시 과거 회차에서 같은 문항을 푼 기록(문항별 시간 분포)으로 기준값을 만드는 방식.
   문항 구성이 응시자마다 다르므로 세트 단위가 아니라 문항 단위 기준이 필요합니다.
-- CBT 웹 화면 연동 (이번 범위 아님)
+- 실험 결과를 본 뒤 '판단 보류' 기준(min_items)과 리플레이 갱신 주기 재검토
+
+---
+
+# 화면
+
+## 14. 응시자 CBT 화면 (`index.html`)
+
+### 흐름
+
+| 단계 | 화면 | 누가 | 기록 |
+|---|---|---|---|
+| 1 | 시작: 응시자 번호(가명, 예: P01), 좌석 번호(예: A-03) 입력 | 진행자 | 없음 |
+| 2 | 연습 문항 1개 (조작법 익히기) | 응시자 | **기록 안 함** |
+| 3 | 세트 시작 안내 → '시작' | 응시자 | |
+| 4 | 첫 번째 세트: 문항 이미지, ①~⑤, 이전/다음, 문항 번호 목록(답한 문항 ✓), 남은 시간. 시간이 끝나면 자동 제출 | 응시자 | 응시 기록·이벤트 |
+| 5 | 대기: "진행자에게 알려 주세요" → **진행자가 '계속'을 2초 길게 누름** | 진행자 | 없음 |
+| 6 | 두 번째 세트 (4와 같음) | 응시자 | 응시 기록·이벤트 |
+| 7 | 자기보고: 세트별 "검색·AI·다른 사람의 도움을 받았나요? 예/아니오" | 응시자 | 자기보고 |
+| 8 | 종료: 결과 파일 3개 저장 버튼, '3개 모두 다시 저장', (아이패드) 공유 메뉴로 보내기 | 진행자 | |
+
+- 세트 순서는 주소의 `?order=XY` 또는 `?order=YX`로 정합니다. 없으면 시작할 수 없습니다.
+- 응시자 화면에는 단계·점수·정답·지표 값이 나오지 않으며, 엔진(`engine.js`)과 정답표를 불러오지 않습니다.
+- 노트북에서는 숫자 키 1~5로 보기 선택, ←/→로 이동할 수 있습니다.
+
+### 기록 규칙
+
+| 항목 | 규칙 |
+|---|---|
+| 시간 단위 | 밀리초 정수로 기록, 파일에는 `time_sec`를 소수점 셋째 자리로 저장 (값이 바뀌지 않음) |
+| `time_sec` | 그 문항 화면에 머문 시간의 합(재방문 포함). 다른 앱으로 전환해 화면이 가려진 시간도 포함하고, 이벤트에 `page_hidden`/`page_visible`을 남김 |
+| `answer` | 세트 제출 시점의 최종 선택. 미응답은 빈칸 |
+| 한 번도 열지 않은 문항 | `time_sec = 0.000` (측정값 그대로). 엔진에서는 '기록 이상(time_zero)'으로 시간 지표에서 빠짐 |
+| 시간 종료 | 마감 시각에 보고 있던 문항 방문을 닫고 `session_end`(option = `timeout`)를 마감 시각으로 기록 |
+| 새로고침·닫힘 | 1초마다, 그리고 모든 동작·화면 전환 때 브라우저 저장소에 백업. 다시 열면 자동으로 이어서 진행. 열려 있던 방문은 **마지막 백업 시각**에 닫고(닫혀 있던 시간은 `time_sec`에 넣지 않음) `session_resume` 이벤트를 남김 |
+| 제한 시간 | 세트 시작 시각 기준으로 계속 흐름 (닫혀 있던 시간도 20분에서 빠짐). 닫혀 있는 동안 끝났으면 다시 열 때 자동 제출 |
+
+### 출력 파일 (파일명 앞에 응시자 번호)
+
+| 파일 | 열 |
+|---|---|
+| `P01_responses.csv` | examinee_id, set_id, seat_id, item_id, answer, time_sec (엔진 입력 형식과 같음) |
+| `P01_events.csv` | examinee_id, set_id, seat_id, item_id, event_type, option, timestamp_ms |
+| `P01_selfreport.csv` | examinee_id, set_id, external_help (yes/no) |
+
+- `event_type`: session_start, item_shown, option_selected, item_left, session_end, page_hidden, page_visible, session_resume
+- `option`: option_selected일 때 고른 보기, session_end일 때 제출 방식(`submit` 또는 `timeout`)
+- `timestamp_ms`: 기기 시계 기준 밀리초(1970년 기준). 리플레이는 각 세션의 session_start를 0으로 맞춰 씁니다.
+- 응시 기록·이벤트 파일에는 실험 조건(혼자/AI) 열이 없습니다. 자기보고는 selfreport 파일에만 저장됩니다.
+
+### 문항 설정
+
+- `items/items.json`: `[{ "set_id": "X", "item_id": "X1", "points": null, "image": "items/images/X1.png" }, ...]`
+- `items/practice.json`: `{ "item_id": "practice", "image": "items/images/practice.png" }`
+- 이미지 파일이 없으면 회색 '문항 이미지 자리' 그림이 나옵니다. **`points`(배점)는 팀이 채워야 합니다(현재 비어 있음).**
+- 제한 시간·세트·보기 수는 `config.json`의 `exam`, 좌석 배치는 `seat_layout`에서 바꿉니다(엔진은 이 값들을 쓰지 않음).
+
+## 15. 감독관 화면 (`supervisor.html`)
+
+1. **파일 불러오기**: 응시 기록(`*_responses.csv` 여러 개), 이벤트 기록(`*_events.csv` 여러 개), 기준 그룹 기록, 정답표, AI 풀이 라이브러리(선택)를 기기에서 고릅니다.
+   파일은 이 기기의 브라우저 안에서만 읽고 어디에도 보내지 않습니다. 열이 맞지 않는 파일은 안내와 함께 거부합니다.
+   '합성 데이터 불러오기 (테스트용)' 버튼은 저장소의 `data/sample_synthetic_*` 파일을 불러오며, 이때 화면 상단에 **합성 데이터(테스트용)** 표시가 나옵니다.
+2. **좌석 배치도**: `config.json`의 `seat_layout`(기본 4행 × 5열, A-01 ~ D-05)대로 좌석을 그립니다.
+   좌석마다 응시자 번호, 세트, 단계(기호 + 글자 + 색), "해당 n/3". 세트 선택(전체/X/Y)으로 걸러 봅니다. 배치도에 없는 좌석 번호는 아래에 따로 보여 줍니다.
+3. **좌석 상세**: 좌석을 누르면 A·B·C 값과 기준값(규칙), 해당 여부, 사유, (참고) AI 오답 일치, 문항별 걸린 시간 막대그래프(평균 점선)를 보여 줍니다.
+4. **리플레이**: 이벤트 기록을 불러오면 나타납니다. 모든 세션의 session_start를 0초로 맞춰 재생합니다.
+   - 재생/일시정지, 1×·5×·20×, 진행 막대(끌어서 이동)
+   - 재생 시각까지 **끝난 문항**(item_left로 닫힌 방문)만으로 응시 기록을 다시 만들어 `runEngine`을 다시 호출합니다. 처음에는 모두 '판단 보류'였다가 끝난 문항이 6개가 되면 단계가 나타납니다.
+   - 단계가 '확인 필요'로 바뀐 좌석은 상단 알림 목록에 `[06:48] 좌석 A-02 확인 필요 · 해당 3/3`처럼 시간순으로 추가됩니다.
+   - 리플레이 중 B(정답률)의 분모는 정답표 문항 수(8)이므로, 아직 안 푼 문항은 오답으로 계산됩니다(엔진 규칙 그대로).
+
+감독관 화면에는 실험 조건(정상/AI) 정보를 불러오거나 입력하는 기능이 없고, 기준값을 바꾸는 기능도 없습니다. 평가는 `cli/evaluate.mjs`로만 합니다.
+
+## 16. 진행자 체크리스트
+
+**실험 전**
+- [ ] `items/images/`에 문항 이미지 17개(X1~X8, Y1~Y8, practice) 넣기, `items/items.json`의 `points` 채우기
+- [ ] 응시자별 세트 순서표 만들기 (어느 세트를 AI로 풀지는 진행자만 보관)
+- [ ] 응시자별 주소 만들기: `https://<배포 주소>/index.html?order=XY` 또는 `?order=YX`
+- [ ] 응시 기기에서 주소를 미리 열어 '세트 순서: X → Y'가 맞게 나오는지 확인
+- [ ] 아이패드: 설정 → Safari에서 '개인정보 보호 브라우징'이 아닌 일반 탭으로 열기 (백업 저장 위해)
+- [ ] 아이패드 자동 잠금·알림 끄기(방해 금지 모드), 화면 밝기 고정
+
+**응시 중**
+- [ ] 시작 화면에서 응시자 번호(가명)·좌석 번호 입력 → '연습 문항 시작'
+- [ ] 세트 사이 대기 화면에서 '진행자: 계속'을 2초 길게 눌러 두 번째 세트 시작
+- [ ] 실수로 닫히거나 새로고침되면 같은 주소를 다시 열기 → 자동으로 이어서 진행됨
+
+**응시 후 (파일 회수)**
+- [ ] 종료 화면에서 파일 3개 저장 (`P01_responses.csv`, `P01_events.csv`, `P01_selfreport.csv`)
+  - 아이패드: '공유 메뉴로 3개 보내기' → '파일에 저장' 또는 버튼별 저장 후 '파일' 앱 → 다운로드 폴더 확인
+- [ ] 저장한 파일을 열어 행 수 확인 (responses 16행, selfreport 2행)
+- [ ] '다음 응시자 준비'(2초 누르기) → 다음 응시자
+- [ ] 회수가 끝난 기록은 시작 화면 '이 기기에 저장된 기록'에서 삭제
+- [ ] 회수한 실제 파일은 **저장소에 커밋하지 말고** `data/private/` 또는 저장소 밖에 보관 (`.gitignore`로 막아 둠)
+- [ ] 평가용 실험 조건 파일(labels.csv)은 진행자가 별도로 만들어 `cli/evaluate.mjs`에만 사용
+
+## 17. GitHub Pages 배포
+
+1. GitHub 저장소 → **Settings → Pages**
+2. Source: **Deploy from a branch**, Branch: 배포할 브랜치(예: `main`), 폴더: **/ (root)** → Save
+3. 1~2분 뒤 `https://<계정>.github.io/<저장소 이름>/` 에서 열림 (이 저장소라면 `https://f320227.github.io/CBT-checking/` 예상, 실제 주소는 Pages 설정 화면에서 확인)
+   - 응시자: `.../index.html?order=XY`, 감독관: `.../supervisor.html`
+4. 주의: 공개 저장소의 Pages는 **누구나 볼 수 있습니다.** 문항 이미지도 공개되며, 실제 정답표·응시 기록은 절대 올리지 마세요.
+   (`data/answer_key.csv`는 빈 양식만 유지, 정답표는 감독관 기기에서 파일로 불러옴)
+
+## 18. 로컬 미리보기
+
+`index.html`을 파일로 직접 열면(`file://`) 설정 파일을 읽지 못합니다. 작은 서버로 여세요.
+
+```bash
+node cli/serve.mjs                 # http://localhost:8000/index.html?order=XY, http://localhost:8000/supervisor.html
+# 또는: python3 -m http.server 8000
+```
+
+같은 Wi-Fi의 아이패드에서는 서버가 알려 주는 `http://<노트북 IP>:8000/...` 주소로 엽니다.
+
+## 19. 화면 관련 기술 테스트
+
+`npm test`로 엔진 테스트와 함께 실행됩니다.
+
+| 번호 | 확인 내용 | 파일 |
+|---|---|---|
+| ① | 재방문 시 time_sec = 머문 시간의 합 (가림 시간 포함) | test/recorder.test.mjs |
+| ② | 답 변경: responses에는 최종 답만, events에는 변경 과정 전부 | test/recorder.test.mjs |
+| ③ | 백업으로 복원하면 진행 위치·기록 그대로 (닫혀 있던 시간 제외, session_resume) | test/recorder.test.mjs |
+| ④ | ?order=YX면 Y 세트 먼저, 연습 문항은 어떤 파일에도 없음 | test/recorder.test.mjs |
+| ⑤ | 시간 종료 시 자동 제출, 미응답 answer 빈칸 | test/recorder.test.mjs |
+| ⑥ | 응시 화면이 만든 responses CSV → runEngine 오류 없음 | test/screens.test.mjs |
+| ⑦ | index.html·응시 화면 코드가 engine.js·정답표를 불러오지 않음 | test/screens.test.mjs |
+| ⑧ | 합성 데이터 리플레이: 판단 보류 → 단계 변화 순서, 응시 화면 이벤트로 리플레이한 최종 기록 = responses | test/replay.test.mjs |
+| ⑨ | 기존 엔진 테스트 그대로 통과 | test/engine.test.mjs |
+
+## 20. 직접 확인할 항목 (자동 테스트로 확인할 수 없는 것)
+
+- [ ] 아이패드 가로 화면에서 문항 이미지·보기·이동 버튼이 한 화면에 다 보이는가 (실제 문항 이미지로)
+- [ ] 보기 버튼, 문항 번호, 이전/다음을 손가락으로 정확히 누를 수 있는가 / 두 번 탭해도 화면이 확대되지 않는가
+- [ ] '진행자: 계속'을 짧게 누르면 넘어가지 않고 2초 누르면 넘어가는가 (아이패드 터치)
+- [ ] 아이패드 Safari에서 파일 3개가 '파일' 앱에 저장되는가 / 공유 메뉴 '파일에 저장'이 되는가
+- [ ] 저장된 CSV를 엑셀·Numbers에서 열 때 한글이 깨지지 않는가
+- [ ] 홈 화면으로 나갔다 돌아왔을 때 이어서 진행되고 events에 page_hidden/page_visible이 남는가
+- [ ] Safari 탭을 닫았다가 같은 주소를 다시 열면 이어서 진행되는가 (session_resume)
+- [ ] 감독관 화면에서 여러 응시자의 `*_responses.csv`, `*_events.csv`를 한 번에 고를 수 있는가 (아이패드 '파일' 앱)
+- [ ] 리플레이 20× 재생이 끊기지 않는가 (실제 응시자 수 기준)

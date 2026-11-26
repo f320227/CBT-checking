@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>감독관 화면 - 패턴가드(가칭)</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <link rel="stylesheet" href="styles/supervisor.css">
+</head>
+<body class="sup-body">
+  <!-- 감독관 화면: 화면 코드는 src/supervisor-app.js, 리플레이 계산은 src/replay.js, 판정은 src/engine.js -->
+  <header class="sup-header">
+    <div class="sup-title">
+      <h1>감독관 화면</h1>
+      <span class="muted">패턴가드(가칭) · 불러온 파일은 이 기기의 브라우저 안에서만 처리됩니다</span>
+    </div>
+    <div id="synthetic-badge" class="synthetic-badge" hidden>⚠ 합성 데이터(테스트용)</div>
+  </header>
+  <div id="notices" class="notices" hidden></div>
+
+  <section class="panel" id="file-panel" aria-labelledby="file-title">
+    <h2 id="file-title">1. 파일 불러오기</h2>
+    <div class="file-grid">
+      <label class="file-slot"><span class="slot-name">응시 기록 <small>*_responses.csv, 여러 개</small></span>
+        <input type="file" id="f-responses" accept=".csv,text/csv" multiple></label>
+      <label class="file-slot"><span class="slot-name">이벤트 기록 <small>*_events.csv, 여러 개 (리플레이용)</small></span>
+        <input type="file" id="f-events" accept=".csv,text/csv" multiple></label>
+      <label class="file-slot"><span class="slot-name">기준 그룹 기록 <small>reference_responses.csv</small></span>
+        <input type="file" id="f-reference" accept=".csv,text/csv"></label>
+      <label class="file-slot"><span class="slot-name">정답표 <small>answer_key.csv</small></span>
+        <input type="file" id="f-answer-key" accept=".csv,text/csv"></label>
+      <label class="file-slot"><span class="slot-name">AI 풀이 라이브러리 <small>선택</small></span>
+        <input type="file" id="f-ai" accept=".csv,text/csv"></label>
+    </div>
+    <div class="row file-actions">
+      <button id="btn-sample" type="button">합성 데이터 불러오기 (테스트용)</button>
+      <button id="btn-clear" type="button" class="ghost">모두 지우기</button>
+      <span id="file-status" class="muted" role="status"></span>
+    </div>
+  </section>
+
+  <section class="panel" id="replay-panel" aria-labelledby="replay-title" hidden>
+    <h2 id="replay-title">리플레이 (이벤트 기록으로 다시 재생)</h2>
+    <div class="replay-controls row">
+      <button id="btn-play" type="button" class="primary">▶ 재생</button>
+      <div class="speed row" role="group" aria-label="배속">
+        <button type="button" data-speed="1" aria-pressed="true">1×</button>
+        <button type="button" data-speed="5" aria-pressed="false">5×</button>
+        <button type="button" data-speed="20" aria-pressed="false">20×</button>
+      </div>
+      <input id="replay-range" type="range" min="0" max="0" step="100" value="0" aria-label="재생 위치">
+      <span id="replay-clock" class="clock">00:00 / 00:00</span>
+      <button id="btn-replay-off" type="button" class="ghost">최종 결과 보기</button>
+    </div>
+    <p class="hint">모든 세션의 시작을 0초로 맞춰 재생합니다. 재생 시각까지 끝난 문항만으로 엔진을 다시 계산합니다.</p>
+    <div id="alerts" class="alerts" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="map-title">
+    <div class="row map-head">
+      <h2 id="map-title">2. 좌석 배치도 <span id="mode-label" class="mode-label"></span></h2>
+      <div id="set-filter" class="row" role="group" aria-label="세트 선택"></div>
+    </div>
+    <div id="legend" class="legend"></div>
+    <div id="seat-map" class="seat-map"></div>
+    <div id="outside-seats"></div>
+  </section>
+
+  <div id="detail-root"></div>
+  <script type="module" src="src/supervisor-app.js"></script>
+</body>
+</html>

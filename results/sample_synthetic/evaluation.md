@@ -2,10 +2,10 @@
 
 # 패턴가드 엔진 평가표
 
-- 평가 시각: 2026-11-26T11:09:47.559Z
+- 평가 시각: 2026-11-26T11:31:15.923Z
 - 사용한 결과 폴더: `results/sample_synthetic`
 - 사용한 라벨 파일: `sample_synthetic_labels.csv`
-- 기준값: `thresholds.json`에 저장된 값을 그대로 사용 (계산 시각 2026-11-26T11:09:47.529Z, baseline_source = `reference_file`). 평가 단계에서 기준값을 다시 계산하거나 조정하지 않음.
+- 기준값: `thresholds.json`에 저장된 값을 그대로 사용 (계산 시각 2026-11-26T11:31:15.890Z, baseline_source = `reference_file`). 평가 단계에서 기준값을 다시 계산하거나 조정하지 않음.
 - 이 문서는 숫자와 분모만 적습니다. 비율은 `해당 수/분모 (소수)` 형식입니다.
 
 ## 1. 저장된 기준값

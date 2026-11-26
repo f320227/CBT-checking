@@ -7,7 +7,7 @@
     "answer_key": "sample_synthetic_answer_key.csv"
   },
   "baseline_source": "reference_file",
-  "computed_at": "2026-11-26T11:09:47.529Z",
+  "computed_at": "2026-11-26T11:31:15.890Z",
   "config_used": {
     "k": 2,
     "min_items": 6,
