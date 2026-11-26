@@ -129,15 +129,29 @@ function bindInputs() {
   });
 }
 
+/**
+ * 파일 글자 읽기. 웹 서버로 열었으면 실제 파일을 읽고,
+ * 더블클릭으로 열어서(file://) 읽을 수 없으면 HTML 안의 예비 사본(cli/build-html.mjs가 넣음)을 씁니다.
+ */
+async function fetchText(p) {
+  const inline = globalThis.__PG_INLINE__;
+  const fromInline = () => (typeof inline[p] === 'string' ? inline[p] : JSON.stringify(inline[p]));
+  if (location.protocol === 'file:' && inline && inline[p] !== undefined) return fromInline(); // 더블클릭으로 연 경우
+  try {
+    const res = await fetch(p, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`${p}: ${res.status}`);
+    return await res.text();
+  } catch (e) {
+    if (inline && inline[p] !== undefined) return fromInline();
+    throw e;
+  }
+}
+
 /** 저장소에 들어 있는 합성 데이터(테스트용) 불러오기 */
 async function loadSample() {
   S.error = '';
   try {
-    const get = async (kind, name) => {
-      const res = await fetch(`data/${name}`, { cache: 'no-store' });
-      if (!res.ok) throw new Error(`${name}: ${res.status}`);
-      return readTable(kind, name, await res.text());
-    };
+    const get = async (kind, name) => readTable(kind, name, await fetchText(`data/${name}`));
     files.responses = [await get('responses', 'sample_synthetic_responses.csv')];
     files.events = [await get('events', 'sample_synthetic_events.csv')];
     files.reference = await get('reference', 'sample_synthetic_reference_responses.csv');
@@ -530,9 +544,9 @@ function bindReplay() {
     document.querySelectorAll('[data-speed]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
   }));
   $('replay-range').addEventListener('input', (e) => {
+    S.t = Number(e.target.value); // 화면을 다시 그리기 전에 먼저 읽어야 값이 0으로 돌아가지 않음
     if (S.mode !== 'replay') { S.mode = 'replay'; renderAll(); }
-    S.t = Number(e.target.value);
-    onTimeChanged();
+    onTimeChanged(true);
   });
   $('btn-replay-off').addEventListener('click', () => {
     pause();
@@ -548,10 +562,9 @@ function bindReplay() {
 
 async function init() {
   try {
-    const res = await fetch('config.json', { cache: 'no-store' });
-    S.config = await res.json();
+    S.config = JSON.parse(await fetchText('config.json'));
   } catch (err) {
-    document.body.prepend(el('p', { class: 'error', style: 'padding:16px' }, 'config.json을 불러오지 못했습니다. 웹 서버(GitHub Pages 또는 로컬 미리보기)로 열어 주세요.'));
+    document.body.prepend(el('p', { class: 'error', style: 'padding:16px' }, 'config.json을 불러오지 못했습니다. supervisor.html이 최신인지 확인해 주세요(node cli/build-html.mjs).'));
     return;
   }
   bindInputs();

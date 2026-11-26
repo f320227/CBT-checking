@@ -1,3 +1,4 @@
+<!-- 자동 생성 파일: 직접 고치지 말고 templates/와 src/를 고친 뒤 `node cli/build-html.mjs`를 실행하세요. -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -14,6 +15,1050 @@
     <p class="loading">불러오는 중…</p>
   </main>
   <div id="modal-root"></div>
-  <script type="module" src="src/exam-app.js"></script>
+  <script type="module">
+// 자동 생성: node cli/build-html.mjs (원본: src/csv.js, src/recorder.js, src/exam-app.js)
+// 포함된 모듈: ["src/csv.js","src/recorder.js","src/exam-app.js"]
+globalThis.__PG_INLINE__ = {"config.json":{"k":2,"min_items":6,"baseline_source":"reference_file","mad_switch_n":20,"mad_multiplier":2,"mad_scale":1.4826,"min_reference_per_set":5,"min_sample_sessions":8,"exam":{"sets":["X","Y"],"time_limit_min":20,"options":5},"seat_layout":{"rows":4,"cols":5,"row_labels":"ABCD"}},"items/items.json":[{"set_id":"X","item_id":"X1","points":null,"image":"items/images/X1.png"},{"set_id":"X","item_id":"X2","points":null,"image":"items/images/X2.png"},{"set_id":"X","item_id":"X3","points":null,"image":"items/images/X3.png"},{"set_id":"X","item_id":"X4","points":null,"image":"items/images/X4.png"},{"set_id":"X","item_id":"X5","points":null,"image":"items/images/X5.png"},{"set_id":"X","item_id":"X6","points":null,"image":"items/images/X6.png"},{"set_id":"X","item_id":"X7","points":null,"image":"items/images/X7.png"},{"set_id":"X","item_id":"X8","points":null,"image":"items/images/X8.png"},{"set_id":"Y","item_id":"Y1","points":null,"image":"items/images/Y1.png"},{"set_id":"Y","item_id":"Y2","points":null,"image":"items/images/Y2.png"},{"set_id":"Y","item_id":"Y3","points":null,"image":"items/images/Y3.png"},{"set_id":"Y","item_id":"Y4","points":null,"image":"items/images/Y4.png"},{"set_id":"Y","item_id":"Y5","points":null,"image":"items/images/Y5.png"},{"set_id":"Y","item_id":"Y6","points":null,"image":"items/images/Y6.png"},{"set_id":"Y","item_id":"Y7","points":null,"image":"items/images/Y7.png"},{"set_id":"Y","item_id":"Y8","points":null,"image":"items/images/Y8.png"}],"items/practice.json":{"item_id":"practice","image":"items/images/practice.png"}};
+const __pg_modules = {};
+// ---- src/csv.js ----
+__pg_modules["src/csv.js"] = (() => {
+// =============================================================================
+// CSV ↔ 객체 배열 변환 (브라우저·Node 공용, 외부 패키지 없음)
+// -----------------------------------------------------------------------------
+// - 첫 줄(주석 제외)은 열 이름(헤더)입니다.
+// - '#'으로 시작하는 줄은 주석으로 보고 건너뜁니다.
+//   (결과 파일 맨 위의 '# 합성 데이터(테스트용)' 같은 안내 문구용)
+// - 큰따옴표로 감싼 칸 안의 쉼표, 줄바꿈, "" (따옴표 자체)를 처리합니다.
+// - 엑셀이 붙이는 BOM(﻿)은 지웁니다.
+// =============================================================================
+
+/**
+ * CSV 문자열 → 객체 배열
+ * 예) "a,b\n1,2" → [{ a: "1", b: "2" }]
+ * 값은 모두 문자열이며 앞뒤 공백을 지웁니다. 빈칸은 "" 입니다.
+ */
+function parseCSV(text) {
+  if (typeof text !== 'string') throw new Error('parseCSV: 문자열을 넣어 주세요.');
+  const src = text.replace(/^﻿/, '');
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+  let atLineStart = true;
+  let i = 0;
+
+  while (i < src.length) {
+    const ch = src[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') { field += '"'; i += 2; continue; } // "" → "
+        inQuotes = false; i += 1; continue;
+      }
+      field += ch; i += 1; continue;
+    }
+    // 줄 맨 앞의 '#'은 주석 줄 → 줄 끝까지 건너뜀
+    if (atLineStart && ch === '#') {
+      while (i < src.length && src[i] !== '\n') i += 1;
+      i += 1;
+      continue;
+    }
+    atLineStart = false;
+    if (ch === '"') { inQuotes = true; i += 1; continue; }
+    if (ch === ',') { row.push(field); field = ''; i += 1; continue; }
+    if (ch === '\r') { i += 1; continue; }
+    if (ch === '\n') {
+      row.push(field); rows.push(row);
+      row = []; field = ''; atLineStart = true; i += 1;
+      continue;
+    }
+    field += ch; i += 1;
+  }
+  if (field !== '' || row.length > 0) { row.push(field); rows.push(row); }
+
+  // 완전히 빈 줄은 버림
+  const nonEmpty = rows.filter((r) => !(r.length === 1 && r[0].trim() === ''));
+  if (nonEmpty.length === 0) return [];
+
+  const header = nonEmpty[0].map((h) => h.trim());
+  return nonEmpty.slice(1).map((r) => {
+    const obj = {};
+    header.forEach((h, idx) => { obj[h] = (r[idx] === undefined ? '' : r[idx]).trim(); });
+    return obj;
+  });
+}
+
+/** 칸 하나를 CSV 규칙에 맞게 감싸기 */
+function escapeField(v) {
+  if (v === null || v === undefined) return '';
+  const s = String(v);
+  if (/[",\r\n]/.test(s) || s.startsWith('#') || s !== s.trim()) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+
+/**
+ * 객체 배열 → CSV 문자열
+ * @param rows    객체 배열
+ * @param columns 열 이름 배열 (생략하면 첫 행의 키 사용)
+ * @param options { notices: ['안내 문구', ...] } → 맨 위에 '# 안내 문구' 줄로 넣음
+ *                { bom: true } → 엑셀에서 한글이 깨지지 않게 BOM을 붙임
+ */
+function toCSV(rows, columns, options = {}) {
+  const cols = columns || (rows.length > 0 ? Object.keys(rows[0]) : []);
+  const lines = [];
+  for (const n of options.notices || []) lines.push(`# ${String(n).replace(/[\r\n]+/g, ' ')}`);
+  lines.push(cols.map(escapeField).join(','));
+  for (const r of rows) lines.push(cols.map((c) => escapeField(r[c])).join(','));
+  return (options.bom ? '﻿' : '') + lines.join('\n') + '\n';
+}
+
+return { parseCSV, toCSV };
+})();
+
+// ---- src/recorder.js ----
+__pg_modules["src/recorder.js"] = (() => {
+// =============================================================================
+// 응시 기록기 (recorder) - 시간 측정과 기록 로직
+// -----------------------------------------------------------------------------
+// - 화면(DOM)과 분리된 순수 로직입니다. 브라우저와 Node.js 양쪽에서 동작합니다.
+// - 시계(now)를 밖에서 넣어 줄 수 있어서, Node 테스트에서 가짜 시계로 시간을 정확히 검사할 수 있습니다.
+// - 모든 시간은 밀리초(ms) 정수로 기록하고, 파일로 내보낼 때만 초 단위 소수점 셋째 자리로 씁니다.
+//   (ms 정수 ÷ 1000을 소수점 셋째 자리로 쓰면 값이 바뀌지 않으므로 원래 기록을 잃지 않습니다.)
+// - 정답표나 이상 탐지 엔진은 전혀 사용하지 않습니다.
+//
+// 진행 단계(phase):
+//   ready → practice → before_set → set → (break → set) → selfreport → done
+// =============================================================================
+const { toCSV } = __pg_modules["src/csv.js"];
+
+/** 이벤트 종류 (session_resume: 새로고침·닫힘 후 이어서 진행한 시점) */
+const EVENT_TYPES = Object.freeze([
+  'session_start', 'item_shown', 'option_selected', 'item_left', 'session_end',
+  'page_hidden', 'page_visible', 'session_resume',
+]);
+
+/** 출력 파일 열 순서 (응시 기록은 엔진 입력 형식과 정확히 같음) */
+const RESPONSE_COLUMNS = ['examinee_id', 'set_id', 'seat_id', 'item_id', 'answer', 'time_sec'];
+const EVENT_COLUMNS = ['examinee_id', 'set_id', 'seat_id', 'item_id', 'event_type', 'option', 'timestamp_ms'];
+const SELFREPORT_COLUMNS = ['examinee_id', 'set_id', 'external_help'];
+
+const BACKUP_VERSION = 1;
+
+/**
+ * URL의 세트 순서 값 읽기. 예) 'YX' → ['Y', 'X']
+ * 세트 목록과 정확히 같은 글자들로 이루어져야 하며, 아니면 null을 돌려줍니다.
+ */
+function parseOrder(param, sets = ['X', 'Y']) {
+  const s = String(param === undefined || param === null ? '' : param).trim().toUpperCase();
+  const arr = s.split('');
+  if (arr.length !== sets.length) return null;
+  if ([...arr].sort().join('') !== [...sets].map((x) => String(x).toUpperCase()).sort().join('')) return null;
+  return arr;
+}
+
+/** 밀리초 → 초 문자열 (소수점 셋째 자리). 예) 41237 → "41.237" */
+function formatTimeSec(ms) {
+  return (ms / 1000).toFixed(3);
+}
+
+/** 깊은 복사 (백업용) */
+function clone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+class Recorder {
+  /**
+   * 새 응시 기록 만들기
+   * @param examinee_id 응시자 번호(가명, 예: P01)
+   * @param seat_id     좌석 번호(예: A-03)
+   * @param order       세트 순서 배열(예: ['X', 'Y'])
+   * @param itemsBySet  세트별 문항 번호 배열(예: { X: ['X1', ...], Y: [...] })
+   * @param timeLimitMs 세트당 제한 시간(밀리초)
+   * @param now         현재 시각을 돌려주는 함수(기본: Date.now)
+   */
+  constructor({ examinee_id, seat_id, order, itemsBySet, timeLimitMs, now = () => Date.now() }) {
+    if (!examinee_id || !seat_id) throw new Error('응시자 번호와 좌석 번호가 필요합니다.');
+    if (!Array.isArray(order) || order.length === 0) throw new Error('세트 순서가 필요합니다.');
+    if (!(timeLimitMs > 0)) throw new Error('제한 시간이 필요합니다.');
+    this.now = now;
+    this.state = {
+      version: BACKUP_VERSION,
+      examinee_id: String(examinee_id),
+      seat_id: String(seat_id),
+      order: [...order],
+      time_limit_ms: timeLimitMs,
+      phase: 'ready',
+      set_index: 0,           // 지금(또는 다음에) 풀 세트의 순서 번호
+      practice: { answer: null }, // 연습 문항 선택 (파일에 기록하지 않음)
+      sets: {},
+      events: [],
+      selfreport: {},
+      hidden: false,          // 지금 화면이 가려져 있는지
+      saved_at: null,         // 마지막 백업 시각
+    };
+    for (const setId of order) {
+      const ids = itemsBySet && itemsBySet[setId];
+      if (!Array.isArray(ids) || ids.length === 0) throw new Error(`세트 ${setId}의 문항 목록이 없습니다.`);
+      this.state.sets[setId] = {
+        item_ids: [...ids],
+        started_at: null,
+        deadline: null,
+        ended_at: null,
+        end_reason: null,
+        current_index: 0,
+        answers: Object.fromEntries(ids.map((id) => [id, null])),
+        dwell_ms: Object.fromEntries(ids.map((id) => [id, 0])), // 문항별 머문 시간 합
+        open_visit: null,     // 지금 보고 있는 문항 { item_id, since }
+      };
+      this.state.selfreport[setId] = null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 상태 읽기
+  // ---------------------------------------------------------------------------
+  get phase() { return this.state.phase; }
+  get examineeId() { return this.state.examinee_id; }
+  get order() { return [...this.state.order]; }
+  /** 지금 푸는(또는 다음에 풀) 세트 번호 */
+  get currentSetId() { return this.state.order[this.state.set_index]; }
+  get currentSet() { return this.state.sets[this.currentSetId]; }
+  /** 지금 보고 있는 문항 번호 */
+  get currentItemId() {
+    const s = this.currentSet;
+    return s ? s.item_ids[s.current_index] : null;
+  }
+  get currentIndex() { return this.currentSet ? this.currentSet.current_index : 0; }
+
+  /** 남은 시간(밀리초). 세트 진행 중이 아니면 null */
+  remainingMs() {
+    if (this.state.phase !== 'set') return null;
+    return Math.max(0, this.currentSet.deadline - this.now());
+  }
+
+  /** 현재 세트에서 답을 고른 문항 수 */
+  answeredCount(setId = this.currentSetId) {
+    const s = this.state.sets[setId];
+    return s.item_ids.filter((id) => s.answers[id] !== null).length;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 내부 도우미
+  // ---------------------------------------------------------------------------
+  /** 이벤트 한 줄 남기기 */
+  _log(eventType, { setId, itemId = '', option = '', t }) {
+    this.state.events.push({
+      examinee_id: this.state.examinee_id,
+      set_id: setId,
+      seat_id: this.state.seat_id,
+      item_id: itemId,
+      event_type: eventType,
+      option: option === null || option === undefined ? '' : String(option),
+      timestamp_ms: t,
+    });
+  }
+
+  _requirePhase(...phases) {
+    if (!phases.includes(this.state.phase)) {
+      throw new Error(`지금 단계(${this.state.phase})에서는 할 수 없는 동작입니다.`);
+    }
+  }
+
+  /** 문항 화면 열기: 방문 시작 시각을 기억하고 item_shown 기록 */
+  _show(index, t) {
+    const s = this.currentSet;
+    s.current_index = index;
+    s.open_visit = { item_id: s.item_ids[index], since: t };
+    this._log('item_shown', { setId: this.currentSetId, itemId: s.item_ids[index], t });
+  }
+
+  /** 문항 화면 닫기: 머문 시간을 더하고 item_left 기록 */
+  _leave(t) {
+    const s = this.currentSet;
+    if (!s.open_visit) return;
+    const v = s.open_visit;
+    s.dwell_ms[v.item_id] += Math.max(0, t - v.since);
+    s.open_visit = null;
+    this._log('item_left', { setId: this.currentSetId, itemId: v.item_id, t });
+  }
+
+  /** 제한 시간이 지났으면 자동 제출. 자동 제출했으면 true */
+  _expireIfNeeded() {
+    if (this.state.phase === 'set' && this.now() >= this.currentSet.deadline) {
+      this.submitSet('timeout');
+      return true;
+    }
+    return false;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 연습 문항 (아무것도 기록하지 않음)
+  // ---------------------------------------------------------------------------
+  startPractice() {
+    this._requirePhase('ready');
+    this.state.phase = 'practice';
+  }
+
+  selectPracticeOption(option) {
+    this._requirePhase('practice');
+    this.state.practice.answer = option;
+  }
+
+  endPractice() {
+    this._requirePhase('practice');
+    this.state.phase = 'before_set';
+  }
+
+  // ---------------------------------------------------------------------------
+  // 세트 진행
+  // ---------------------------------------------------------------------------
+  /** 세트 시작: session_start 기록 후 첫 문항을 보여 줌 */
+  startSet() {
+    this._requirePhase('before_set', 'break');
+    const t = this.now();
+    const s = this.currentSet;
+    s.started_at = t;
+    s.deadline = t + this.state.time_limit_ms;
+    this.state.phase = 'set';
+    this.state.hidden = false;
+    this._log('session_start', { setId: this.currentSetId, t });
+    this._show(0, t);
+  }
+
+  /** 다른 문항으로 이동 (이전 문항 방문을 닫고 새 문항 방문을 엶) */
+  goTo(index) {
+    this._requirePhase('set');
+    if (this._expireIfNeeded()) return;
+    const s = this.currentSet;
+    if (index < 0 || index >= s.item_ids.length || index === s.current_index) return;
+    const t = this.now();
+    this._leave(t);
+    this._show(index, t);
+  }
+
+  next() { this.goTo(this.currentIndex + 1); }
+  prev() { this.goTo(this.currentIndex - 1); }
+
+  /** 보기 선택 (같은 보기를 다시 눌러도 이벤트는 남김) */
+  selectOption(option) {
+    this._requirePhase('set');
+    if (this._expireIfNeeded()) return;
+    const n = Number(option);
+    if (!Number.isInteger(n) || n < 1) throw new Error(`잘못된 보기 번호: ${option}`);
+    const t = this.now();
+    this.currentSet.answers[this.currentItemId] = n;
+    this._log('option_selected', { setId: this.currentSetId, itemId: this.currentItemId, option: n, t });
+  }
+
+  /** 다른 앱 전환 등으로 화면이 가려짐 (시간은 계속 흐르며 time_sec에 포함됨) */
+  pageHidden() {
+    if (this.state.phase !== 'set' || this.state.hidden) return;
+    this.state.hidden = true;
+    this._log('page_hidden', { setId: this.currentSetId, itemId: this.currentItemId, t: this.now() });
+  }
+
+  /** 화면이 다시 보임 */
+  pageVisible() {
+    if (this.state.phase !== 'set' || !this.state.hidden) return;
+    this.state.hidden = false;
+    if (this._expireIfNeeded()) return;
+    this._log('page_visible', { setId: this.currentSetId, itemId: this.currentItemId, t: this.now() });
+  }
+
+  /** 주기적으로 부름: 제한 시간이 끝났으면 자동 제출하고 true */
+  tick() {
+    return this._expireIfNeeded();
+  }
+
+  /**
+   * 세트 제출
+   * @param reason 'submit'(제출 버튼) 또는 'timeout'(시간 종료)
+   * 시간 종료일 때는 마감 시각에 문항 방문과 세트를 닫습니다.
+   */
+  submitSet(reason = 'submit') {
+    this._requirePhase('set');
+    const s = this.currentSet;
+    const t = this.now();
+    let endReason = reason;
+    if (t >= s.deadline) endReason = 'timeout';
+    const end = endReason === 'timeout' ? s.deadline : t;
+    this._leave(end);
+    this._log('session_end', { setId: this.currentSetId, option: endReason, t: end });
+    s.ended_at = end;
+    s.end_reason = endReason;
+    this.state.hidden = false;
+    if (this.state.set_index < this.state.order.length - 1) {
+      this.state.set_index += 1;
+      this.state.phase = 'break';
+    } else {
+      this.state.phase = 'selfreport';
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 자기보고
+  // ---------------------------------------------------------------------------
+  setSelfReport(setId, value) {
+    this._requirePhase('selfreport');
+    if (!(setId in this.state.selfreport)) throw new Error(`없는 세트: ${setId}`);
+    if (value !== 'yes' && value !== 'no') throw new Error('yes 또는 no만 가능합니다.');
+    this.state.selfreport[setId] = value;
+  }
+
+  selfReportComplete() {
+    return this.state.order.every((id) => this.state.selfreport[id] !== null);
+  }
+
+  finish() {
+    this._requirePhase('selfreport');
+    if (!this.selfReportComplete()) throw new Error('모든 세트의 자기보고가 필요합니다.');
+    this.state.phase = 'done';
+  }
+
+  // ---------------------------------------------------------------------------
+  // 출력
+  // ---------------------------------------------------------------------------
+  /** 응시 기록 행 (시작한 세트만, 문항 순서대로) */
+  responsesRows() {
+    const rows = [];
+    for (const setId of this.state.order) {
+      const s = this.state.sets[setId];
+      if (s.started_at === null) continue;
+      for (const id of s.item_ids) {
+        rows.push({
+          examinee_id: this.state.examinee_id,
+          set_id: setId,
+          seat_id: this.state.seat_id,
+          item_id: id,
+          answer: s.answers[id] === null ? '' : String(s.answers[id]),
+          time_sec: formatTimeSec(s.dwell_ms[id]),
+        });
+      }
+    }
+    return rows;
+  }
+
+  eventsRows() {
+    return this.state.events.map((e) => ({ ...e }));
+  }
+
+  selfreportRows() {
+    return this.state.order.map((setId) => ({
+      examinee_id: this.state.examinee_id,
+      set_id: setId,
+      external_help: this.state.selfreport[setId] || '',
+    }));
+  }
+
+  /** 저장할 파일 3개 [{ name, text }] (엑셀 호환 BOM 포함) */
+  exportFiles() {
+    const id = this.state.examinee_id;
+    const opt = { bom: true };
+    return [
+      { name: `${id}_responses.csv`, text: toCSV(this.responsesRows(), RESPONSE_COLUMNS, opt) },
+      { name: `${id}_events.csv`, text: toCSV(this.eventsRows(), EVENT_COLUMNS, opt) },
+      { name: `${id}_selfreport.csv`, text: toCSV(this.selfreportRows(), SELFREPORT_COLUMNS, opt) },
+    ];
+  }
+
+  // ---------------------------------------------------------------------------
+  // 백업과 복원 (브라우저 저장소에 계속 저장하기 위한 것)
+  // ---------------------------------------------------------------------------
+  /** 현재 상태를 JSON으로 바꿀 수 있는 객체로 돌려줌. 저장 시각을 함께 기록 */
+  toBackup() {
+    this.state.saved_at = this.now();
+    return clone(this.state);
+  }
+
+  /**
+   * 백업에서 복원합니다.
+   * 세트 진행 중이었다면:
+   *  - 열려 있던 문항 방문은 마지막 백업 시각에 닫습니다 (닫혀 있던 시간은 time_sec에 넣지 않음)
+   *  - session_resume 이벤트를 남기고, 같은 문항을 다시 보여 줍니다
+   *  - 그 사이 제한 시간이 끝났으면 자동 제출합니다 (시계는 세트 시작 기준으로 계속 흐름)
+   */
+  static restore(backup, { now = () => Date.now() } = {}) {
+    if (!backup || backup.version !== BACKUP_VERSION) throw new Error('백업 형식이 맞지 않습니다.');
+    const rec = Object.create(Recorder.prototype);
+    rec.now = now;
+    rec.state = clone(backup);
+
+    if (rec.state.phase === 'set') {
+      const s = rec.currentSet;
+      const t = rec.now();
+      const lastAlive = rec.state.saved_at === null ? t : rec.state.saved_at;
+      if (s.open_visit) rec._leave(Math.min(lastAlive, s.deadline));
+      rec.state.hidden = false;
+      rec._log('session_resume', { setId: rec.currentSetId, itemId: '', t });
+      if (t >= s.deadline) {
+        rec.submitSet('timeout');
+      } else {
+        rec._show(s.current_index, t);
+      }
+    }
+    return rec;
+  }
+}
+
+return { EVENT_TYPES, RESPONSE_COLUMNS, EVENT_COLUMNS, SELFREPORT_COLUMNS, BACKUP_VERSION, parseOrder, formatTimeSec, Recorder };
+})();
+
+// ---- src/exam-app.js ----
+__pg_modules["src/exam-app.js"] = (() => {
+// =============================================================================
+// 응시자 CBT 화면 (index.html) - 화면 그리기와 버튼 처리
+// -----------------------------------------------------------------------------
+// - 시간 측정과 기록은 모두 src/recorder.js가 맡고, 이 파일은 화면만 다룹니다.
+// - 이 화면은 이상 탐지 엔진과 정답표를 불러오지 않습니다.
+//   응시자에게 단계·점수·정답·지표 값을 보여 주지 않습니다.
+// - 진행 상태는 브라우저 저장소(localStorage)에 계속 백업해서,
+//   새로고침하거나 실수로 닫아도 이어서 진행할 수 있습니다.
+// =============================================================================
+const { Recorder, parseOrder } = __pg_modules["src/recorder.js"];
+
+const STORE_PREFIX = 'patternguard_exam:';   // 응시자별 백업 키 앞부분
+const ACTIVE_KEY = 'patternguard_exam_active'; // 지금 진행 중인 응시자 번호
+const HOLD_MS = 2000;                         // 진행자 버튼 길게 누르기 시간
+
+const app = document.getElementById('app');
+const modalRoot = document.getElementById('modal-root');
+
+let config = null;        // config.json
+let itemsBySet = {};      // { X: ['X1', ...], Y: [...] }
+let imageOf = {};         // 문항 번호 → 이미지 경로
+let practice = null;      // 연습 문항 정보
+let urlOrder = null;      // URL의 세트 순서
+let rec = null;           // 지금 응시 기록기 (Recorder)
+let storageWarning = '';  // 저장소 오류 안내
+let lastHeartbeat = 0;
+const savedClicks = new Set(); // 종료 화면에서 저장 버튼을 누른 파일
+
+// -----------------------------------------------------------------------------
+// 작은 도우미
+// -----------------------------------------------------------------------------
+
+/** 요소 만들기: el('button', { class: 'primary', onclick }, '글자') */
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+    else if (k === 'class') node.className = v;
+    else node.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of children.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return node;
+}
+
+/** 화면 전체 바꾸기 */
+function mount(...nodes) {
+  closeModal();
+  // 연습·세트 문항 화면은 화면 높이에 고정, 나머지 안내 화면은 스크롤 가능
+  app.classList.toggle('exam-layout', nodes.some((n) => n.classList && n.classList.contains('exam-bar')));
+  app.replaceChildren(...(storageWarning ? [el('div', { class: 'banner', role: 'alert' }, storageWarning)] : []), ...nodes);
+}
+
+/** 밀리초 → "mm:ss" */
+function mmss(ms) {
+  const total = Math.ceil(ms / 1000);
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
+const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
+
+/** 문항 이미지: 파일이 없으면 회색 자리표시 이미지로 바꿈 */
+function itemImage(src, alt) {
+  const img = el('img', { src: src || 'items/placeholder.svg', alt, draggable: 'false' });
+  img.addEventListener('error', () => {
+    if (!img.src.endsWith('items/placeholder.svg')) img.src = 'items/placeholder.svg';
+  });
+  return img;
+}
+
+// -----------------------------------------------------------------------------
+// 저장소 (백업)
+// -----------------------------------------------------------------------------
+
+/** 지금 기록을 브라우저 저장소에 백업 */
+function save() {
+  if (!rec) return;
+  try {
+    localStorage.setItem(STORE_PREFIX + rec.examineeId, JSON.stringify(rec.toBackup()));
+    localStorage.setItem(ACTIVE_KEY, rec.examineeId);
+    if (storageWarning) { storageWarning = ''; }
+  } catch (e) {
+    storageWarning = '브라우저 저장소에 백업하지 못했습니다(사생활 보호 모드 등). 새로고침하면 기록이 사라질 수 있으니 진행자에게 알려 주세요.';
+  }
+}
+
+function loadBackup(id) {
+  const text = localStorage.getItem(STORE_PREFIX + id);
+  return text ? JSON.parse(text) : null;
+}
+
+/** 이 기기에 저장된 응시 기록 목록 */
+function listStored() {
+  const out = [];
+  for (let i = 0; i < localStorage.length; i += 1) {
+    const key = localStorage.key(i);
+    if (!key || !key.startsWith(STORE_PREFIX)) continue;
+    try {
+      const b = JSON.parse(localStorage.getItem(key));
+      out.push({ id: b.examinee_id, seat: b.seat_id, phase: b.phase, order: b.order });
+    } catch { /* 깨진 항목은 건너뜀 */ }
+  }
+  return out.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+const PHASE_TEXT = {
+  ready: '시작 전', practice: '연습 중', before_set: '세트 시작 전', set: '세트 진행 중',
+  break: '세트 사이 대기', selfreport: '자기보고 중', done: '완료',
+};
+
+// -----------------------------------------------------------------------------
+// 모달과 길게 누르기 버튼
+// -----------------------------------------------------------------------------
+
+function closeModal() { modalRoot.replaceChildren(); }
+
+/** 확인 창: 버튼 두 개 */
+function confirmModal({ title, body, okText, cancelText = '돌아가기', onOk }) {
+  const box = el('div', { class: 'modal card', role: 'dialog', 'aria-modal': 'true' },
+    el('h2', {}, title),
+    ...[].concat(body).map((b) => el('p', {}, b)),
+    el('div', { class: 'row' },
+      el('button', { onclick: closeModal }, cancelText),
+      el('button', { class: 'primary', onclick: () => { closeModal(); onOk(); } }, okText)));
+  modalRoot.replaceChildren(el('div', { class: 'modal-backdrop' }, box));
+}
+
+/** 2초 동안 누르고 있어야 실행되는 버튼 (진행자용, 실수 방지) */
+function holdButton(text, onDone, cls = 'primary') {
+  const btn = el('button', { class: `hold-button ${cls}`, type: 'button' }, el('span', { class: 'hold-fill' }), el('span', {}, text));
+  let timer = null;
+  const cancel = () => { clearTimeout(timer); timer = null; btn.classList.remove('holding'); };
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    btn.classList.add('holding');
+    timer = setTimeout(() => { cancel(); onDone(); }, HOLD_MS);
+  });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, cancel);
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  return btn;
+}
+
+// -----------------------------------------------------------------------------
+// 화면: 시작 (진행자 입력)
+// -----------------------------------------------------------------------------
+
+function renderStart(message = '') {
+  const layout = config.seat_layout || {};
+  const seatOptions = [];
+  for (const r of String(layout.row_labels || '').split('')) {
+    for (let c = 1; c <= (layout.cols || 0); c += 1) seatOptions.push(`${r}-${String(c).padStart(2, '0')}`);
+  }
+  const idInput = el('input', { type: 'text', id: 'examinee', placeholder: '예: P01', autocomplete: 'off', autocapitalize: 'characters', inputmode: 'text', maxlength: '5' });
+  const seatInput = el('input', { type: 'text', id: 'seat', placeholder: '예: A-03', list: 'seat-list', autocomplete: 'off', autocapitalize: 'characters', maxlength: '5' });
+  const msg = el('p', { class: 'error', role: 'alert' }, message);
+
+  const start = () => {
+    const id = idInput.value.trim().toUpperCase();
+    const seat = seatInput.value.trim().toUpperCase();
+    if (!/^[A-Z][0-9]{1,4}$/.test(id)) { msg.textContent = '응시자 번호는 가명 형식(영문 1자 + 숫자, 예: P01)으로 입력해 주세요.'; return; }
+    if (!/^[A-Z]-[0-9]{2}$/.test(seat)) { msg.textContent = '좌석 번호는 예: A-03 형식으로 입력해 주세요.'; return; }
+    if (loadBackup(id)) { msg.textContent = `${id}의 기록이 이미 이 기기에 있습니다. 아래 '이 기기에 저장된 기록'에서 확인해 주세요.`; return; }
+    rec = new Recorder({
+      examinee_id: id, seat_id: seat, order: urlOrder, itemsBySet,
+      timeLimitMs: config.exam.time_limit_min * 60 * 1000,
+    });
+    rec.startPractice();
+    save();
+    render();
+  };
+
+  const stored = listStored();
+  const storedList = stored.length === 0
+    ? el('p', { class: 'muted' }, '없음')
+    : el('div', { class: 'stored-list' }, stored.map((s) => el('div', { class: 'row' },
+      el('span', {}, `${s.id} · 좌석 ${s.seat} · 순서 ${s.order.join('→')} · ${PHASE_TEXT[s.phase] || s.phase}`),
+      el('span', { class: 'row' },
+        el('button', { onclick: () => resumeStored(s.id) }, s.phase === 'done' ? '파일 다시 저장' : '이어하기'),
+        el('button', { class: 'ghost', onclick: () => deleteStored(s.id) }, '삭제')))));
+
+  mount(el('div', { class: 'screen-center' }, el('div', { class: 'card' },
+    el('h1', {}, 'CBT 응시 준비'),
+    el('p', { class: 'muted' }, '진행자가 입력합니다. 이름·학번 등 개인정보는 입력하지 않습니다.'),
+    urlOrder
+      ? el('p', {}, `세트 순서: ${urlOrder.join(' → ')} (제한 시간 세트당 ${config.exam.time_limit_min}분)`)
+      : el('div', {},
+        el('p', { class: 'error' }, '세트 순서가 정해지지 않았습니다. 아래 버튼으로 순서를 고르면 주소에 ?order=…가 붙어 다시 열립니다.'),
+        el('div', { class: 'row' }, orderChoices().map((o) => el('button', {
+          type: 'button', onclick: () => { location.search = `?order=${o.join('')}`; },
+        }, `세트 순서 ${o.join(' → ')}`)))),
+    el('div', { class: 'form-grid' },
+      el('label', { for: 'examinee' }, '응시자 번호'), idInput,
+      el('label', { for: 'seat' }, '좌석 번호'), seatInput),
+    el('datalist', { id: 'seat-list' }, seatOptions.map((s) => el('option', { value: s }))),
+    msg,
+    el('div', { class: 'big-actions' },
+      el('button', { class: 'primary', onclick: start, disabled: !urlOrder }, '연습 문항 시작')),
+    el('section', { class: 'operator' },
+      el('h2', {}, '진행자: 이 기기에 저장된 기록'),
+      storedList))));
+}
+
+/** 고를 수 있는 세트 순서 (세트가 2개면 XY, YX) */
+function orderChoices() {
+  const sets = config.exam.sets;
+  if (sets.length !== 2) return [sets];
+  return [[sets[0], sets[1]], [sets[1], sets[0]]];
+}
+
+/** 저장된 기록 이어하기 (또는 완료된 기록의 파일 다시 저장) */
+function resumeStored(id) {
+  const b = loadBackup(id);
+  if (!b) return;
+  rec = Recorder.restore(b);
+  save();
+  render();
+}
+
+function deleteStored(id) {
+  confirmModal({
+    title: `${id} 기록 삭제`,
+    body: ['이 기기에서 이 응시자의 기록을 지웁니다. 결과 파일 3개를 저장해 회수했는지 먼저 확인해 주세요. 지운 기록은 되돌릴 수 없습니다.'],
+    okText: '삭제',
+    onOk: () => {
+      localStorage.removeItem(STORE_PREFIX + id);
+      if (localStorage.getItem(ACTIVE_KEY) === id) localStorage.removeItem(ACTIVE_KEY);
+      renderStart();
+    },
+  });
+}
+
+// -----------------------------------------------------------------------------
+// 화면: 연습 문항 (기록하지 않음)
+// -----------------------------------------------------------------------------
+
+function renderPractice() {
+  const optionButtons = optionRow(rec.state.practice.answer, (n) => {
+    rec.selectPracticeOption(n);
+    save();
+    renderPractice();
+  });
+  mount(
+    el('header', { class: 'exam-bar' },
+      el('div', { class: 'title' }, '연습 문항', el('span', { class: 'practice-tag' }, '기록되지 않음')),
+      el('div', { class: 'timer' }, '시간 제한 없음'),
+      el('button', { class: 'primary', onclick: () => { rec.endPractice(); save(); render(); } }, '연습 마치기')),
+    el('section', { class: 'question' },
+      el('div', { class: 'qnum' }, '연습 1 / 1'),
+      el('div', { class: 'img-wrap' }, itemImage(practice && practice.image, '연습 문항 이미지'))),
+    optionButtons,
+    el('nav', { class: 'nav' },
+      el('button', { disabled: true }, '◀ 이전'),
+      el('div', { class: 'numbers' }, el('button', { class: `current${rec.state.practice.answer ? ' answered' : ''}` }, '1')),
+      el('button', { disabled: true }, '다음 ▶')),
+  );
+}
+
+/** 보기 버튼 줄 ①~⑤ */
+function optionRow(selected, onSelect) {
+  const n = (config.exam && config.exam.options) || 5;
+  return el('div', { class: 'options', role: 'group', 'aria-label': '보기 선택' },
+    Array.from({ length: n }, (_, i) => el('button', {
+      type: 'button', 'aria-pressed': selected === i + 1 ? 'true' : 'false', 'aria-label': `${i + 1}번`,
+      onclick: () => onSelect(i + 1),
+    }, CIRCLED[i])));
+}
+
+// -----------------------------------------------------------------------------
+// 화면: 세트 시작 전 / 세트 진행 / 세트 사이 대기
+// -----------------------------------------------------------------------------
+
+function setOrdinal() {
+  return ['첫 번째', '두 번째', '세 번째', '네 번째'][rec.state.set_index] || `${rec.state.set_index + 1}번째`;
+}
+
+function renderBeforeSet() {
+  const n = rec.currentSet.item_ids.length;
+  mount(el('div', { class: 'screen-center' }, el('div', { class: 'card' },
+    el('h1', {}, '연습이 끝났습니다'),
+    el('p', {}, `${setOrdinal()} 세트(${n}문항)를 시작합니다. 제한 시간은 ${config.exam.time_limit_min}분이며, 시간이 끝나면 자동으로 제출됩니다.`),
+    el('p', { class: 'muted' }, '이전/다음 버튼이나 아래 문항 번호로 문항을 오갈 수 있습니다.'),
+    el('div', { class: 'big-actions' },
+      el('button', { class: 'primary', onclick: () => { rec.startSet(); save(); render(); } }, '시작')))));
+}
+
+let timerNode = null; // 남은 시간 글자 (매 0.25초 갱신)
+
+function renderSet() {
+  const s = rec.currentSet;
+  const idx = s.current_index;
+  const itemId = s.item_ids[idx];
+  timerNode = el('div', { class: 'timer', 'aria-live': 'off' });
+  updateTimer();
+
+  const submit = () => {
+    const unanswered = s.item_ids.length - rec.answeredCount();
+    confirmModal({
+      title: '세트를 제출할까요?',
+      body: [`답한 문항 ${rec.answeredCount()}/${s.item_ids.length}${unanswered > 0 ? `, 미응답 ${unanswered}문항` : ''}.`, '제출하면 이 세트로 돌아올 수 없습니다.'],
+      okText: '제출',
+      onOk: () => { if (rec.phase === 'set') { rec.submitSet('submit'); save(); } render(); },
+    });
+  };
+
+  mount(
+    el('header', { class: 'exam-bar' },
+      el('div', { class: 'title' }, `${setOrdinal()} 세트`),
+      timerNode,
+      el('button', { class: 'primary', onclick: submit }, '제출')),
+    el('section', { class: 'question' },
+      el('div', { class: 'qnum' }, `문항 ${idx + 1} / ${s.item_ids.length}`),
+      el('div', { class: 'img-wrap' }, itemImage(imageOf[itemId], `문항 ${idx + 1} 이미지`))),
+    optionRow(s.answers[itemId], (n) => act(() => rec.selectOption(n), 'selection')),
+    el('nav', { class: 'nav' },
+      el('button', { onclick: () => act(() => rec.prev()), disabled: idx === 0 }, '◀ 이전'),
+      el('div', { class: 'numbers', role: 'group', 'aria-label': '문항 번호' },
+        s.item_ids.map((id, i) => el('button', {
+          class: [i === idx ? 'current' : '', s.answers[id] !== null ? 'answered' : ''].join(' ').trim(),
+          'aria-label': `문항 ${i + 1}${s.answers[id] !== null ? ' (답함)' : ''}`,
+          'aria-current': i === idx ? 'true' : null,
+          onclick: () => act(() => rec.goTo(i)),
+        }, String(i + 1)))),
+      el('button', { onclick: () => act(() => rec.next()), disabled: idx === s.item_ids.length - 1 }, '다음 ▶')),
+  );
+}
+
+/** 보기를 고른 뒤에는 이미지를 다시 불러오지 않고 버튼 표시만 바꿈 */
+function updateSelection() {
+  const s = rec.currentSet;
+  const itemId = s.item_ids[s.current_index];
+  app.querySelectorAll('.options button').forEach((b, i) => b.setAttribute('aria-pressed', s.answers[itemId] === i + 1 ? 'true' : 'false'));
+  app.querySelectorAll('.numbers button').forEach((b, i) => {
+    const answered = s.answers[s.item_ids[i]] !== null;
+    b.classList.toggle('answered', answered);
+    b.setAttribute('aria-label', `문항 ${i + 1}${answered ? ' (답함)' : ''}`);
+  });
+}
+
+function updateTimer() {
+  if (!timerNode || !rec || rec.phase !== 'set') return;
+  const ms = rec.remainingMs();
+  timerNode.textContent = `남은 시간 ${mmss(ms)}`;
+  timerNode.classList.toggle('low', ms < 60 * 1000);
+}
+
+/** 동작 실행 → 백업 → 화면 갱신. 동작 중 시간이 끝나 자동 제출되면 다음 화면으로 */
+function act(fn, mode = 'full') {
+  const before = rec.phase;
+  fn();
+  save();
+  if (rec.phase !== before || mode === 'full') render();
+  else updateSelection();
+}
+
+function renderBreak() {
+  mount(el('div', { class: 'screen-center' }, el('div', { class: 'card' },
+    el('h1', {}, '세트를 마쳤습니다'),
+    el('p', { style: 'font-size:24px;font-weight:600' }, '진행자에게 알려 주세요.'),
+    el('p', { class: 'muted' }, '진행자가 다음 세트를 시작합니다.'),
+    el('div', { class: 'big-actions' },
+      holdButton('진행자: 계속 (2초 누르기)', () => { rec.startSet(); save(); render(); })))));
+}
+
+// -----------------------------------------------------------------------------
+// 화면: 자기보고 / 종료
+// -----------------------------------------------------------------------------
+
+function renderSelfReport() {
+  const ordinals = ['첫 번째', '두 번째', '세 번째', '네 번째'];
+  const items = rec.order.map((setId, i) => {
+    const v = rec.state.selfreport[setId];
+    const pick = (val) => { rec.setSelfReport(setId, val); save(); renderSelfReport(); };
+    return el('div', { class: 'sr-item' },
+      el('p', {}, `${ordinals[i]}로 푼 세트(세트 ${setId})를 풀 때 검색·AI·다른 사람의 도움을 받았나요?`),
+      el('div', { class: 'row', role: 'group' },
+        el('button', { 'aria-pressed': v === 'yes' ? 'true' : 'false', onclick: () => pick('yes') }, '예'),
+        el('button', { 'aria-pressed': v === 'no' ? 'true' : 'false', onclick: () => pick('no') }, '아니오')));
+  });
+  mount(el('div', { class: 'screen-center' }, el('div', { class: 'card' },
+    el('h1', {}, '마지막 질문'),
+    el('p', { class: 'muted' }, '솔직하게 답해 주세요. 답은 연구용 기록으로만 쓰입니다.'),
+    items,
+    el('div', { class: 'big-actions' },
+      el('button', { class: 'primary', disabled: !rec.selfReportComplete(), onclick: () => { rec.finish(); save(); render(); } }, '제출')))));
+}
+
+/** 파일 내려받기 (Blob + a[download]) */
+function download(file) {
+  const blob = new Blob([file.text], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = el('a', { href: url, download: file.name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  savedClicks.add(file.name);
+}
+
+/** 아이패드 공유 메뉴('파일에 저장')로 3개를 한 번에 보내기 (지원할 때만) */
+function shareFiles(files) {
+  const list = files.map((f) => new File([f.text], f.name, { type: 'text/csv' }));
+  navigator.share({ files: list, title: `${rec.examineeId} 응시 기록` }).catch(() => { /* 사용자가 취소 */ });
+}
+
+function renderDone() {
+  const files = rec.exportFiles();
+  const canShare = typeof navigator !== 'undefined' && navigator.canShare
+    && navigator.canShare({ files: [new File(['x'], 'x.csv', { type: 'text/csv' })] });
+  const fileButtons = files.map((f) => el('button', {
+    onclick: () => { download(f); renderDone(); },
+  }, `저장: ${f.name}`, savedClicks.has(f.name) ? el('span', { class: 'saved-mark' }, '✓ 저장 버튼 누름') : null));
+
+  const saveAll = () => {
+    files.forEach((f, i) => setTimeout(() => download(f), i * 600));
+    setTimeout(renderDone, files.length * 600);
+  };
+
+  mount(el('div', { class: 'screen-center' }, el('div', { class: 'card' },
+    el('h1', {}, '응시가 끝났습니다'),
+    el('p', {}, '수고하셨습니다. 진행자에게 알려 주세요.'),
+    el('section', { class: 'operator' },
+      el('h2', {}, `진행자: 결과 파일 저장 (${rec.examineeId}, 좌석 ${rec.state.seat_id})`),
+      el('div', { class: 'file-list' }, fileButtons),
+      el('div', { class: 'row' },
+        el('button', { onclick: saveAll }, '3개 모두 다시 저장'),
+        canShare ? el('button', { onclick: () => shareFiles(files) }, '공유 메뉴로 3개 보내기 (아이패드: 파일에 저장)') : null),
+      el('p', { class: 'hint' }, '기록은 이 기기의 브라우저에도 남아 있어 언제든 다시 저장할 수 있습니다. 회수가 끝나면 시작 화면에서 삭제하세요.'),
+      el('div', { class: 'big-actions' },
+        holdButton('다음 응시자 준비 (2초 누르기)', () => {
+          localStorage.removeItem(ACTIVE_KEY);
+          rec = null;
+          savedClicks.clear();
+          renderStart();
+        }, ''))))));
+}
+
+// -----------------------------------------------------------------------------
+// 단계에 맞는 화면 고르기
+// -----------------------------------------------------------------------------
+
+function render() {
+  if (!rec) { renderStart(); return; }
+  switch (rec.phase) {
+    case 'ready': rec.startPractice(); save(); renderPractice(); break;
+    case 'practice': renderPractice(); break;
+    case 'before_set': renderBeforeSet(); break;
+    case 'set': renderSet(); break;
+    case 'break': renderBreak(); break;
+    case 'selfreport': renderSelfReport(); break;
+    case 'done': renderDone(); break;
+    default: renderStart();
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 시계, 화면 가림, 닫힘 처리
+// -----------------------------------------------------------------------------
+
+function onTick() {
+  if (!rec || rec.phase !== 'set') return;
+  if (rec.tick()) { save(); render(); return; } // 시간 종료 → 자동 제출
+  updateTimer();
+  const now = Date.now();
+  if (now - lastHeartbeat >= 1000) { lastHeartbeat = now; save(); } // 1초마다 백업
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!rec) return;
+  const before = rec.phase;
+  if (document.visibilityState === 'hidden') rec.pageHidden();
+  else rec.pageVisible();
+  save();
+  if (rec.phase !== before) render();
+});
+
+window.addEventListener('pagehide', save);
+
+window.addEventListener('beforeunload', (e) => {
+  if (rec && rec.phase === 'set') { save(); e.preventDefault(); e.returnValue = ''; }
+});
+
+// 노트북용 키보드: 숫자 1~5 보기 선택, ←/→ 이동
+document.addEventListener('keydown', (e) => {
+  if (!rec || rec.phase !== 'set' || modalRoot.childElementCount > 0) return;
+  if (e.target && e.target.tagName === 'INPUT') return;
+  const n = Number(e.key);
+  if (Number.isInteger(n) && n >= 1 && n <= ((config.exam && config.exam.options) || 5)) act(() => rec.selectOption(n), 'selection');
+  else if (e.key === 'ArrowRight') act(() => rec.next());
+  else if (e.key === 'ArrowLeft') act(() => rec.prev());
+});
+
+// -----------------------------------------------------------------------------
+// 시작
+// -----------------------------------------------------------------------------
+
+/**
+ * JSON 파일 읽기. 웹 서버로 열었으면 실제 파일을 읽고,
+ * 더블클릭으로 열어서(file://) 읽을 수 없으면 HTML 안의 예비 사본(cli/build-html.mjs가 넣음)을 씁니다.
+ */
+async function loadJSON(path) {
+  const inline = globalThis.__PG_INLINE__;
+  if (location.protocol === 'file:' && inline && inline[path] !== undefined) return inline[path]; // 더블클릭으로 연 경우
+  try {
+    const res = await fetch(path, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`${path}: ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    if (inline && inline[path] !== undefined) return inline[path];
+    throw e;
+  }
+}
+
+async function init() {
+  try {
+    const [cfg, items, prac] = await Promise.all([
+      loadJSON('config.json'), loadJSON('items/items.json'), loadJSON('items/practice.json'),
+    ]);
+    config = cfg;
+    practice = prac;
+    for (const it of items) {
+      (itemsBySet[it.set_id] = itemsBySet[it.set_id] || []).push(it.item_id);
+      imageOf[it.item_id] = it.image;
+    }
+  } catch (e) {
+    mount(el('div', { class: 'screen-center' }, el('div', { class: 'card' },
+      el('h1', {}, '설정 파일을 불러오지 못했습니다'),
+      el('p', {}, '저장소의 index.html이 최신인지 확인해 주세요(node cli/build-html.mjs). 웹 서버(GitHub Pages)로 열어도 됩니다.'),
+      el('p', { class: 'muted' }, String(e.message)))));
+    return;
+  }
+  urlOrder = parseOrder(new URLSearchParams(location.search).get('order'), config.exam.sets);
+
+  // 진행 중이던 응시가 있으면 자동으로 이어서 진행
+  const active = localStorage.getItem(ACTIVE_KEY);
+  const backup = active ? loadBackup(active) : null;
+  if (backup) {
+    try {
+      rec = Recorder.restore(backup);
+      save();
+    } catch (e) {
+      rec = null;
+    }
+  }
+  render();
+  setInterval(onTick, 250);
+}
+
+init();
+
+return {  };
+})();
+
+</script>
 </body>
 </html>

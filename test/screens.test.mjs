@@ -74,9 +74,15 @@ test('⑦ index.html과 응시 화면 코드는 engine.js와 정답표를 불러
     assert.ok(!/answer_key|correct_answer|정답표\.csv/i.test(src.replace(/\/\/.*$/gm, '')), `${f}가 정답표를 다룸`);
     assert.ok(!/replay\.js|supervisor/.test(src), `${f}가 감독관 코드를 불러옴`);
   }
-  // index.html이 불러오는 스크립트는 exam-app.js 하나, exam-app.js의 import는 recorder.js뿐
-  const scripts = [...read('index.html').matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(scripts, ['src/exam-app.js']);
+  // index.html(자동 생성)은 외부 스크립트 없이 csv.js → recorder.js → exam-app.js만 안에 담고 있음
+  const html = read('index.html');
+  assert.deepEqual([...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]), []);
+  const bundled = JSON.parse(html.match(/포함된 모듈: (\[.*\])/)[1]);
+  assert.deepEqual(bundled, ['src/csv.js', 'src/recorder.js', 'src/exam-app.js']);
+  assert.ok(!/runEngine|correct_answer|answer_key|sample_synthetic/.test(html), 'index.html에 엔진·정답표·합성 데이터가 들어 있음');
+  const inlineKeys = Object.keys(JSON.parse(html.match(/globalThis\.__PG_INLINE__ = (.*);$/m)[1]));
+  assert.deepEqual(inlineKeys, ['config.json', 'items/items.json', 'items/practice.json']);
+  const scripts = ['src/exam-app.js (인라인)'];
   const imports = [...read('src/exam-app.js').matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1]);
   assert.deepEqual(imports, ['./recorder.js']);
   const recImports = [...read('src/recorder.js').matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1]);
@@ -114,4 +120,15 @@ test('추가: 감독관 화면은 엔진을 그대로 import하고 엔진 파일
   assert.match(read('src/replay.js'), /from '\.\/engine\.js'/);
   assert.ok(!/threshold.*input|기준값.*입력/i.test(read('supervisor.html')), '기준값 입력칸');
   assert.equal(fs.readFileSync(path.join(ROOT, 'data/answer_key.csv'), 'utf8').trim(), 'set_id,item_id,correct_answer'); // 빈 양식 유지
+});
+
+test('추가: 더블클릭용 index.html·supervisor.html이 src/·templates/의 최신 내용으로 만들어져 있다', async () => {
+  const { buildAll } = await import('../cli/build-html.mjs');
+  for (const [name, html] of Object.entries(buildAll())) {
+    assert.equal(read(name), html, `${name}이 최신이 아닙니다. node cli/build-html.mjs를 실행하세요.`);
+  }
+  // 감독관 화면 안의 예비 사본은 config와 합성 데이터(테스트용)뿐 (실제 기록·정답표·라벨 없음)
+  const keys = Object.keys(JSON.parse(read('supervisor.html').match(/globalThis\.__PG_INLINE__ = (.*);$/m)[1]));
+  assert.ok(keys.every((k) => k === 'config.json' || k.startsWith('data/sample_synthetic_')), keys.join(', '));
+  assert.ok(!keys.some((k) => /labels/.test(k)));
 });

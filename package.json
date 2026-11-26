@@ -9,10 +9,11 @@
   },
   "scripts": {
     "serve": "node cli/serve.mjs",
-    "sample": "node cli/make-sample-data.mjs && node cli/make-sample-events.mjs",
+    "sample": "node cli/make-sample-data.mjs && node cli/make-sample-events.mjs && node cli/build-html.mjs",
     "run-engine": "node cli/run-engine.mjs",
     "evaluate": "node cli/evaluate.mjs",
-    "demo": "node cli/make-sample-data.mjs && node cli/make-sample-events.mjs && node cli/run-engine.mjs --sample && node cli/evaluate.mjs --sample",
-    "test": "node --test test/engine.test.mjs test/recorder.test.mjs test/replay.test.mjs test/screens.test.mjs"
+    "demo": "node cli/make-sample-data.mjs && node cli/make-sample-events.mjs && node cli/run-engine.mjs --sample && node cli/evaluate.mjs --sample && node cli/build-html.mjs",
+    "test": "node --test test/engine.test.mjs test/recorder.test.mjs test/replay.test.mjs test/screens.test.mjs",
+    "build": "node cli/build-html.mjs"
   }
 }

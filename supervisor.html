@@ -1,3 +1,4 @@
+<!-- 자동 생성 파일: 직접 고치지 말고 templates/와 src/를 고친 뒤 `node cli/build-html.mjs`를 실행하세요. -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -68,6 +69,1915 @@
   </section>
 
   <div id="detail-root"></div>
-  <script type="module" src="src/supervisor-app.js"></script>
+  <script type="module">
+// 자동 생성: node cli/build-html.mjs (원본: src/engine.js, src/csv.js, src/recorder.js, src/replay.js, src/supervisor-app.js)
+// 포함된 모듈: ["src/engine.js","src/csv.js","src/recorder.js","src/replay.js","src/supervisor-app.js"]
+globalThis.__PG_INLINE__ = {"config.json":{"k":2,"min_items":6,"baseline_source":"reference_file","mad_switch_n":20,"mad_multiplier":2,"mad_scale":1.4826,"min_reference_per_set":5,"min_sample_sessions":8,"exam":{"sets":["X","Y"],"time_limit_min":20,"options":5},"seat_layout":{"rows":4,"cols":5,"row_labels":"ABCD"}},"data/sample_synthetic_responses.csv":"# 합성 데이터(테스트용) - make-sample-data.mjs로 만든 가상의 데이터이며 실제 응시 기록이 아님\nexaminee_id,set_id,seat_id,item_id,answer,time_sec\nP01,X,A-01,X1,5,56.3\nP01,X,A-01,X2,4,58.7\nP01,X,A-01,X3,5,57.2\nP01,X,A-01,X4,3,55.2\nP01,X,A-01,X5,2,60.7\nP01,X,A-01,X6,3,55.5\nP01,X,A-01,X7,1,61.2\nP01,X,A-01,X8,5,56.4\nP01,Y,A-01,Y1,2,62\nP01,Y,A-01,Y2,2,43.4\nP01,Y,A-01,Y3,2,106.7\nP01,Y,A-01,Y4,4,89.7\nP01,Y,A-01,Y5,2,27.8\nP01,Y,A-01,Y6,3,37\nP01,Y,A-01,Y7,1,45.2\nP01,Y,A-01,Y8,3,46.4\nP02,X,A-02,X1,1,102.8\nP02,X,A-02,X2,4,104.1\nP02,X,A-02,X3,5,\nP02,X,A-02,X4,4,110.7\nP02,X,A-02,X5,1,179\nP02,X,A-02,X6,5,70\nP02,X,A-02,X7,1,69.4\nP02,X,A-02,X8,2,76.7\nP02,Y,A-02,Y1,3,59\nP02,Y,A-02,Y2,2,53\nP02,Y,A-02,Y3,4,53.5\nP02,Y,A-02,Y4,4,64.1\nP02,Y,A-02,Y5,3,58.6\nP02,Y,A-02,Y6,3,57\nP02,Y,A-02,Y7,5,63\nP02,Y,A-02,Y8,1,60.6\nP03,X,A-03,X1,3,49.2\nP03,X,A-03,X2,4,52.5\nP03,X,A-03,X3,5,49.2\nP03,X,A-03,X4,1,47.7\nP03,X,A-03,X5,1,45.5\nP03,X,A-03,X6,3,57.4\nP03,X,A-03,X7,1,54\nP03,X,A-03,X8,5,55.8\nP03,Y,A-03,Y1,4,73.3\nP03,Y,A-03,Y2,2,89.6\nP03,Y,A-03,Y3,2,80.8\nP03,Y,A-03,Y4,4,96\nP03,Y,A-03,Y5,3,0\nP03,Y,A-03,Y6,4,78.3\nP03,Y,A-03,Y7,5,52.4\nP03,Y,A-03,Y8,5,106\nP04,X,A-04,X1,5,72.1\nP04,X,A-04,X2,5,84.3\nP04,X,A-04,X3,3,49.2\nP04,X,A-04,X4,1,46.9\nP04,X,A-04,X5,1,53.3\nP04,X,A-04,X6,3,69.5\nP04,X,A-04,X7,1,23.4\nP04,X,A-04,X8,2,98.7\nP04,Y,A-04,Y1,3,51.2\nP04,Y,A-04,Y2,5,54.3\nP04,Y,A-04,Y3,4,57.9\nP04,Y,A-04,Y4,4,56.5\nP04,Y,A-04,Y5,3,56.3\nP04,Y,A-04,Y6,3,47.9\nP04,Y,A-04,Y7,5,54.3\nP04,Y,A-04,Y8,4,55.8\nP05,X,A-05,X1,5,46.2\nP05,X,A-05,X2,4,47.1\nP05,X,A-05,X3,5,42\nP05,X,A-05,X4,1,41.5\nP05,X,A-05,X5,1,39.9\nP05,X,A-05,X6,3,42.2\nP05,X,A-05,X7,1,-3.2\nP05,X,A-05,X8,5,45.5\nP05,Y,A-05,Y1,5,43.4\nP05,Y,A-05,Y2,4,46.3\nP05,Y,A-05,Y3,2,49.8\nP05,Y,A-05,Y4,4,35\nP05,Y,A-05,Y5,3,14.6\nP05,Y,A-05,Y6,3,42.7\nP05,Y,A-05,Y7,1,67.9\nP05,Y,A-05,Y8,2,52.5\nP06,X,B-01,X1,5,64.9\nP06,X,B-01,X2,4,88.7\nP06,X,B-01,X3,1,83.4\nP06,X,B-01,X4,1,92.3\nP06,X,B-01,X5,2,157.3\nP06,X,B-01,X6,1,43.7\nP06,X,B-01,X7,1,62.5\nP06,X,B-01,X8,5,140.3\nP06,Y,B-01,Y1,3,54.1\nP06,Y,B-01,Y2,,59.9\nP06,Y,B-01,Y2,3,12.4\nP06,Y,B-01,Y3,4,51.7\nP06,Y,B-01,Y4,4,68.7\nP06,Y,B-01,Y5,3,48.8\nP06,Y,B-01,Y6,3,57\nP06,Y,B-01,Y7,5,50.3\nP06,Y,B-01,Y8,1,53.3\nP07,X,B-02,X1,5,47.2\nP07,X,B-02,X2,4,51.5\nP07,X,B-02,X3,3,54.3\nP07,X,B-02,X4,1,48.4\nP07,X,B-02,X5,1,46.9\nP07,X,B-02,X6,3,50.5\nP07,X,B-02,X7,1,42.2\nP07,X,B-02,X8,5,58.8\nP07,Y,B-02,Y1,3,93.2\nP07,Y,B-02,Y2,2,46.6\nP07,Y,B-02,Y3,4,102.1\nP07,Y,B-02,Y4,4,49.2\nP07,Y,B-02,Y5,4,23.4\nP07,Y,B-02,Y6,3,43.3\nP07,Y,B-02,Y7,5,42.2\nP07,Y,B-02,Y8,1,82.4\nP08,X,B-03,X1,1,53.8\nP08,X,B-03,X2,5,50.1\nP08,X,B-03,X3,4,65.9\nP08,X,B-03,X4,5,71\nP08,X,B-03,X5,4,54.8\nP08,X,B-03,X6,3,90.8\nP08,X,B-03,X7,1,33.2\nP08,X,B-03,X8,2,37.3\nP08,Y,B-03,Y1,5,45.7\nP08,Y,B-03,Y2,2,48.2\nP08,Y,B-03,Y3,4,41.1\nP08,Y,B-03,Y4,4,44.3\nP08,Y,B-03,Y5,3,46.1\nP08,Y,B-03,Y6,3,48.5\nP08,Y,B-03,Y7,5,38.8\nP08,Y,B-03,Y8,1,46.3\nP09,X,B-04,X1,5,52.5\nP09,X,B-04,X2,2,49.7\nP09,X,B-04,X3,5,46.7\nP09,X,B-04,X4,1,52.5\nP09,X,B-04,X5,1,48\nP09,X,B-04,X6,3,53.4\nP09,X,B-04,X7,1,53.8\nP09,X,B-04,X8,5,48.9\nP09,Y,B-04,Y1,2,130.6\nP09,Y,B-04,Y2,4,47.1\nP09,Y,B-04,Y3,4,143\nP09,Y,B-04,Y4,2,40.8\nP09,Y,B-04,Y5,3,50\nP09,Y,B-04,Y6,4,29.2\nP09,Y,B-04,Y7,1,114.7\nP09,Y,B-04,Y8,2,77.2\nP10,X,B-05,X1,1,69.6\nP10,X,B-05,X2,4,132.5\nP10,X,B-05,X3,2,94.7\nP10,X,B-05,X4,1,93.6\nP10,X,B-05,X5,1,224.5\nP10,X,B-05,X6,5,75.8\nP10,X,B-05,X7,1,68\nP10,X,B-05,X8,4,103\nP10,Y,B-05,Y1,3,\nP10,Y,B-05,Y2,2,\nP10,Y,B-05,Y3,4,\nP10,Y,B-05,Y4,4,46.6\nP10,Y,B-05,Y5,3,44\nP10,Y,B-05,Y6,3,39.1\nP10,Y,B-05,Y7,5,47.9\nP10,Y,B-05,Y8,1,47\nP08,X,B-03,X9,2,30\n","data/sample_synthetic_events.csv":"# 합성 데이터(테스트용) - make-sample-events.mjs가 합성 응시 기록에서 만든 가상의 이벤트이며 실제 응시 기록이 아님\nexaminee_id,set_id,seat_id,item_id,event_type,option,timestamp_ms\nP01,X,A-01,,session_start,,1767225600000\nP01,X,A-01,X1,item_shown,,1767225600000\nP01,X,A-01,X1,option_selected,5,1767225633780\nP01,X,A-01,X1,item_left,,1767225656300\nP01,X,A-01,X2,item_shown,,1767225656300\nP01,X,A-01,X2,option_selected,4,1767225691520\nP01,X,A-01,X2,item_left,,1767225715000\nP01,X,A-01,X3,item_shown,,1767225715000\nP01,X,A-01,X3,option_selected,5,1767225749320\nP01,X,A-01,X3,item_left,,1767225772200\nP01,X,A-01,X4,item_shown,,1767225772200\nP01,X,A-01,X4,option_selected,3,1767225805320\nP01,X,A-01,X4,item_left,,1767225827400\nP01,X,A-01,X5,item_shown,,1767225827400\nP01,X,A-01,X5,option_selected,2,1767225863820\nP01,X,A-01,X5,item_left,,1767225888100\nP01,X,A-01,X6,item_shown,,1767225888100\nP01,X,A-01,X6,option_selected,3,1767225921400\nP01,X,A-01,X6,item_left,,1767225943600\nP01,X,A-01,X7,item_shown,,1767225943600\nP01,X,A-01,X7,option_selected,1,1767225980320\nP01,X,A-01,X7,item_left,,1767226004800\nP01,X,A-01,X8,item_shown,,1767226004800\nP01,X,A-01,X8,option_selected,5,1767226038640\nP01,X,A-01,X8,item_left,,1767226061200\nP01,X,A-01,,session_end,submit,1767226061200\nP01,Y,A-01,,session_start,,1767226181200\nP01,Y,A-01,Y1,item_shown,,1767226181200\nP01,Y,A-01,Y1,option_selected,2,1767226218400\nP01,Y,A-01,Y1,item_left,,1767226243200\nP01,Y,A-01,Y2,item_shown,,1767226243200\nP01,Y,A-01,Y2,option_selected,2,1767226269240\nP01,Y,A-01,Y2,item_left,,1767226286600\nP01,Y,A-01,Y3,item_shown,,1767226286600\nP01,Y,A-01,Y3,option_selected,2,1767226350620\nP01,Y,A-01,Y3,item_left,,1767226393300\nP01,Y,A-01,Y4,item_shown,,1767226393300\nP01,Y,A-01,Y4,option_selected,4,1767226447120\nP01,Y,A-01,Y4,item_left,,1767226483000\nP01,Y,A-01,Y5,item_shown,,1767226483000\nP01,Y,A-01,Y5,option_selected,2,1767226499680\nP01,Y,A-01,Y5,item_left,,1767226510800\nP01,Y,A-01,Y6,item_shown,,1767226510800\nP01,Y,A-01,Y6,option_selected,3,1767226533000\nP01,Y,A-01,Y6,item_left,,1767226547800\nP01,Y,A-01,Y7,item_shown,,1767226547800\nP01,Y,A-01,Y7,option_selected,1,1767226574920\nP01,Y,A-01,Y7,item_left,,1767226593000\nP01,Y,A-01,Y8,item_shown,,1767226593000\nP01,Y,A-01,Y8,option_selected,3,1767226620840\nP01,Y,A-01,Y8,item_left,,1767226639400\nP01,Y,A-01,,session_end,submit,1767226639400\nP02,X,A-02,,session_start,,1767312000000\nP02,X,A-02,X1,item_shown,,1767312000000\nP02,X,A-02,X1,option_selected,1,1767312061680\nP02,X,A-02,X1,item_left,,1767312102800\nP02,X,A-02,X2,item_shown,,1767312102800\nP02,X,A-02,X2,option_selected,4,1767312165260\nP02,X,A-02,X2,item_left,,1767312206900\nP02,X,A-02,X4,item_shown,,1767312206900\nP02,X,A-02,X4,option_selected,4,1767312273320\nP02,X,A-02,X4,item_left,,1767312317600\nP02,X,A-02,X5,item_shown,,1767312317600\nP02,X,A-02,X5,option_selected,1,1767312425000\nP02,X,A-02,X5,item_left,,1767312496600\nP02,X,A-02,X6,item_shown,,1767312496600\nP02,X,A-02,X6,option_selected,5,1767312538600\nP02,X,A-02,X6,item_left,,1767312566600\nP02,X,A-02,X7,item_shown,,1767312566600\nP02,X,A-02,X7,option_selected,1,1767312608240\nP02,X,A-02,X7,item_left,,1767312636000\nP02,X,A-02,X8,item_shown,,1767312636000\nP02,X,A-02,X8,option_selected,2,1767312682020\nP02,X,A-02,X8,item_left,,1767312712700\nP02,X,A-02,,session_end,submit,1767312712700\nP02,Y,A-02,,session_start,,1767312832700\nP02,Y,A-02,Y1,item_shown,,1767312832700\nP02,Y,A-02,Y1,option_selected,3,1767312868100\nP02,Y,A-02,Y1,item_left,,1767312891700\nP02,Y,A-02,Y2,item_shown,,1767312891700\nP02,Y,A-02,Y2,option_selected,2,1767312923500\nP02,Y,A-02,Y2,item_left,,1767312944700\nP02,Y,A-02,Y3,item_shown,,1767312944700\nP02,Y,A-02,Y3,option_selected,4,1767312976800\nP02,Y,A-02,Y3,item_left,,1767312998200\nP02,Y,A-02,Y4,item_shown,,1767312998200\nP02,Y,A-02,Y4,option_selected,4,1767313036660\nP02,Y,A-02,Y4,item_left,,1767313062300\nP02,Y,A-02,Y5,item_shown,,1767313062300\nP02,Y,A-02,Y5,option_selected,3,1767313097460\nP02,Y,A-02,Y5,item_left,,1767313120900\nP02,Y,A-02,Y6,item_shown,,1767313120900\nP02,Y,A-02,Y6,option_selected,3,1767313155100\nP02,Y,A-02,Y6,item_left,,1767313177900\nP02,Y,A-02,Y7,item_shown,,1767313177900\nP02,Y,A-02,Y7,option_selected,5,1767313215700\nP02,Y,A-02,Y7,item_left,,1767313240900\nP02,Y,A-02,Y8,item_shown,,1767313240900\nP02,Y,A-02,Y8,option_selected,1,1767313277260\nP02,Y,A-02,Y8,item_left,,1767313301500\nP02,Y,A-02,,session_end,submit,1767313301500\nP03,X,A-03,,session_start,,1767398400000\nP03,X,A-03,X1,item_shown,,1767398400000\nP03,X,A-03,X1,option_selected,3,1767398429520\nP03,X,A-03,X1,item_left,,1767398449200\nP03,X,A-03,X2,item_shown,,1767398449200\nP03,X,A-03,X2,option_selected,4,1767398480700\nP03,X,A-03,X2,item_left,,1767398501700\nP03,X,A-03,X3,item_shown,,1767398501700\nP03,X,A-03,X3,option_selected,5,1767398531220\nP03,X,A-03,X3,item_left,,1767398550900\nP03,X,A-03,X4,item_shown,,1767398550900\nP03,X,A-03,X4,option_selected,1,1767398579520\nP03,X,A-03,X4,item_left,,1767398598600\nP03,X,A-03,X5,item_shown,,1767398598600\nP03,X,A-03,X5,option_selected,1,1767398625900\nP03,X,A-03,X5,item_left,,1767398644100\nP03,X,A-03,X6,item_shown,,1767398644100\nP03,X,A-03,X6,option_selected,3,1767398678540\nP03,X,A-03,X6,item_left,,1767398701500\nP03,X,A-03,X7,item_shown,,1767398701500\nP03,X,A-03,X7,option_selected,1,1767398733900\nP03,X,A-03,X7,item_left,,1767398755500\nP03,X,A-03,X8,item_shown,,1767398755500\nP03,X,A-03,X8,option_selected,5,1767398788980\nP03,X,A-03,X8,item_left,,1767398811300\nP03,X,A-03,,session_end,submit,1767398811300\nP03,Y,A-03,,session_start,,1767398931300\nP03,Y,A-03,Y1,item_shown,,1767398931300\nP03,Y,A-03,Y1,option_selected,4,1767398975280\nP03,Y,A-03,Y1,item_left,,1767399004600\nP03,Y,A-03,Y2,item_shown,,1767399004600\nP03,Y,A-03,Y2,option_selected,2,1767399058360\nP03,Y,A-03,Y2,item_left,,1767399094200\nP03,Y,A-03,Y3,item_shown,,1767399094200\nP03,Y,A-03,Y3,option_selected,2,1767399142680\nP03,Y,A-03,Y3,item_left,,1767399175000\nP03,Y,A-03,Y4,item_shown,,1767399175000\nP03,Y,A-03,Y4,option_selected,4,1767399232600\nP03,Y,A-03,Y4,item_left,,1767399271000\nP03,Y,A-03,Y6,item_shown,,1767399271000\nP03,Y,A-03,Y6,option_selected,4,1767399317980\nP03,Y,A-03,Y6,item_left,,1767399349300\nP03,Y,A-03,Y7,item_shown,,1767399349300\nP03,Y,A-03,Y7,option_selected,5,1767399380740\nP03,Y,A-03,Y7,item_left,,1767399401700\nP03,Y,A-03,Y8,item_shown,,1767399401700\nP03,Y,A-03,Y8,option_selected,5,1767399465300\nP03,Y,A-03,Y8,item_left,,1767399507700\nP03,Y,A-03,,session_end,submit,1767399507700\nP04,X,A-04,,session_start,,1767484800000\nP04,X,A-04,X1,item_shown,,1767484800000\nP04,X,A-04,X1,option_selected,5,1767484843260\nP04,X,A-04,X1,item_left,,1767484872100\nP04,X,A-04,X2,item_shown,,1767484872100\nP04,X,A-04,X2,option_selected,5,1767484922680\nP04,X,A-04,X2,item_left,,1767484956400\nP04,X,A-04,X3,item_shown,,1767484956400\nP04,X,A-04,X3,option_selected,3,1767484985920\nP04,X,A-04,X3,item_left,,1767485005600\nP04,X,A-04,X4,item_shown,,1767485005600\nP04,X,A-04,X4,option_selected,1,1767485033740\nP04,X,A-04,X4,item_left,,1767485052500\nP04,X,A-04,X5,item_shown,,1767485052500\nP04,X,A-04,X5,option_selected,1,1767485084480\nP04,X,A-04,X5,item_left,,1767485105800\nP04,X,A-04,X6,item_shown,,1767485105800\nP04,X,A-04,X6,option_selected,3,1767485147500\nP04,X,A-04,X6,item_left,,1767485175300\nP04,X,A-04,X7,item_shown,,1767485175300\nP04,X,A-04,X7,option_selected,1,1767485189340\nP04,X,A-04,X7,item_left,,1767485198700\nP04,X,A-04,X8,item_shown,,1767485198700\nP04,X,A-04,X8,option_selected,2,1767485257920\nP04,X,A-04,X8,item_left,,1767485297400\nP04,X,A-04,,session_end,submit,1767485297400\nP04,Y,A-04,,session_start,,1767485417400\nP04,Y,A-04,Y1,item_shown,,1767485417400\nP04,Y,A-04,Y1,option_selected,3,1767485448120\nP04,Y,A-04,Y1,item_left,,1767485468600\nP04,Y,A-04,Y2,item_shown,,1767485468600\nP04,Y,A-04,Y2,option_selected,5,1767485501180\nP04,Y,A-04,Y2,item_left,,1767485522900\nP04,Y,A-04,Y3,item_shown,,1767485522900\nP04,Y,A-04,Y3,option_selected,4,1767485557640\nP04,Y,A-04,Y3,item_left,,1767485580800\nP04,Y,A-04,Y4,item_shown,,1767485580800\nP04,Y,A-04,Y4,option_selected,4,1767485614700\nP04,Y,A-04,Y4,item_left,,1767485637300\nP04,Y,A-04,Y5,item_shown,,1767485637300\nP04,Y,A-04,Y5,option_selected,3,1767485671080\nP04,Y,A-04,Y5,item_left,,1767485693600\nP04,Y,A-04,Y6,item_shown,,1767485693600\nP04,Y,A-04,Y6,option_selected,3,1767485722340\nP04,Y,A-04,Y6,item_left,,1767485741500\nP04,Y,A-04,Y7,item_shown,,1767485741500\nP04,Y,A-04,Y7,option_selected,5,1767485774080\nP04,Y,A-04,Y7,item_left,,1767485795800\nP04,Y,A-04,Y8,item_shown,,1767485795800\nP04,Y,A-04,Y8,option_selected,4,1767485829280\nP04,Y,A-04,Y8,item_left,,1767485851600\nP04,Y,A-04,,session_end,submit,1767485851600\nP05,X,A-05,,session_start,,1767571200000\nP05,X,A-05,X1,item_shown,,1767571200000\nP05,X,A-05,X1,option_selected,5,1767571227720\nP05,X,A-05,X1,item_left,,1767571246200\nP05,X,A-05,X2,item_shown,,1767571246200\nP05,X,A-05,X2,option_selected,4,1767571274460\nP05,X,A-05,X2,item_left,,1767571293300\nP05,X,A-05,X3,item_shown,,1767571293300\nP05,X,A-05,X3,option_selected,5,1767571318500\nP05,X,A-05,X3,item_left,,1767571335300\nP05,X,A-05,X4,item_shown,,1767571335300\nP05,X,A-05,X4,option_selected,1,1767571360200\nP05,X,A-05,X4,item_left,,1767571376800\nP05,X,A-05,X5,item_shown,,1767571376800\nP05,X,A-05,X5,option_selected,1,1767571400740\nP05,X,A-05,X5,item_left,,1767571416700\nP05,X,A-05,X6,item_shown,,1767571416700\nP05,X,A-05,X6,option_selected,3,1767571442020\nP05,X,A-05,X6,item_left,,1767571458900\nP05,X,A-05,X8,item_shown,,1767571458900\nP05,X,A-05,X8,option_selected,5,1767571486200\nP05,X,A-05,X8,item_left,,1767571504400\nP05,X,A-05,,session_end,submit,1767571504400\nP05,Y,A-05,,session_start,,1767571624400\nP05,Y,A-05,Y1,item_shown,,1767571624400\nP05,Y,A-05,Y1,option_selected,5,1767571650440\nP05,Y,A-05,Y1,item_left,,1767571667800\nP05,Y,A-05,Y2,item_shown,,1767571667800\nP05,Y,A-05,Y2,option_selected,4,1767571695580\nP05,Y,A-05,Y2,item_left,,1767571714100\nP05,Y,A-05,Y3,item_shown,,1767571714100\nP05,Y,A-05,Y3,option_selected,2,1767571743980\nP05,Y,A-05,Y3,item_left,,1767571763900\nP05,Y,A-05,Y4,item_shown,,1767571763900\nP05,Y,A-05,Y4,option_selected,4,1767571784900\nP05,Y,A-05,Y4,item_left,,1767571798900\nP05,Y,A-05,Y5,item_shown,,1767571798900\nP05,Y,A-05,Y5,option_selected,3,1767571807660\nP05,Y,A-05,Y5,item_left,,1767571813500\nP05,Y,A-05,Y6,item_shown,,1767571813500\nP05,Y,A-05,Y6,option_selected,3,1767571839120\nP05,Y,A-05,Y6,item_left,,1767571856200\nP05,Y,A-05,Y7,item_shown,,1767571856200\nP05,Y,A-05,Y7,option_selected,1,1767571896940\nP05,Y,A-05,Y7,item_left,,1767571924100\nP05,Y,A-05,Y8,item_shown,,1767571924100\nP05,Y,A-05,Y8,option_selected,2,1767571955600\nP05,Y,A-05,Y8,item_left,,1767571976600\nP05,Y,A-05,,session_end,submit,1767571976600\nP06,X,B-01,,session_start,,1767657600000\nP06,X,B-01,X1,item_shown,,1767657600000\nP06,X,B-01,X1,option_selected,5,1767657638940\nP06,X,B-01,X1,item_left,,1767657664900\nP06,X,B-01,X2,item_shown,,1767657664900\nP06,X,B-01,X2,option_selected,4,1767657718120\nP06,X,B-01,X2,item_left,,1767657753600\nP06,X,B-01,X3,item_shown,,1767657753600\nP06,X,B-01,X3,option_selected,1,1767657803640\nP06,X,B-01,X3,item_left,,1767657837000\nP06,X,B-01,X4,item_shown,,1767657837000\nP06,X,B-01,X4,option_selected,1,1767657892380\nP06,X,B-01,X4,item_left,,1767657929300\nP06,X,B-01,X5,item_shown,,1767657929300\nP06,X,B-01,X5,option_selected,2,1767658023680\nP06,X,B-01,X5,item_left,,1767658086600\nP06,X,B-01,X6,item_shown,,1767658086600\nP06,X,B-01,X6,option_selected,1,1767658112820\nP06,X,B-01,X6,item_left,,1767658130300\nP06,X,B-01,X7,item_shown,,1767658130300\nP06,X,B-01,X7,option_selected,1,1767658167800\nP06,X,B-01,X7,item_left,,1767658192800\nP06,X,B-01,X8,item_shown,,1767658192800\nP06,X,B-01,X8,option_selected,5,1767658276980\nP06,X,B-01,X8,item_left,,1767658333100\nP06,X,B-01,,session_end,submit,1767658333100\nP06,Y,B-01,,session_start,,1767658453100\nP06,Y,B-01,Y1,item_shown,,1767658453100\nP06,Y,B-01,Y1,option_selected,3,1767658485560\nP06,Y,B-01,Y1,item_left,,1767658507200\nP06,Y,B-01,Y2,item_shown,,1767658507200\nP06,Y,B-01,Y2,item_left,,1767658567100\nP06,Y,B-01,Y2,item_shown,,1767658567100\nP06,Y,B-01,Y2,option_selected,3,1767658574540\nP06,Y,B-01,Y2,item_left,,1767658579500\nP06,Y,B-01,Y3,item_shown,,1767658579500\nP06,Y,B-01,Y3,option_selected,4,1767658610520\nP06,Y,B-01,Y3,item_left,,1767658631200\nP06,Y,B-01,Y4,item_shown,,1767658631200\nP06,Y,B-01,Y4,option_selected,4,1767658672420\nP06,Y,B-01,Y4,item_left,,1767658699900\nP06,Y,B-01,Y5,item_shown,,1767658699900\nP06,Y,B-01,Y5,option_selected,3,1767658729180\nP06,Y,B-01,Y5,item_left,,1767658748700\nP06,Y,B-01,Y6,item_shown,,1767658748700\nP06,Y,B-01,Y6,option_selected,3,1767658782900\nP06,Y,B-01,Y6,item_left,,1767658805700\nP06,Y,B-01,Y7,item_shown,,1767658805700\nP06,Y,B-01,Y7,option_selected,5,1767658835880\nP06,Y,B-01,Y7,item_left,,1767658856000\nP06,Y,B-01,Y8,item_shown,,1767658856000\nP06,Y,B-01,Y8,option_selected,1,1767658887980\nP06,Y,B-01,Y8,item_left,,1767658909300\nP06,Y,B-01,,session_end,submit,1767658909300\nP07,X,B-02,,session_start,,1767744000000\nP07,X,B-02,X1,item_shown,,1767744000000\nP07,X,B-02,X1,option_selected,5,1767744028320\nP07,X,B-02,X1,item_left,,1767744047200\nP07,X,B-02,X2,item_shown,,1767744047200\nP07,X,B-02,X2,option_selected,4,1767744078100\nP07,X,B-02,X2,item_left,,1767744098700\nP07,X,B-02,X3,item_shown,,1767744098700\nP07,X,B-02,X3,option_selected,3,1767744131280\nP07,X,B-02,X3,item_left,,1767744153000\nP07,X,B-02,X4,item_shown,,1767744153000\nP07,X,B-02,X4,option_selected,1,1767744182040\nP07,X,B-02,X4,item_left,,1767744201400\nP07,X,B-02,X5,item_shown,,1767744201400\nP07,X,B-02,X5,option_selected,1,1767744229540\nP07,X,B-02,X5,item_left,,1767744248300\nP07,X,B-02,X6,item_shown,,1767744248300\nP07,X,B-02,X6,option_selected,3,1767744278600\nP07,X,B-02,X6,item_left,,1767744298800\nP07,X,B-02,X7,item_shown,,1767744298800\nP07,X,B-02,X7,option_selected,1,1767744324120\nP07,X,B-02,X7,item_left,,1767744341000\nP07,X,B-02,X8,item_shown,,1767744341000\nP07,X,B-02,X8,option_selected,5,1767744376280\nP07,X,B-02,X8,item_left,,1767744399800\nP07,X,B-02,,session_end,submit,1767744399800\nP07,Y,B-02,,session_start,,1767744519800\nP07,Y,B-02,Y1,item_shown,,1767744519800\nP07,Y,B-02,Y1,option_selected,3,1767744575720\nP07,Y,B-02,Y1,item_left,,1767744613000\nP07,Y,B-02,Y2,item_shown,,1767744613000\nP07,Y,B-02,Y2,option_selected,2,1767744640960\nP07,Y,B-02,Y2,item_left,,1767744659600\nP07,Y,B-02,Y3,item_shown,,1767744659600\nP07,Y,B-02,Y3,option_selected,4,1767744720860\nP07,Y,B-02,Y3,item_left,,1767744761700\nP07,Y,B-02,Y4,item_shown,,1767744761700\nP07,Y,B-02,Y4,option_selected,4,1767744791220\nP07,Y,B-02,Y4,item_left,,1767744810900\nP07,Y,B-02,Y5,item_shown,,1767744810900\nP07,Y,B-02,Y5,option_selected,4,1767744824940\nP07,Y,B-02,Y5,item_left,,1767744834300\nP07,Y,B-02,Y6,item_shown,,1767744834300\nP07,Y,B-02,Y6,option_selected,3,1767744860280\nP07,Y,B-02,Y6,item_left,,1767744877600\nP07,Y,B-02,Y7,item_shown,,1767744877600\nP07,Y,B-02,Y7,option_selected,5,1767744902920\nP07,Y,B-02,Y7,item_left,,1767744919800\nP07,Y,B-02,Y8,item_shown,,1767744919800\nP07,Y,B-02,Y8,option_selected,1,1767744969240\nP07,Y,B-02,Y8,item_left,,1767745002200\nP07,Y,B-02,,session_end,submit,1767745002200\nP08,X,B-03,,session_start,,1767830400000\nP08,X,B-03,X1,item_shown,,1767830400000\nP08,X,B-03,X1,option_selected,1,1767830432280\nP08,X,B-03,X1,item_left,,1767830453800\nP08,X,B-03,X2,item_shown,,1767830453800\nP08,X,B-03,X2,option_selected,5,1767830483860\nP08,X,B-03,X2,item_left,,1767830503900\nP08,X,B-03,X3,item_shown,,1767830503900\nP08,X,B-03,X3,option_selected,4,1767830543440\nP08,X,B-03,X3,item_left,,1767830569800\nP08,X,B-03,X4,item_shown,,1767830569800\nP08,X,B-03,X4,option_selected,5,1767830612400\nP08,X,B-03,X4,item_left,,1767830640800\nP08,X,B-03,X5,item_shown,,1767830640800\nP08,X,B-03,X5,option_selected,4,1767830673680\nP08,X,B-03,X5,item_left,,1767830695600\nP08,X,B-03,X6,item_shown,,1767830695600\nP08,X,B-03,X6,option_selected,3,1767830750080\nP08,X,B-03,X6,item_left,,1767830786400\nP08,X,B-03,X7,item_shown,,1767830786400\nP08,X,B-03,X7,option_selected,1,1767830806320\nP08,X,B-03,X7,item_left,,1767830819600\nP08,X,B-03,X8,item_shown,,1767830819600\nP08,X,B-03,X8,option_selected,2,1767830841980\nP08,X,B-03,X8,item_left,,1767830856900\nP08,X,B-03,X9,item_shown,,1767830856900\nP08,X,B-03,X9,option_selected,2,1767830874900\nP08,X,B-03,X9,item_left,,1767830886900\nP08,X,B-03,,session_end,submit,1767830886900\nP08,Y,B-03,,session_start,,1767831006900\nP08,Y,B-03,Y1,item_shown,,1767831006900\nP08,Y,B-03,Y1,option_selected,5,1767831034320\nP08,Y,B-03,Y1,item_left,,1767831052600\nP08,Y,B-03,Y2,item_shown,,1767831052600\nP08,Y,B-03,Y2,option_selected,2,1767831081520\nP08,Y,B-03,Y2,item_left,,1767831100800\nP08,Y,B-03,Y3,item_shown,,1767831100800\nP08,Y,B-03,Y3,option_selected,4,1767831125460\nP08,Y,B-03,Y3,item_left,,1767831141900\nP08,Y,B-03,Y4,item_shown,,1767831141900\nP08,Y,B-03,Y4,option_selected,4,1767831168480\nP08,Y,B-03,Y4,item_left,,1767831186200\nP08,Y,B-03,Y5,item_shown,,1767831186200\nP08,Y,B-03,Y5,option_selected,3,1767831213860\nP08,Y,B-03,Y5,item_left,,1767831232300\nP08,Y,B-03,Y6,item_shown,,1767831232300\nP08,Y,B-03,Y6,option_selected,3,1767831261400\nP08,Y,B-03,Y6,item_left,,1767831280800\nP08,Y,B-03,Y7,item_shown,,1767831280800\nP08,Y,B-03,Y7,option_selected,5,1767831304080\nP08,Y,B-03,Y7,item_left,,1767831319600\nP08,Y,B-03,Y8,item_shown,,1767831319600\nP08,Y,B-03,Y8,option_selected,1,1767831347380\nP08,Y,B-03,Y8,item_left,,1767831365900\nP08,Y,B-03,,session_end,submit,1767831365900\nP09,X,B-04,,session_start,,1767916800000\nP09,X,B-04,X1,item_shown,,1767916800000\nP09,X,B-04,X1,option_selected,5,1767916831500\nP09,X,B-04,X1,item_left,,1767916852500\nP09,X,B-04,X2,item_shown,,1767916852500\nP09,X,B-04,X2,option_selected,2,1767916882320\nP09,X,B-04,X2,item_left,,1767916902200\nP09,X,B-04,X3,item_shown,,1767916902200\nP09,X,B-04,X3,option_selected,5,1767916930220\nP09,X,B-04,X3,item_left,,1767916948900\nP09,X,B-04,X4,item_shown,,1767916948900\nP09,X,B-04,X4,option_selected,1,1767916980400\nP09,X,B-04,X4,item_left,,1767917001400\nP09,X,B-04,X5,item_shown,,1767917001400\nP09,X,B-04,X5,option_selected,1,1767917030200\nP09,X,B-04,X5,item_left,,1767917049400\nP09,X,B-04,X6,item_shown,,1767917049400\nP09,X,B-04,X6,option_selected,3,1767917081440\nP09,X,B-04,X6,item_left,,1767917102800\nP09,X,B-04,X7,item_shown,,1767917102800\nP09,X,B-04,X7,option_selected,1,1767917135080\nP09,X,B-04,X7,item_left,,1767917156600\nP09,X,B-04,X8,item_shown,,1767917156600\nP09,X,B-04,X8,option_selected,5,1767917185940\nP09,X,B-04,X8,item_left,,1767917205500\nP09,X,B-04,,session_end,submit,1767917205500\nP09,Y,B-04,,session_start,,1767917325500\nP09,Y,B-04,Y1,item_shown,,1767917325500\nP09,Y,B-04,Y1,option_selected,2,1767917403860\nP09,Y,B-04,Y1,item_left,,1767917456100\nP09,Y,B-04,Y2,item_shown,,1767917456100\nP09,Y,B-04,Y2,option_selected,4,1767917484360\nP09,Y,B-04,Y2,item_left,,1767917503200\nP09,Y,B-04,Y3,item_shown,,1767917503200\nP09,Y,B-04,Y3,option_selected,4,1767917589000\nP09,Y,B-04,Y3,item_left,,1767917646200\nP09,Y,B-04,Y4,item_shown,,1767917646200\nP09,Y,B-04,Y4,option_selected,2,1767917670680\nP09,Y,B-04,Y4,item_left,,1767917687000\nP09,Y,B-04,Y5,item_shown,,1767917687000\nP09,Y,B-04,Y5,option_selected,3,1767917717000\nP09,Y,B-04,Y5,item_left,,1767917737000\nP09,Y,B-04,Y6,item_shown,,1767917737000\nP09,Y,B-04,Y6,option_selected,4,1767917754520\nP09,Y,B-04,Y6,item_left,,1767917766200\nP09,Y,B-04,Y7,item_shown,,1767917766200\nP09,Y,B-04,Y7,option_selected,1,1767917835020\nP09,Y,B-04,Y7,item_left,,1767917880900\nP09,Y,B-04,Y8,item_shown,,1767917880900\nP09,Y,B-04,Y8,option_selected,2,1767917927220\nP09,Y,B-04,Y8,item_left,,1767917958100\nP09,Y,B-04,,session_end,submit,1767917958100\nP10,X,B-05,,session_start,,1768003200000\nP10,X,B-05,X1,item_shown,,1768003200000\nP10,X,B-05,X1,option_selected,1,1768003241760\nP10,X,B-05,X1,item_left,,1768003269600\nP10,X,B-05,X2,item_shown,,1768003269600\nP10,X,B-05,X2,option_selected,4,1768003349100\nP10,X,B-05,X2,item_left,,1768003402100\nP10,X,B-05,X3,item_shown,,1768003402100\nP10,X,B-05,X3,option_selected,2,1768003458920\nP10,X,B-05,X3,item_left,,1768003496800\nP10,X,B-05,X4,item_shown,,1768003496800\nP10,X,B-05,X4,option_selected,1,1768003552960\nP10,X,B-05,X4,item_left,,1768003590400\nP10,X,B-05,X5,item_shown,,1768003590400\nP10,X,B-05,X5,option_selected,1,1768003725100\nP10,X,B-05,X5,item_left,,1768003814900\nP10,X,B-05,X6,item_shown,,1768003814900\nP10,X,B-05,X6,option_selected,5,1768003860380\nP10,X,B-05,X6,item_left,,1768003890700\nP10,X,B-05,X7,item_shown,,1768003890700\nP10,X,B-05,X7,option_selected,1,1768003931500\nP10,X,B-05,X7,item_left,,1768003958700\nP10,X,B-05,X8,item_shown,,1768003958700\nP10,X,B-05,X8,option_selected,4,1768004020500\nP10,X,B-05,X8,item_left,,1768004061700\nP10,X,B-05,,session_end,submit,1768004061700\nP10,Y,B-05,,session_start,,1768004181700\nP10,Y,B-05,Y4,item_shown,,1768004181700\nP10,Y,B-05,Y4,option_selected,4,1768004209660\nP10,Y,B-05,Y4,item_left,,1768004228300\nP10,Y,B-05,Y5,item_shown,,1768004228300\nP10,Y,B-05,Y5,option_selected,3,1768004254700\nP10,Y,B-05,Y5,item_left,,1768004272300\nP10,Y,B-05,Y6,item_shown,,1768004272300\nP10,Y,B-05,Y6,option_selected,3,1768004295760\nP10,Y,B-05,Y6,item_left,,1768004311400\nP10,Y,B-05,Y7,item_shown,,1768004311400\nP10,Y,B-05,Y7,option_selected,5,1768004340140\nP10,Y,B-05,Y7,item_left,,1768004359300\nP10,Y,B-05,Y8,item_shown,,1768004359300\nP10,Y,B-05,Y8,option_selected,1,1768004387500\nP10,Y,B-05,Y8,item_left,,1768004406300\nP10,Y,B-05,,session_end,submit,1768004406300\n","data/sample_synthetic_reference_responses.csv":"# 합성 데이터(테스트용) - make-sample-data.mjs로 만든 가상의 데이터이며 실제 응시 기록이 아님\nexaminee_id,set_id,seat_id,item_id,answer,time_sec\nR01,X,R-01,X1,5,58\nR01,X,R-01,X2,5,66.2\nR01,X,R-01,X3,5,45\nR01,X,R-01,X4,4,63.4\nR01,X,R-01,X5,3,53.5\nR01,X,R-01,X6,4,44.5\nR01,X,R-01,X7,1,48.9\nR01,X,R-01,X8,3,43.9\nR02,X,R-02,X1,5,79.8\nR02,X,R-02,X2,4,110.4\nR02,X,R-02,X3,5,68\nR02,X,R-02,X4,4,55.4\nR02,X,R-02,X5,1,76.1\nR02,X,R-02,X6,5,67.1\nR02,X,R-02,X7,4,27.9\nR02,X,R-02,X8,5,103.3\nR03,X,R-03,X1,1,110\nR03,X,R-03,X2,4,71.1\nR03,X,R-03,X3,3,61.5\nR03,X,R-03,X4,1,86.2\nR03,X,R-03,X5,3,42.7\nR03,X,R-03,X6,3,188.3\nR03,X,R-03,X7,1,47.9\nR03,X,R-03,X8,5,86.4\nR04,X,R-04,X1,5,92.9\nR04,X,R-04,X2,5,44.9\nR04,X,R-04,X3,3,35.9\nR04,X,R-04,X4,1,72.3\nR04,X,R-04,X5,4,71.7\nR04,X,R-04,X6,2,64.3\nR04,X,R-04,X7,1,23\nR04,X,R-04,X8,1,45.5\nR05,X,R-05,X1,2,37.6\nR05,X,R-05,X2,5,48.6\nR05,X,R-05,X3,5,85.4\nR05,X,R-05,X4,1,\nR05,X,R-05,X5,1,90.3\nR05,X,R-05,X6,3,117.7\nR05,X,R-05,X7,1,44.6\nR05,X,R-05,X8,2,28.2\nR06,X,R-06,X1,5,84.9\nR06,X,R-06,X2,4,45.4\nR06,X,R-06,X3,5,112.2\nR06,X,R-06,X4,1,113.9\nR06,X,R-06,X5,3,156.5\nR06,X,R-06,X6,4,76.1\nR06,X,R-06,X7,1,46.9\nR06,X,R-06,X8,5,96.8\nR07,X,R-07,X1,1,116.6\nR07,X,R-07,X2,2,88.8\nR07,X,R-07,X3,5,227.7\nR07,X,R-07,X4,4,54.2\nR07,X,R-07,X5,1,62.3\nR07,X,R-07,X6,2,122.1\nR07,X,R-07,X7,4,18.3\nR07,X,R-07,X8,5,122.8\nR08,X,R-08,X1,4,52.6\nR08,X,R-08,X2,1,66.3\nR08,X,R-08,X3,5,35.7\nR08,X,R-08,X4,2,54.4\nR08,X,R-08,X5,3,80.7\nR08,X,R-08,X6,5,116.7\nR08,X,R-08,X7,2,18.1\nR08,X,R-08,X8,5,115.5\nR09,X,R-09,X1,5,159.8\nR09,X,R-09,X2,5,87.7\nR09,X,R-09,X3,5,161.4\nR09,X,R-09,X4,1,86.6\nR09,X,R-09,X5,1,137.3\nR09,X,R-09,X6,3,161.7\nR09,X,R-09,X7,1,59.6\nR09,X,R-09,X8,5,134.5\nR10,X,R-10,X1,5,229.4\nR10,X,R-10,X2,4,65.3\nR10,X,R-10,X3,3,28.6\nR10,X,R-10,X4,4,139.5\nR10,X,R-10,X5,4,77.7\nR10,X,R-10,X6,5,94.4\nR10,X,R-10,X7,1,29.9\nR10,X,R-10,X8,2,141.2\nR11,X,R-11,X1,1,74.8\nR11,X,R-11,X2,4,72.8\nR11,X,R-11,X3,5,70.6\nR11,X,R-11,X4,1,64.4\nR11,X,R-11,X5,1,81.7\nR11,X,R-11,X6,5,92.7\nR11,X,R-11,X7,4,46.8\nR11,X,R-11,X8,1,35.3\nR12,X,R-12,X1,1,72.1\nR12,X,R-12,X2,4,104.6\nR12,X,R-12,X3,4,90.2\nR12,X,R-12,X4,1,77.7\nR12,X,R-12,X5,3,123.7\nR12,X,R-12,X6,5,69.1\nR12,X,R-12,X7,1,38.1\nR12,X,R-12,X8,5,62.7\nR13,Y,R-13,Y1,2,113\nR13,Y,R-13,Y2,2,52.6\nR13,Y,R-13,Y3,4,156.1\nR13,Y,R-13,Y4,4,174.6\nR13,Y,R-13,Y5,4,27.6\nR13,Y,R-13,Y6,3,127.2\nR13,Y,R-13,Y7,5,109.4\nR13,Y,R-13,Y8,5,97.6\nR14,Y,R-14,Y1,2,57\nR14,Y,R-14,Y2,1,60.9\nR14,Y,R-14,Y3,4,155.4\nR14,Y,R-14,Y4,4,121.9\nR14,Y,R-14,Y5,4,39.5\nR14,Y,R-14,Y6,3,48.6\nR14,Y,R-14,Y7,1,57.8\nR14,Y,R-14,Y8,2,85.3\nR15,Y,R-15,Y1,1,163.3\nR15,Y,R-15,Y2,4,52.1\nR15,Y,R-15,Y3,4,63.5\nR15,Y,R-15,Y4,2,83.7\nR15,Y,R-15,Y5,3,39.3\nR15,Y,R-15,Y6,1,64.1\nR15,Y,R-15,Y7,5,35.2\nR15,Y,R-15,Y8,4,67.7\nR16,Y,R-16,Y1,1,75.5\nR16,Y,R-16,Y2,4,47.6\nR16,Y,R-16,Y3,2,131.2\nR16,Y,R-16,Y4,2,67.9\nR16,Y,R-16,Y5,4,40.3\nR16,Y,R-16,Y6,1,29.2\nR16,Y,R-16,Y7,1,45\nR16,Y,R-16,Y8,2,187.6\nR17,Y,R-17,Y1,3,129.8\nR17,Y,R-17,Y2,4,45\nR17,Y,R-17,Y3,4,98.1\nR17,Y,R-17,Y4,2,70.9\nR17,Y,R-17,Y5,3,36.4\nR17,Y,R-17,Y6,3,50.7\nR17,Y,R-17,Y7,5,35.8\nR17,Y,R-17,Y8,2,66.6\nR18,Y,R-18,Y1,3,65.8\nR18,Y,R-18,Y2,2,45.9\nR18,Y,R-18,Y3,5,42.1\nR18,Y,R-18,Y4,4,47\nR18,Y,R-18,Y5,3,29.7\nR18,Y,R-18,Y6,3,37\nR18,Y,R-18,Y7,5,58.5\nR18,Y,R-18,Y8,2,66.8\nR19,Y,R-19,Y1,5,100.5\nR19,Y,R-19,Y2,2,44.8\nR19,Y,R-19,Y3,4,62.5\nR19,Y,R-19,Y4,4,114.7\nR19,Y,R-19,Y5,4,38.9\nR19,Y,R-19,Y6,3,25.3\nR19,Y,R-19,Y7,5,118.9\nR19,Y,R-19,Y8,1,63\nR20,Y,R-20,Y1,2,103.9\nR20,Y,R-20,Y2,2,94.4\nR20,Y,R-20,Y3,2,62.5\nR20,Y,R-20,Y4,4,61.3\nR20,Y,R-20,Y5,3,30.8\nR20,Y,R-20,Y6,3,55.8\nR20,Y,R-20,Y7,1,55.8\nR20,Y,R-20,Y8,2,149.2\nR21,Y,R-21,Y1,2,111.7\nR21,Y,R-21,Y2,4,41.7\nR21,Y,R-21,Y3,4,131.2\nR21,Y,R-21,Y4,4,101.6\nR21,Y,R-21,Y5,3,41.9\nR21,Y,R-21,Y6,3,73.2\nR21,Y,R-21,Y7,5,108.5\nR21,Y,R-21,Y8,1,118.3\nR22,Y,R-22,Y1,3,125.6\nR22,Y,R-22,Y2,4,40.4\nR22,Y,R-22,Y3,4,81.3\nR22,Y,R-22,Y4,4,51.4\nR22,Y,R-22,Y5,5,39.2\nR22,Y,R-22,Y6,4,23.5\nR22,Y,R-22,Y7,5,119.9\nR22,Y,R-22,Y8,3,49.2\nR23,Y,R-23,Y1,2,170.9\nR23,Y,R-23,Y2,2,50.1\nR23,Y,R-23,Y3,4,150.2\nR23,Y,R-23,Y4,4,66.8\nR23,Y,R-23,Y5,3,100.3\nR23,Y,R-23,Y6,5,34.4\nR23,Y,R-23,Y7,5,122.4\nR23,Y,R-23,Y8,2,102.5\nR24,Y,R-24,Y1,2,121\nR24,Y,R-24,Y2,2,120.4\nR24,Y,R-24,Y3,5,67.1\nR24,Y,R-24,Y4,2,95.2\nR24,Y,R-24,Y5,3,34.7\nR24,Y,R-24,Y6,4,75.2\nR24,Y,R-24,Y7,1,89.7\nR24,Y,R-24,Y8,1,97.5\n","data/sample_synthetic_answer_key.csv":"# 합성 데이터(테스트용) - make-sample-data.mjs로 만든 가상의 데이터이며 실제 응시 기록이 아님\nset_id,item_id,correct_answer\nX,X1,5\nX,X2,4\nX,X3,5\nX,X4,1\nX,X5,1\nX,X6,3\nX,X7,1\nX,X8,5\nY,Y1,3\nY,Y2,2\nY,Y3,4\nY,Y4,4\nY,Y5,3\nY,Y6,3\nY,Y7,5\nY,Y8,1\n","data/sample_synthetic_ai_library.csv":"# 합성 데이터(테스트용) - make-sample-data.mjs로 만든 가상의 데이터이며 실제 응시 기록이 아님\nrun_id,ai_name,input_method,set_id,item_id,ai_answer,time_sec\nRUN1,ai_model_a,photo,X,X1,5,16.2\nRUN1,ai_model_a,photo,X,X2,4,15.3\nRUN1,ai_model_a,photo,X,X3,2,37.6\nRUN1,ai_model_a,photo,X,X4,1,24.9\nRUN1,ai_model_a,photo,X,X5,1,37\nRUN1,ai_model_a,photo,X,X6,3,18.3\nRUN1,ai_model_a,photo,X,X7,1,19.5\nRUN1,ai_model_a,photo,X,X8,5,16.3\nRUN1,ai_model_a,photo,Y,Y1,5,23.2\nRUN1,ai_model_a,photo,Y,Y2,5,33.9\nRUN1,ai_model_a,photo,Y,Y3,2,24.7\nRUN1,ai_model_a,photo,Y,Y4,3,18.7\nRUN1,ai_model_a,photo,Y,Y5,1,34\nRUN1,ai_model_a,photo,Y,Y6,3,18.9\nRUN1,ai_model_a,photo,Y,Y7,5,24\nRUN1,ai_model_a,photo,Y,Y8,1,19.1\nRUN2,ai_model_b,photo,X,X1,5,38.4\nRUN2,ai_model_b,photo,X,X2,4,16.1\nRUN2,ai_model_b,photo,X,X3,2,21.1\nRUN2,ai_model_b,photo,X,X4,3,31.4\nRUN2,ai_model_b,photo,X,X5,1,28.1\nRUN2,ai_model_b,photo,X,X6,3,22.5\nRUN2,ai_model_b,photo,X,X7,1,35\nRUN2,ai_model_b,photo,X,X8,5,20.6\nRUN2,ai_model_b,photo,Y,Y1,3,36.8\nRUN2,ai_model_b,photo,Y,Y2,2,34.4\nRUN2,ai_model_b,photo,Y,Y3,5,22.9\nRUN2,ai_model_b,photo,Y,Y4,4,27.4\nRUN2,ai_model_b,photo,Y,Y5,3,32.9\nRUN2,ai_model_b,photo,Y,Y6,3,17.9\nRUN2,ai_model_b,photo,Y,Y7,3,23.8\nRUN2,ai_model_b,photo,Y,Y8,1,39.8\nRUN3,ai_model_c,photo,X,X1,3,33.2\nRUN3,ai_model_c,photo,X,X2,4,25.6\nRUN3,ai_model_c,photo,X,X3,5,24.2\nRUN3,ai_model_c,photo,X,X4,1,24\nRUN3,ai_model_c,photo,X,X5,2,19.4\nRUN3,ai_model_c,photo,X,X6,3,39.2\nRUN3,ai_model_c,photo,X,X7,1,25.6\nRUN3,ai_model_c,photo,X,X8,5,18.4\nRUN3,ai_model_c,photo,Y,Y1,3,34.4\nRUN3,ai_model_c,photo,Y,Y2,2,34.7\nRUN3,ai_model_c,photo,Y,Y3,4,19.5\nRUN3,ai_model_c,photo,Y,Y4,4,36.9\nRUN3,ai_model_c,photo,Y,Y5,3,19.2\nRUN3,ai_model_c,photo,Y,Y6,3,39.7\nRUN3,ai_model_c,photo,Y,Y7,5,21.8\nRUN3,ai_model_c,photo,Y,Y8,1,35.3\n"};
+const __pg_modules = {};
+// ---- src/engine.js ----
+__pg_modules["src/engine.js"] = (() => {
+// =============================================================================
+// 패턴가드(가칭) 이상 탐지 엔진 - 핵심 파일
+// -----------------------------------------------------------------------------
+// - ES 모듈입니다. 브라우저(<script type="module">)와 Node.js 양쪽에서 그대로 동작합니다.
+// - 파일 읽기/쓰기, 경로 처리, 화면(DOM) 조작 기능은 일부러 쓰지 않습니다.
+//   (그런 일은 cli/ 폴더의 스크립트나 CBT 웹 화면 쪽에서 맡습니다.)
+// - 지표는 정확히 3개(A, B, C)만 씁니다.
+// - 결과 단계는 '확인 필요', '관찰', '정상 범위', '판단 보류' 네 가지뿐입니다.
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 1. 기본 설정값
+//    config.json에 값이 없을 때 이 값을 씁니다.
+// -----------------------------------------------------------------------------
+const DEFAULT_CONFIG = Object.freeze({
+  k: 2,                          // C(바닥 시간)에 쓰는 '가장 빠른 문항' 개수
+  min_items: 6,                  // 시간 기록이 유효한 문항이 이보다 적으면 '판단 보류'
+  baseline_source: 'reference_file', // 기준 데이터 출처: reference_file | same_round
+  mad_switch_n: 20,              // 기준 세션이 이 수 이상이면 MAD 규칙, 미만이면 범위 규칙
+  mad_multiplier: 2,             // MAD 규칙의 배수 (중앙값 ∓ 2 × 1.4826 × MAD)
+  mad_scale: 1.4826,             // MAD를 표준편차 크기로 맞추는 상수
+  min_reference_per_set: 5,      // 세트당 기준 세션이 이보다 적으면 '기준 데이터 부족' 경고
+  min_sample_sessions: 8,        // 판단 대상 세션이 이보다 적으면 '표본 부족' 경고
+});
+
+// 지표별 정보: 이름, 의심 방향, 사유 문구, 표시할 소수 자릿수, 단위
+const METRIC_INFO = Object.freeze({
+  A: { name: '시간 일정함', direction: 'below', reason: '문항과 무관하게 풀이 시간이 일정함', digits: 3, unit: '' },
+  B: { name: '정답률', direction: 'above', reason: '정답률이 높음', digits: 3, unit: '' },
+  C: { name: '바닥 시간', direction: 'above', reason: '빨리 푼 문항이 하나도 없음', digits: 1, unit: '초' },
+});
+
+const METRICS = ['A', 'B', 'C'];
+const STAGES = ['확인 필요', '관찰', '정상 범위', '판단 보류'];
+
+const FLAG_HIT = '해당';
+const FLAG_NO_HIT = '비해당';
+const FLAG_UNAVAILABLE = '계산 불가';
+
+// 규칙 이름(영문 코드 → 한국어 표시)
+const RULE_TEXT = {
+  range: '범위 규칙',
+  mad: 'MAD 규칙',
+  range_mad0: '범위 규칙(MAD=0 대체)',
+  none: '기준 데이터 없음',
+};
+
+// 상단 공지(notices)로 올릴 경고 종류
+const NOTICE_TYPES = new Set([
+  'reference_insufficient', 'reference_missing_set', 'b_inactive', 'mad_zero_fallback', 'sample_insufficient',
+]);
+
+// -----------------------------------------------------------------------------
+// 2. 작은 도우미 함수들
+// -----------------------------------------------------------------------------
+
+/** 설정값 합치기: 사용자가 준 값이 없으면 기본값을 씁니다. */
+function resolveConfig(config) {
+  return { ...DEFAULT_CONFIG, ...(config || {}) };
+}
+
+/** 값 → 앞뒤 공백을 지운 문자열 (null/undefined는 빈 문자열) */
+function toText(v) {
+  return v === undefined || v === null ? '' : String(v).trim();
+}
+
+/** 값 → 숫자. 빈칸이거나 숫자가 아니면 null */
+function toNumberOrNull(v) {
+  const s = toText(v);
+  if (s === '') return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** 세션 번호 만들기: 세션 = 응시자 번호 + 세트 */
+function sessionKey(examineeId, setId) {
+  return `${examineeId}|${setId}`;
+}
+
+/** 평균 */
+function mean(arr) {
+  return arr.reduce((s, v) => s + v, 0) / arr.length;
+}
+
+/** 중앙값 (원본 배열은 바꾸지 않음) */
+function median(arr) {
+  const s = arr.slice().sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 === 1 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+/** 지표 값을 화면용 문자열로 바꾸기. 예) A → "0.124", C → "38.5초" */
+function formatMetric(metric, value) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '계산 불가';
+  const info = METRIC_INFO[metric];
+  return value.toFixed(info.digits) + info.unit;
+}
+
+// -----------------------------------------------------------------------------
+// 3. 입력 정리 (CSV에서 읽은 문자열이든 JS 객체든 같은 모양으로 맞춤)
+// -----------------------------------------------------------------------------
+
+/** 응시 기록 한 행을 정리합니다. 원래 값(time_raw)도 경고 메시지용으로 남겨 둡니다. */
+function normalizeRecord(r) {
+  return {
+    examinee_id: toText(r.examinee_id),
+    set_id: toText(r.set_id),
+    seat_id: toText(r.seat_id),
+    item_id: toText(r.item_id),
+    answer: toNumberOrNull(r.answer),       // 미응답(빈칸) → null
+    time_sec: toNumberOrNull(r.time_sec),   // 누락 → null
+    time_raw: toText(r.time_sec),
+  };
+}
+
+/** 정답표를 '세트 → (문항 → 정답)' 형태의 지도로 바꿉니다. */
+function buildKeyMap(answerKey) {
+  const map = new Map();
+  for (const row of answerKey || []) {
+    const setId = toText(row.set_id);
+    const itemId = toText(row.item_id);
+    if (!setId || !itemId) continue;
+    if (!map.has(setId)) map.set(setId, new Map());
+    map.get(setId).set(itemId, toNumberOrNull(row.correct_answer));
+  }
+  return map;
+}
+
+/** 기록을 세션별로 묶습니다. 처음 나온 순서를 유지합니다. */
+function groupBySession(records) {
+  const sessions = new Map();
+  for (const raw of records || []) {
+    const r = normalizeRecord(raw);
+    const id = sessionKey(r.examinee_id, r.set_id);
+    if (!sessions.has(id)) {
+      sessions.set(id, { session_id: id, examinee_id: r.examinee_id, set_id: r.set_id, rows: [] });
+    }
+    sessions.get(id).rows.push(r);
+  }
+  return [...sessions.values()];
+}
+
+// -----------------------------------------------------------------------------
+// 4. 지표 계산 (A, B, C)
+// -----------------------------------------------------------------------------
+
+/**
+ * 세션 하나의 지표를 계산합니다.
+ * - 기록 이상(time_sec 누락·0·음수, 중복 문항, 정답표에 없는 문항)은 경고로 남기고
+ *   시간 지표(A, C) 계산에서만 뺍니다. 원본 기록은 지우거나 고치지 않습니다.
+ * - B(정답률)의 분모는 정답표에 있는 그 세트의 문항 수입니다. 기록이 없는 문항은 미응답(오답)입니다.
+ */
+function computeOneSession(s, keyMap, cfg) {
+  const warnings = [];
+  const notes = [];
+  const key = keyMap.get(s.set_id) || new Map();
+  const warn = (type, itemId, message) => warnings.push({
+    source: 'records', type, session_id: s.session_id, examinee_id: s.examinee_id,
+    set_id: s.set_id, item_id: itemId || '', metric: '', message,
+  });
+
+  // 좌석 번호: 첫 기록의 좌석을 씁니다. 같은 세션에 좌석이 여러 개면 경고만 남깁니다.
+  const seats = [...new Set(s.rows.map((r) => r.seat_id).filter((v) => v !== ''))];
+  const seatId = seats[0] || '';
+  if (seats.length > 1) warn('seat_mismatch', '', `같은 세션에 좌석 번호가 여러 개 있음 (${seats.join(', ')}), 첫 좌석 ${seatId} 사용`);
+
+  if (key.size === 0) warn('set_not_in_key', '', `정답표에 세트 ${s.set_id}가 없음`);
+
+  // 문항별 기록 개수 세기 (중복 확인용)
+  const countByItem = new Map();
+  for (const r of s.rows) countByItem.set(r.item_id, (countByItem.get(r.item_id) || 0) + 1);
+
+  const issueItems = new Set(); // 기록 이상이 있는 문항 번호들
+
+  // (1) 같은 세션의 중복 문항
+  for (const [itemId, c] of countByItem) {
+    if (c > 1) {
+      warn('duplicate_item', itemId, `같은 세션에 문항 ${itemId} 기록이 ${c}개 있음 (정답률은 첫 기록만 사용, 시간 지표에서는 제외)`);
+      issueItems.add(itemId);
+    }
+  }
+  // (2) 정답표에 없는 문항
+  for (const itemId of countByItem.keys()) {
+    if (!key.has(itemId)) {
+      if (key.size > 0) warn('item_not_in_key', itemId, `정답표에 없는 문항 ${itemId} (시간 지표에서 제외)`);
+      issueItems.add(itemId);
+    }
+  }
+  // (3) 시간 기록 이상: 누락 / 0 / 음수
+  for (const r of s.rows) {
+    if (r.time_sec === null) {
+      const detail = r.time_raw === '' ? '시간 기록 없음' : `시간 값이 숫자가 아님 ("${r.time_raw}")`;
+      warn('time_missing', r.item_id, `문항 ${r.item_id}: ${detail} (시간 지표에서 제외)`);
+      issueItems.add(r.item_id);
+    } else if (r.time_sec === 0) {
+      warn('time_zero', r.item_id, `문항 ${r.item_id}: 시간이 0초 (시간 지표에서 제외)`);
+      issueItems.add(r.item_id);
+    } else if (r.time_sec < 0) {
+      warn('time_negative', r.item_id, `문항 ${r.item_id}: 시간이 음수 (${r.time_sec}초, 시간 지표에서 제외)`);
+      issueItems.add(r.item_id);
+    }
+  }
+
+  // 시간 지표에 쓸 '유효한 시간' 목록: 이상이 없는 문항의 시간만 모읍니다.
+  const validTimes = [];
+  for (const r of s.rows) {
+    if (!issueItems.has(r.item_id)) validTimes.push(r.time_sec);
+  }
+
+  // ---- B: 정답률 = 맞힌 문항 수 ÷ 전체 문항 수 (미응답은 오답) ----
+  let B = null;
+  let nCorrect = 0;
+  if (key.size > 0) {
+    const firstRow = new Map();
+    for (const r of s.rows) if (!firstRow.has(r.item_id)) firstRow.set(r.item_id, r);
+    for (const [itemId, correct] of key) {
+      const r = firstRow.get(itemId);
+      if (!r) {
+        warn('item_not_recorded', itemId, `문항 ${itemId} 기록 없음 (미응답으로 처리)`);
+        continue;
+      }
+      if (r.answer !== null && r.answer === correct) nCorrect += 1;
+    }
+    B = nCorrect / key.size;
+  } else {
+    notes.push('B 계산 불가: 정답표에 이 세트가 없음');
+  }
+
+  // ---- A: 시간 일정함 = 표준편차(n으로 나눔) ÷ 평균 (변동계수) ----
+  let A = null;
+  if (validTimes.length >= 2) {
+    const m = mean(validTimes);
+    const variance = validTimes.reduce((sum, t) => sum + (t - m) ** 2, 0) / validTimes.length; // n으로 나눔
+    A = Math.sqrt(variance) / m;
+  } else {
+    notes.push(`A 계산 불가: 시간 기록이 유효한 문항 ${validTimes.length}개 (최소 2개 필요)`);
+  }
+
+  // ---- C: 바닥 시간 = 가장 빨리 푼 k문항의 평균 시간 ----
+  let C = null;
+  const k = cfg.k;
+  if (k >= 1 && validTimes.length >= k) {
+    const fastest = validTimes.slice().sort((a, b) => a - b).slice(0, k);
+    C = mean(fastest);
+  } else {
+    notes.push(`C 계산 불가: 시간 기록이 유효한 문항 ${validTimes.length}개 (k=${k}개 필요)`);
+  }
+
+  return {
+    session_id: s.session_id,
+    examinee_id: s.examinee_id,
+    set_id: s.set_id,
+    seat_id: seatId,
+    A, B, C,
+    n_items_total: key.size,          // B의 분모
+    n_correct: nCorrect,              // B의 분자
+    n_rows: s.rows.length,            // 원본 기록 행 수 (지우지 않음)
+    n_time_valid: validTimes.length,  // 시간 지표(A, C)에 사용한 문항 수
+    n_record_issues: issueItems.size, // 기록 이상 문항 수
+    notes,
+    warnings,
+  };
+}
+
+/**
+ * [내보내는 함수] 세션별 A, B, C 값을 계산합니다.
+ * @param records   응시 기록 배열 (CSV에서 읽은 객체 또는 JS 객체)
+ * @param answerKey 정답표 배열
+ * @param config    설정값
+ * @returns 세션별 지표 객체 배열 (각 객체에 사용한 문항 수와 경고 포함)
+ */
+function computeMetrics(records, answerKey, config) {
+  const cfg = resolveConfig(config);
+  const keyMap = buildKeyMap(answerKey);
+  return groupBySession(records).map((s) => computeOneSession(s, keyMap, cfg));
+}
+
+// -----------------------------------------------------------------------------
+// 5. 기준값 계산
+// -----------------------------------------------------------------------------
+
+/**
+ * 지표 하나의 기준값을 정합니다.
+ * - 기준 세션 수 < mad_switch_n(20): 범위 규칙 (A는 최솟값, B·C는 최댓값)
+ * - 기준 세션 수 ≥ 20: MAD 규칙 (중앙값 ∓ 2 × 1.4826 × MAD, 의심 방향 경계만)
+ * - MAD가 0이면 범위 규칙으로 대체하고 경고를 남깁니다.
+ */
+function thresholdForMetric(values, metric, cfg, warn) {
+  const direction = METRIC_INFO[metric].direction;
+  const n = values.length;
+  if (n === 0) return { value: null, rule: 'none', rule_text: RULE_TEXT.none, direction, n: 0 };
+
+  const rangeValue = direction === 'below' ? Math.min(...values) : Math.max(...values);
+  if (n < cfg.mad_switch_n) {
+    return { value: rangeValue, rule: 'range', rule_text: RULE_TEXT.range, direction, n };
+  }
+
+  const med = median(values);
+  const mad = median(values.map((v) => Math.abs(v - med)));
+  if (mad === 0) {
+    warn('mad_zero_fallback', metric, `지표 ${metric}: MAD가 0이라 범위 규칙으로 대체함`);
+    return { value: rangeValue, rule: 'range_mad0', rule_text: RULE_TEXT.range_mad0, direction, n, median: med, mad };
+  }
+  const width = cfg.mad_multiplier * cfg.mad_scale * mad;
+  const value = direction === 'below' ? med - width : med + width;
+  return { value, rule: 'mad', rule_text: RULE_TEXT.mad, direction, n, median: med, mad };
+}
+
+/**
+ * 같은 세트의 기준 세션 지표들로 A, B, C 기준값을 만듭니다.
+ * (reference_file 모드와 same_round 모드가 함께 쓰는 공통 함수)
+ */
+function thresholdsForGroup(refMetrics, setId, cfg, extra = {}) {
+  const warnings = [];
+  const warn = (type, metric, message) => warnings.push({
+    source: 'thresholds', type, session_id: extra.session_id || '', examinee_id: '',
+    set_id: setId, item_id: '', metric: metric || '', message: `세트 ${setId}: ${message}`,
+  });
+
+  const entry = { set_id: setId, n_reference_sessions: refMetrics.length };
+  if (extra.session_id) entry.excluded_session_id = extra.session_id;
+  for (const m of METRICS) {
+    const values = refMetrics.map((r) => r[m]).filter((v) => v !== null && Number.isFinite(v));
+    entry[m] = thresholdForMetric(values, m, cfg, warn);
+  }
+
+  if (refMetrics.length < cfg.min_reference_per_set) {
+    warn('reference_insufficient', '', `기준 데이터 부족 (기준 세션 ${refMetrics.length}개 < ${cfg.min_reference_per_set}개)`);
+  }
+  if (entry.B.value !== null && entry.B.value >= 1.0) {
+    warn('b_inactive', 'B', `B가 작동하지 않음 (B 기준값 ${entry.B.value.toFixed(3)} ≥ 1.0, 기준 세션이 만점에 가까움)`);
+  }
+  return { entry, warnings };
+}
+
+/** 계산에 쓴 설정값 (thresholds 객체에 함께 기록) */
+function configUsed(cfg) {
+  return {
+    k: cfg.k, min_items: cfg.min_items, mad_switch_n: cfg.mad_switch_n,
+    mad_multiplier: cfg.mad_multiplier, mad_scale: cfg.mad_scale,
+    min_reference_per_set: cfg.min_reference_per_set,
+  };
+}
+
+/**
+ * [내보내는 함수] 기준 데이터로 세트별 기준값(thresholds 객체)을 만듭니다.
+ * @param referenceRecords 기준 데이터 (reference_file 모드: 기준 그룹 기록 / same_round 모드: 이번 회차 기록)
+ * @param answerKey 정답표
+ * @param config 설정값
+ * @param options { excludeSessionId } 판단 대상 세션을 기준에서 뺄 때 사용 (same_round 모드)
+ */
+function buildThresholds(referenceRecords, answerKey, config, options = {}) {
+  const cfg = resolveConfig(config);
+  let refMetrics = computeMetrics(referenceRecords, answerKey, cfg);
+  if (options.excludeSessionId) {
+    refMetrics = refMetrics.filter((m) => m.session_id !== options.excludeSessionId);
+  }
+
+  // 기준 데이터 자체의 기록 이상도 경고로 남깁니다 (출처: reference)
+  const warnings = [];
+  for (const m of refMetrics) {
+    for (const w of m.warnings) warnings.push({ ...w, source: 'reference' });
+  }
+
+  const bySet = {};
+  const setIds = [...new Set(refMetrics.map((m) => m.set_id))].sort();
+  for (const setId of setIds) {
+    const group = refMetrics.filter((m) => m.set_id === setId);
+    const { entry, warnings: w } = thresholdsForGroup(group, setId, cfg,
+      options.excludeSessionId ? { session_id: options.excludeSessionId } : {});
+    bySet[setId] = entry;
+    warnings.push(...w);
+  }
+
+  return {
+    baseline_source: cfg.baseline_source,
+    computed_at: new Date().toISOString(),
+    config_used: configUsed(cfg),
+    by_set: bySet,
+    warnings,
+  };
+}
+
+/** 세션 하나에 적용할 기준값 찾기: same_round는 세션별, reference_file은 세트별 */
+function pickThreshold(thresholds, metrics) {
+  if (!thresholds) return null;
+  if (thresholds.by_session && thresholds.by_session[metrics.session_id]) {
+    return thresholds.by_session[metrics.session_id];
+  }
+  if (thresholds.by_set && thresholds.by_set[metrics.set_id]) return thresholds.by_set[metrics.set_id];
+  return null;
+}
+
+// -----------------------------------------------------------------------------
+// 6. 판정과 사유 생성
+// -----------------------------------------------------------------------------
+
+/**
+ * [내보내는 함수] 세션 하나를 판정합니다.
+ * - 지표마다 '해당 / 비해당 / 계산 불가'
+ * - 해당 수 3개 → '확인 필요', 2개 → '관찰', 0~1개 → '정상 범위'
+ * - 시간 기록이 유효한 문항이 min_items보다 적으면 → '판단 보류'
+ * - 사유: 해당한 지표의 문구 + (값, 기준값), 기록 이상이 있으면 '기록 이상 n문항'
+ */
+function classifySession(metrics, thresholds, config) {
+  const cfg = resolveConfig(config);
+  const t = pickThreshold(thresholds, metrics);
+  const flags = {};
+  const thresholdValues = {};
+  const reasons = [];
+  const notes = [...(metrics.notes || [])];
+  let hitCount = 0;
+  let unavailableCount = 0;
+
+  if (!t) notes.push(`세트 ${metrics.set_id}의 기준값이 없어 모든 지표를 계산할 수 없음`);
+
+  for (const m of METRICS) {
+    const info = METRIC_INFO[m];
+    const value = metrics[m];
+    const th = t && t[m] ? t[m].value : null;
+    thresholdValues[m] = th;
+
+    if (value === null || value === undefined || th === null || th === undefined) {
+      flags[m] = FLAG_UNAVAILABLE;
+      unavailableCount += 1;
+      if (t && value !== null && value !== undefined && th === null) notes.push(`${m} 계산 불가: 기준값 없음`);
+      continue;
+    }
+    // 엄격 부등호: A는 기준값 '미만', B·C는 기준값 '초과'일 때만 해당
+    const hit = info.direction === 'below' ? value < th : value > th;
+    flags[m] = hit ? FLAG_HIT : FLAG_NO_HIT;
+    if (hit) {
+      hitCount += 1;
+      const word = info.direction === 'below' ? '미만' : '초과';
+      reasons.push(`${info.reason} (${formatMetric(m, value)}, 기준 ${formatMetric(m, th)} ${word})`);
+    }
+  }
+
+  // 단계 결정
+  let stage;
+  let summary;
+  if (metrics.n_time_valid < cfg.min_items) {
+    stage = '판단 보류';
+    summary = `판단 보류 · 시간 기록 유효 ${metrics.n_time_valid}문항 (최소 ${cfg.min_items}문항)`;
+    reasons.unshift(`시간 기록이 유효한 문항 ${metrics.n_time_valid}개 (최소 ${cfg.min_items}개 필요)`);
+  } else {
+    if (hitCount === 3) stage = '확인 필요';
+    else if (hitCount === 2) stage = '관찰';
+    else stage = '정상 범위';
+    summary = `${stage} · 해당 ${hitCount}/3`;
+    if (unavailableCount > 0) summary += ` · 계산 불가 ${unavailableCount}`;
+  }
+
+  if (metrics.n_record_issues > 0) reasons.push(`기록 이상 ${metrics.n_record_issues}문항`);
+
+  return {
+    session_id: metrics.session_id,
+    flags,
+    hit_count: hitCount,
+    n_unavailable: unavailableCount,
+    stage,
+    summary,
+    reasons,
+    notes,
+    thresholds_used: {
+      A: thresholdValues.A, B: thresholdValues.B, C: thresholdValues.C,
+      rule_A: t ? t.A.rule : 'none', rule_B: t ? t.B.rule : 'none', rule_C: t ? t.C.rule : 'none',
+      n_reference_sessions: t ? t.n_reference_sessions : 0,
+    },
+  };
+}
+
+// -----------------------------------------------------------------------------
+// 7. AI 오답 일치 (참고 정보, 단계 판정에는 쓰지 않음)
+// -----------------------------------------------------------------------------
+
+/**
+ * [내보내는 함수] 세션별 AI 오답 일치를 계산합니다.
+ * - 문항마다 AI가 가장 많이 고른 오답을 찾습니다 (공동 1위면 모두 인정).
+ * - 일치 = 응시자가 답을 골랐는데 틀린 문항 중, 그 답이 AI 최다 오답과 같은 문항 수
+ * - 분모 = 응시자가 답을 골랐는데 틀린 문항 수 (미응답은 고른 답이 없어 제외)
+ * - 분모가 2개 미만이면 '판단 불가'
+ * @returns { 세션번호: { matched, wrong, status, text } }  (AI 풀이 라이브러리가 없으면 빈 객체)
+ */
+function aiAnswerMatch(records, answerKey, aiLibrary) {
+  const result = {};
+  if (!Array.isArray(aiLibrary) || aiLibrary.length === 0) return result;
+  const keyMap = buildKeyMap(answerKey);
+
+  // 문항별 AI 오답 집계: "세트|문항" → Map(오답 → 횟수)
+  const wrongCounts = new Map();
+  const setsWithAi = new Set();
+  for (const raw of aiLibrary) {
+    const setId = toText(raw.set_id);
+    const itemId = toText(raw.item_id);
+    const aiAnswer = toNumberOrNull(raw.ai_answer);
+    const key = keyMap.get(setId);
+    if (!key || !key.has(itemId) || aiAnswer === null) continue;
+    setsWithAi.add(setId);
+    if (aiAnswer === key.get(itemId)) continue; // 정답은 세지 않음
+    const k = `${setId}|${itemId}`;
+    if (!wrongCounts.has(k)) wrongCounts.set(k, new Map());
+    const m = wrongCounts.get(k);
+    m.set(aiAnswer, (m.get(aiAnswer) || 0) + 1);
+  }
+  // 문항별 최다 오답(공동 1위 포함)
+  const topWrong = new Map();
+  for (const [k, m] of wrongCounts) {
+    const max = Math.max(...m.values());
+    topWrong.set(k, [...m.entries()].filter(([, c]) => c === max).map(([a]) => a));
+  }
+
+  for (const s of groupBySession(records)) {
+    const key = keyMap.get(s.set_id) || new Map();
+    if (!setsWithAi.has(s.set_id)) {
+      result[s.session_id] = { matched: null, wrong: null, status: '판단 불가', text: `(참고) AI 오답 일치 판단 불가 (세트 ${s.set_id} AI 풀이 없음)` };
+      continue;
+    }
+    const firstRow = new Map();
+    for (const r of s.rows) if (!firstRow.has(r.item_id)) firstRow.set(r.item_id, r);
+    let wrong = 0;
+    let matched = 0;
+    for (const [itemId, correct] of key) {
+      const r = firstRow.get(itemId);
+      if (!r || r.answer === null || r.answer === correct) continue;
+      wrong += 1;
+      const tops = topWrong.get(`${s.set_id}|${itemId}`) || [];
+      if (tops.includes(r.answer)) matched += 1;
+    }
+    if (wrong < 2) {
+      result[s.session_id] = { matched, wrong, status: '판단 불가', text: `(참고) AI 오답 일치 판단 불가 (틀린 문항 ${wrong}개)` };
+    } else {
+      result[s.session_id] = { matched, wrong, status: '계산됨', text: `(참고) AI 오답 일치 ${matched}/${wrong}` };
+    }
+  }
+  return result;
+}
+
+// -----------------------------------------------------------------------------
+// 8. 전체 실행
+// -----------------------------------------------------------------------------
+
+/**
+ * [내보내는 함수] 엔진 전체를 실행합니다.
+ * 순서: 지표 계산 → 기준값 계산 → 판정 → 사유 생성 (+ 참고용 AI 오답 일치)
+ * @param {object} input
+ *   records          판단 대상 응시 기록 (필수)
+ *   referenceRecords 기준 그룹 기록 (reference_file 모드에서 필수)
+ *   answerKey        정답표 (필수)
+ *   aiLibrary        AI 풀이 라이브러리 (선택)
+ *   config           설정값
+ * @returns { sessions, thresholds, warnings, dashboard }
+ */
+function runEngine({ records, referenceRecords = [], answerKey, aiLibrary = null, config } = {}) {
+  const cfg = resolveConfig(config);
+  if (!Array.isArray(records) || records.length === 0) throw new Error('응시 기록(records)이 비어 있습니다.');
+  if (!Array.isArray(answerKey) || answerKey.length === 0) throw new Error('정답표(answerKey)가 비어 있습니다.');
+
+  // (1) 지표 계산
+  const metricsList = computeMetrics(records, answerKey, cfg);
+
+  // (2) 기준값 계산
+  let thresholds;
+  if (cfg.baseline_source === 'reference_file') {
+    if (!Array.isArray(referenceRecords) || referenceRecords.length === 0) {
+      throw new Error('baseline_source가 reference_file이면 기준 그룹 기록(referenceRecords)이 필요합니다.');
+    }
+    thresholds = buildThresholds(referenceRecords, answerKey, cfg);
+  } else if (cfg.baseline_source === 'same_round') {
+    // 같은 세트의 다른 응시자들로 기준값 계산, 판단 대상 세션 자신은 제외
+    thresholds = {
+      baseline_source: 'same_round', computed_at: new Date().toISOString(),
+      config_used: configUsed(cfg), by_session: {}, warnings: [],
+    };
+    for (const m of metricsList) {
+      const others = metricsList.filter((o) => o.set_id === m.set_id && o.session_id !== m.session_id);
+      const { entry, warnings } = thresholdsForGroup(others, m.set_id, cfg, { session_id: m.session_id });
+      thresholds.by_session[m.session_id] = entry;
+      thresholds.warnings.push(...warnings);
+    }
+  } else if (cfg.baseline_source === 'past_rounds') {
+    throw new Error('baseline_source "past_rounds"는 아직 구현되지 않았습니다 (README의 후속 개발 참고).');
+  } else {
+    throw new Error(`알 수 없는 baseline_source: ${cfg.baseline_source}`);
+  }
+
+  // 경고 모으기: 응시 기록 이상 + 기준값 관련 경고
+  const warnings = [];
+  for (const m of metricsList) warnings.push(...m.warnings);
+  warnings.push(...thresholds.warnings);
+
+  // 기준 데이터에 없는 세트
+  if (thresholds.by_set) {
+    const missing = [...new Set(metricsList.map((m) => m.set_id))].filter((s) => !thresholds.by_set[s]);
+    for (const setId of missing) {
+      warnings.push({
+        source: 'thresholds', type: 'reference_missing_set', session_id: '', examinee_id: '', set_id: setId,
+        item_id: '', metric: '', message: `세트 ${setId}: 기준 데이터 없음 (모든 지표 계산 불가)`,
+      });
+    }
+  }
+  // 표본 부족
+  if (metricsList.length < cfg.min_sample_sessions) {
+    warnings.push({
+      source: 'records', type: 'sample_insufficient', session_id: '', examinee_id: '', set_id: '',
+      item_id: '', metric: '', message: `표본 부족 (판단 대상 ${metricsList.length}세션 < ${cfg.min_sample_sessions}세션)`,
+    });
+  }
+
+  // (3) 판정 + (4) 사유 생성 + 참고 정보
+  const aiMatch = aiAnswerMatch(records, answerKey, aiLibrary);
+  const hasAi = Object.keys(aiMatch).length > 0;
+  const sessions = metricsList.map((m) => {
+    const c = classifySession(m, thresholds, cfg);
+    const ai = hasAi ? aiMatch[m.session_id] || null : null;
+    const { warnings: _w, notes: _n, ...rest } = m; // 경고는 전체 warnings 목록에 있으므로 뺌
+    return {
+      ...rest,
+      ...c,
+      n_warnings: m.warnings.length,
+      ai_match: ai,
+      reasons: ai ? [...c.reasons, ai.text] : c.reasons,
+    };
+  });
+  sessions.sort((a, b) => (a.examinee_id + a.set_id).localeCompare(b.examinee_id + b.set_id));
+
+  // 상단 공지: 같은 문구는 한 번만
+  const notices = [...new Set(warnings.filter((w) => NOTICE_TYPES.has(w.type)).map((w) => w.message))];
+
+  // 화면용 요약 (좌석별)
+  const stageCounts = {};
+  for (const st of STAGES) stageCounts[st] = sessions.filter((s) => s.stage === st).length;
+  const seats = sessions
+    .map((s) => ({
+      seat_id: s.seat_id, examinee_id: s.examinee_id, set_id: s.set_id, session_id: s.session_id,
+      stage: s.stage, hit_count: s.hit_count, summary: s.summary, flags: s.flags, reasons: s.reasons,
+    }))
+    .sort((a, b) => (a.seat_id + '|' + a.set_id).localeCompare(b.seat_id + '|' + b.set_id));
+
+  const dashboard = {
+    generated_at: new Date().toISOString(),
+    baseline_source: thresholds.baseline_source,
+    n_sessions: sessions.length,
+    stage_counts: stageCounts,
+    notices,
+    seats,
+  };
+
+  return { sessions, thresholds, warnings, dashboard };
+}
+
+return { DEFAULT_CONFIG, METRIC_INFO, METRICS, STAGES, FLAG_HIT, FLAG_NO_HIT, FLAG_UNAVAILABLE, resolveConfig, sessionKey, formatMetric, computeMetrics, buildThresholds, classifySession, aiAnswerMatch, runEngine };
+})();
+
+// ---- src/csv.js ----
+__pg_modules["src/csv.js"] = (() => {
+// =============================================================================
+// CSV ↔ 객체 배열 변환 (브라우저·Node 공용, 외부 패키지 없음)
+// -----------------------------------------------------------------------------
+// - 첫 줄(주석 제외)은 열 이름(헤더)입니다.
+// - '#'으로 시작하는 줄은 주석으로 보고 건너뜁니다.
+//   (결과 파일 맨 위의 '# 합성 데이터(테스트용)' 같은 안내 문구용)
+// - 큰따옴표로 감싼 칸 안의 쉼표, 줄바꿈, "" (따옴표 자체)를 처리합니다.
+// - 엑셀이 붙이는 BOM(﻿)은 지웁니다.
+// =============================================================================
+
+/**
+ * CSV 문자열 → 객체 배열
+ * 예) "a,b\n1,2" → [{ a: "1", b: "2" }]
+ * 값은 모두 문자열이며 앞뒤 공백을 지웁니다. 빈칸은 "" 입니다.
+ */
+function parseCSV(text) {
+  if (typeof text !== 'string') throw new Error('parseCSV: 문자열을 넣어 주세요.');
+  const src = text.replace(/^﻿/, '');
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+  let atLineStart = true;
+  let i = 0;
+
+  while (i < src.length) {
+    const ch = src[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') { field += '"'; i += 2; continue; } // "" → "
+        inQuotes = false; i += 1; continue;
+      }
+      field += ch; i += 1; continue;
+    }
+    // 줄 맨 앞의 '#'은 주석 줄 → 줄 끝까지 건너뜀
+    if (atLineStart && ch === '#') {
+      while (i < src.length && src[i] !== '\n') i += 1;
+      i += 1;
+      continue;
+    }
+    atLineStart = false;
+    if (ch === '"') { inQuotes = true; i += 1; continue; }
+    if (ch === ',') { row.push(field); field = ''; i += 1; continue; }
+    if (ch === '\r') { i += 1; continue; }
+    if (ch === '\n') {
+      row.push(field); rows.push(row);
+      row = []; field = ''; atLineStart = true; i += 1;
+      continue;
+    }
+    field += ch; i += 1;
+  }
+  if (field !== '' || row.length > 0) { row.push(field); rows.push(row); }
+
+  // 완전히 빈 줄은 버림
+  const nonEmpty = rows.filter((r) => !(r.length === 1 && r[0].trim() === ''));
+  if (nonEmpty.length === 0) return [];
+
+  const header = nonEmpty[0].map((h) => h.trim());
+  return nonEmpty.slice(1).map((r) => {
+    const obj = {};
+    header.forEach((h, idx) => { obj[h] = (r[idx] === undefined ? '' : r[idx]).trim(); });
+    return obj;
+  });
+}
+
+/** 칸 하나를 CSV 규칙에 맞게 감싸기 */
+function escapeField(v) {
+  if (v === null || v === undefined) return '';
+  const s = String(v);
+  if (/[",\r\n]/.test(s) || s.startsWith('#') || s !== s.trim()) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+
+/**
+ * 객체 배열 → CSV 문자열
+ * @param rows    객체 배열
+ * @param columns 열 이름 배열 (생략하면 첫 행의 키 사용)
+ * @param options { notices: ['안내 문구', ...] } → 맨 위에 '# 안내 문구' 줄로 넣음
+ *                { bom: true } → 엑셀에서 한글이 깨지지 않게 BOM을 붙임
+ */
+function toCSV(rows, columns, options = {}) {
+  const cols = columns || (rows.length > 0 ? Object.keys(rows[0]) : []);
+  const lines = [];
+  for (const n of options.notices || []) lines.push(`# ${String(n).replace(/[\r\n]+/g, ' ')}`);
+  lines.push(cols.map(escapeField).join(','));
+  for (const r of rows) lines.push(cols.map((c) => escapeField(r[c])).join(','));
+  return (options.bom ? '﻿' : '') + lines.join('\n') + '\n';
+}
+
+return { parseCSV, toCSV };
+})();
+
+// ---- src/recorder.js ----
+__pg_modules["src/recorder.js"] = (() => {
+// =============================================================================
+// 응시 기록기 (recorder) - 시간 측정과 기록 로직
+// -----------------------------------------------------------------------------
+// - 화면(DOM)과 분리된 순수 로직입니다. 브라우저와 Node.js 양쪽에서 동작합니다.
+// - 시계(now)를 밖에서 넣어 줄 수 있어서, Node 테스트에서 가짜 시계로 시간을 정확히 검사할 수 있습니다.
+// - 모든 시간은 밀리초(ms) 정수로 기록하고, 파일로 내보낼 때만 초 단위 소수점 셋째 자리로 씁니다.
+//   (ms 정수 ÷ 1000을 소수점 셋째 자리로 쓰면 값이 바뀌지 않으므로 원래 기록을 잃지 않습니다.)
+// - 정답표나 이상 탐지 엔진은 전혀 사용하지 않습니다.
+//
+// 진행 단계(phase):
+//   ready → practice → before_set → set → (break → set) → selfreport → done
+// =============================================================================
+const { toCSV } = __pg_modules["src/csv.js"];
+
+/** 이벤트 종류 (session_resume: 새로고침·닫힘 후 이어서 진행한 시점) */
+const EVENT_TYPES = Object.freeze([
+  'session_start', 'item_shown', 'option_selected', 'item_left', 'session_end',
+  'page_hidden', 'page_visible', 'session_resume',
+]);
+
+/** 출력 파일 열 순서 (응시 기록은 엔진 입력 형식과 정확히 같음) */
+const RESPONSE_COLUMNS = ['examinee_id', 'set_id', 'seat_id', 'item_id', 'answer', 'time_sec'];
+const EVENT_COLUMNS = ['examinee_id', 'set_id', 'seat_id', 'item_id', 'event_type', 'option', 'timestamp_ms'];
+const SELFREPORT_COLUMNS = ['examinee_id', 'set_id', 'external_help'];
+
+const BACKUP_VERSION = 1;
+
+/**
+ * URL의 세트 순서 값 읽기. 예) 'YX' → ['Y', 'X']
+ * 세트 목록과 정확히 같은 글자들로 이루어져야 하며, 아니면 null을 돌려줍니다.
+ */
+function parseOrder(param, sets = ['X', 'Y']) {
+  const s = String(param === undefined || param === null ? '' : param).trim().toUpperCase();
+  const arr = s.split('');
+  if (arr.length !== sets.length) return null;
+  if ([...arr].sort().join('') !== [...sets].map((x) => String(x).toUpperCase()).sort().join('')) return null;
+  return arr;
+}
+
+/** 밀리초 → 초 문자열 (소수점 셋째 자리). 예) 41237 → "41.237" */
+function formatTimeSec(ms) {
+  return (ms / 1000).toFixed(3);
+}
+
+/** 깊은 복사 (백업용) */
+function clone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+class Recorder {
+  /**
+   * 새 응시 기록 만들기
+   * @param examinee_id 응시자 번호(가명, 예: P01)
+   * @param seat_id     좌석 번호(예: A-03)
+   * @param order       세트 순서 배열(예: ['X', 'Y'])
+   * @param itemsBySet  세트별 문항 번호 배열(예: { X: ['X1', ...], Y: [...] })
+   * @param timeLimitMs 세트당 제한 시간(밀리초)
+   * @param now         현재 시각을 돌려주는 함수(기본: Date.now)
+   */
+  constructor({ examinee_id, seat_id, order, itemsBySet, timeLimitMs, now = () => Date.now() }) {
+    if (!examinee_id || !seat_id) throw new Error('응시자 번호와 좌석 번호가 필요합니다.');
+    if (!Array.isArray(order) || order.length === 0) throw new Error('세트 순서가 필요합니다.');
+    if (!(timeLimitMs > 0)) throw new Error('제한 시간이 필요합니다.');
+    this.now = now;
+    this.state = {
+      version: BACKUP_VERSION,
+      examinee_id: String(examinee_id),
+      seat_id: String(seat_id),
+      order: [...order],
+      time_limit_ms: timeLimitMs,
+      phase: 'ready',
+      set_index: 0,           // 지금(또는 다음에) 풀 세트의 순서 번호
+      practice: { answer: null }, // 연습 문항 선택 (파일에 기록하지 않음)
+      sets: {},
+      events: [],
+      selfreport: {},
+      hidden: false,          // 지금 화면이 가려져 있는지
+      saved_at: null,         // 마지막 백업 시각
+    };
+    for (const setId of order) {
+      const ids = itemsBySet && itemsBySet[setId];
+      if (!Array.isArray(ids) || ids.length === 0) throw new Error(`세트 ${setId}의 문항 목록이 없습니다.`);
+      this.state.sets[setId] = {
+        item_ids: [...ids],
+        started_at: null,
+        deadline: null,
+        ended_at: null,
+        end_reason: null,
+        current_index: 0,
+        answers: Object.fromEntries(ids.map((id) => [id, null])),
+        dwell_ms: Object.fromEntries(ids.map((id) => [id, 0])), // 문항별 머문 시간 합
+        open_visit: null,     // 지금 보고 있는 문항 { item_id, since }
+      };
+      this.state.selfreport[setId] = null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 상태 읽기
+  // ---------------------------------------------------------------------------
+  get phase() { return this.state.phase; }
+  get examineeId() { return this.state.examinee_id; }
+  get order() { return [...this.state.order]; }
+  /** 지금 푸는(또는 다음에 풀) 세트 번호 */
+  get currentSetId() { return this.state.order[this.state.set_index]; }
+  get currentSet() { return this.state.sets[this.currentSetId]; }
+  /** 지금 보고 있는 문항 번호 */
+  get currentItemId() {
+    const s = this.currentSet;
+    return s ? s.item_ids[s.current_index] : null;
+  }
+  get currentIndex() { return this.currentSet ? this.currentSet.current_index : 0; }
+
+  /** 남은 시간(밀리초). 세트 진행 중이 아니면 null */
+  remainingMs() {
+    if (this.state.phase !== 'set') return null;
+    return Math.max(0, this.currentSet.deadline - this.now());
+  }
+
+  /** 현재 세트에서 답을 고른 문항 수 */
+  answeredCount(setId = this.currentSetId) {
+    const s = this.state.sets[setId];
+    return s.item_ids.filter((id) => s.answers[id] !== null).length;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 내부 도우미
+  // ---------------------------------------------------------------------------
+  /** 이벤트 한 줄 남기기 */
+  _log(eventType, { setId, itemId = '', option = '', t }) {
+    this.state.events.push({
+      examinee_id: this.state.examinee_id,
+      set_id: setId,
+      seat_id: this.state.seat_id,
+      item_id: itemId,
+      event_type: eventType,
+      option: option === null || option === undefined ? '' : String(option),
+      timestamp_ms: t,
+    });
+  }
+
+  _requirePhase(...phases) {
+    if (!phases.includes(this.state.phase)) {
+      throw new Error(`지금 단계(${this.state.phase})에서는 할 수 없는 동작입니다.`);
+    }
+  }
+
+  /** 문항 화면 열기: 방문 시작 시각을 기억하고 item_shown 기록 */
+  _show(index, t) {
+    const s = this.currentSet;
+    s.current_index = index;
+    s.open_visit = { item_id: s.item_ids[index], since: t };
+    this._log('item_shown', { setId: this.currentSetId, itemId: s.item_ids[index], t });
+  }
+
+  /** 문항 화면 닫기: 머문 시간을 더하고 item_left 기록 */
+  _leave(t) {
+    const s = this.currentSet;
+    if (!s.open_visit) return;
+    const v = s.open_visit;
+    s.dwell_ms[v.item_id] += Math.max(0, t - v.since);
+    s.open_visit = null;
+    this._log('item_left', { setId: this.currentSetId, itemId: v.item_id, t });
+  }
+
+  /** 제한 시간이 지났으면 자동 제출. 자동 제출했으면 true */
+  _expireIfNeeded() {
+    if (this.state.phase === 'set' && this.now() >= this.currentSet.deadline) {
+      this.submitSet('timeout');
+      return true;
+    }
+    return false;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 연습 문항 (아무것도 기록하지 않음)
+  // ---------------------------------------------------------------------------
+  startPractice() {
+    this._requirePhase('ready');
+    this.state.phase = 'practice';
+  }
+
+  selectPracticeOption(option) {
+    this._requirePhase('practice');
+    this.state.practice.answer = option;
+  }
+
+  endPractice() {
+    this._requirePhase('practice');
+    this.state.phase = 'before_set';
+  }
+
+  // ---------------------------------------------------------------------------
+  // 세트 진행
+  // ---------------------------------------------------------------------------
+  /** 세트 시작: session_start 기록 후 첫 문항을 보여 줌 */
+  startSet() {
+    this._requirePhase('before_set', 'break');
+    const t = this.now();
+    const s = this.currentSet;
+    s.started_at = t;
+    s.deadline = t + this.state.time_limit_ms;
+    this.state.phase = 'set';
+    this.state.hidden = false;
+    this._log('session_start', { setId: this.currentSetId, t });
+    this._show(0, t);
+  }
+
+  /** 다른 문항으로 이동 (이전 문항 방문을 닫고 새 문항 방문을 엶) */
+  goTo(index) {
+    this._requirePhase('set');
+    if (this._expireIfNeeded()) return;
+    const s = this.currentSet;
+    if (index < 0 || index >= s.item_ids.length || index === s.current_index) return;
+    const t = this.now();
+    this._leave(t);
+    this._show(index, t);
+  }
+
+  next() { this.goTo(this.currentIndex + 1); }
+  prev() { this.goTo(this.currentIndex - 1); }
+
+  /** 보기 선택 (같은 보기를 다시 눌러도 이벤트는 남김) */
+  selectOption(option) {
+    this._requirePhase('set');
+    if (this._expireIfNeeded()) return;
+    const n = Number(option);
+    if (!Number.isInteger(n) || n < 1) throw new Error(`잘못된 보기 번호: ${option}`);
+    const t = this.now();
+    this.currentSet.answers[this.currentItemId] = n;
+    this._log('option_selected', { setId: this.currentSetId, itemId: this.currentItemId, option: n, t });
+  }
+
+  /** 다른 앱 전환 등으로 화면이 가려짐 (시간은 계속 흐르며 time_sec에 포함됨) */
+  pageHidden() {
+    if (this.state.phase !== 'set' || this.state.hidden) return;
+    this.state.hidden = true;
+    this._log('page_hidden', { setId: this.currentSetId, itemId: this.currentItemId, t: this.now() });
+  }
+
+  /** 화면이 다시 보임 */
+  pageVisible() {
+    if (this.state.phase !== 'set' || !this.state.hidden) return;
+    this.state.hidden = false;
+    if (this._expireIfNeeded()) return;
+    this._log('page_visible', { setId: this.currentSetId, itemId: this.currentItemId, t: this.now() });
+  }
+
+  /** 주기적으로 부름: 제한 시간이 끝났으면 자동 제출하고 true */
+  tick() {
+    return this._expireIfNeeded();
+  }
+
+  /**
+   * 세트 제출
+   * @param reason 'submit'(제출 버튼) 또는 'timeout'(시간 종료)
+   * 시간 종료일 때는 마감 시각에 문항 방문과 세트를 닫습니다.
+   */
+  submitSet(reason = 'submit') {
+    this._requirePhase('set');
+    const s = this.currentSet;
+    const t = this.now();
+    let endReason = reason;
+    if (t >= s.deadline) endReason = 'timeout';
+    const end = endReason === 'timeout' ? s.deadline : t;
+    this._leave(end);
+    this._log('session_end', { setId: this.currentSetId, option: endReason, t: end });
+    s.ended_at = end;
+    s.end_reason = endReason;
+    this.state.hidden = false;
+    if (this.state.set_index < this.state.order.length - 1) {
+      this.state.set_index += 1;
+      this.state.phase = 'break';
+    } else {
+      this.state.phase = 'selfreport';
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 자기보고
+  // ---------------------------------------------------------------------------
+  setSelfReport(setId, value) {
+    this._requirePhase('selfreport');
+    if (!(setId in this.state.selfreport)) throw new Error(`없는 세트: ${setId}`);
+    if (value !== 'yes' && value !== 'no') throw new Error('yes 또는 no만 가능합니다.');
+    this.state.selfreport[setId] = value;
+  }
+
+  selfReportComplete() {
+    return this.state.order.every((id) => this.state.selfreport[id] !== null);
+  }
+
+  finish() {
+    this._requirePhase('selfreport');
+    if (!this.selfReportComplete()) throw new Error('모든 세트의 자기보고가 필요합니다.');
+    this.state.phase = 'done';
+  }
+
+  // ---------------------------------------------------------------------------
+  // 출력
+  // ---------------------------------------------------------------------------
+  /** 응시 기록 행 (시작한 세트만, 문항 순서대로) */
+  responsesRows() {
+    const rows = [];
+    for (const setId of this.state.order) {
+      const s = this.state.sets[setId];
+      if (s.started_at === null) continue;
+      for (const id of s.item_ids) {
+        rows.push({
+          examinee_id: this.state.examinee_id,
+          set_id: setId,
+          seat_id: this.state.seat_id,
+          item_id: id,
+          answer: s.answers[id] === null ? '' : String(s.answers[id]),
+          time_sec: formatTimeSec(s.dwell_ms[id]),
+        });
+      }
+    }
+    return rows;
+  }
+
+  eventsRows() {
+    return this.state.events.map((e) => ({ ...e }));
+  }
+
+  selfreportRows() {
+    return this.state.order.map((setId) => ({
+      examinee_id: this.state.examinee_id,
+      set_id: setId,
+      external_help: this.state.selfreport[setId] || '',
+    }));
+  }
+
+  /** 저장할 파일 3개 [{ name, text }] (엑셀 호환 BOM 포함) */
+  exportFiles() {
+    const id = this.state.examinee_id;
+    const opt = { bom: true };
+    return [
+      { name: `${id}_responses.csv`, text: toCSV(this.responsesRows(), RESPONSE_COLUMNS, opt) },
+      { name: `${id}_events.csv`, text: toCSV(this.eventsRows(), EVENT_COLUMNS, opt) },
+      { name: `${id}_selfreport.csv`, text: toCSV(this.selfreportRows(), SELFREPORT_COLUMNS, opt) },
+    ];
+  }
+
+  // ---------------------------------------------------------------------------
+  // 백업과 복원 (브라우저 저장소에 계속 저장하기 위한 것)
+  // ---------------------------------------------------------------------------
+  /** 현재 상태를 JSON으로 바꿀 수 있는 객체로 돌려줌. 저장 시각을 함께 기록 */
+  toBackup() {
+    this.state.saved_at = this.now();
+    return clone(this.state);
+  }
+
+  /**
+   * 백업에서 복원합니다.
+   * 세트 진행 중이었다면:
+   *  - 열려 있던 문항 방문은 마지막 백업 시각에 닫습니다 (닫혀 있던 시간은 time_sec에 넣지 않음)
+   *  - session_resume 이벤트를 남기고, 같은 문항을 다시 보여 줍니다
+   *  - 그 사이 제한 시간이 끝났으면 자동 제출합니다 (시계는 세트 시작 기준으로 계속 흐름)
+   */
+  static restore(backup, { now = () => Date.now() } = {}) {
+    if (!backup || backup.version !== BACKUP_VERSION) throw new Error('백업 형식이 맞지 않습니다.');
+    const rec = Object.create(Recorder.prototype);
+    rec.now = now;
+    rec.state = clone(backup);
+
+    if (rec.state.phase === 'set') {
+      const s = rec.currentSet;
+      const t = rec.now();
+      const lastAlive = rec.state.saved_at === null ? t : rec.state.saved_at;
+      if (s.open_visit) rec._leave(Math.min(lastAlive, s.deadline));
+      rec.state.hidden = false;
+      rec._log('session_resume', { setId: rec.currentSetId, itemId: '', t });
+      if (t >= s.deadline) {
+        rec.submitSet('timeout');
+      } else {
+        rec._show(s.current_index, t);
+      }
+    }
+    return rec;
+  }
+}
+
+return { EVENT_TYPES, RESPONSE_COLUMNS, EVENT_COLUMNS, SELFREPORT_COLUMNS, BACKUP_VERSION, parseOrder, formatTimeSec, Recorder };
+})();
+
+// ---- src/replay.js ----
+__pg_modules["src/replay.js"] = (() => {
+// =============================================================================
+// 리플레이 계산 (감독관 화면용) - DOM 없음, Node 테스트 가능
+// -----------------------------------------------------------------------------
+// 이벤트 기록(*_events.csv)으로 시험 과정을 다시 재생합니다.
+// - 모든 세션(응시자 + 세트)의 session_start를 0초로 맞춥니다.
+//   (같은 시험실에서 동시에 시작한 것처럼 보기 위함)
+// - 재생 시각 t까지 '끝난 문항'(item_shown → item_left로 닫힌 방문이 있는 문항)만 모아
+//   응시 기록을 다시 만들고, 이상 탐지 엔진(runEngine)을 그대로 호출합니다.
+//   · time_sec = t까지 닫힌 방문 시간의 합 (지금 보고 있는 방문은 아직 넣지 않음)
+//   · answer   = t까지 마지막으로 고른 보기
+// - 엔진 파일은 고치지 않고 import만 합니다.
+// =============================================================================
+const { runEngine } = __pg_modules["src/engine.js"];
+
+const WAITING = '판단 보류';
+
+/** 밀리초 → 초 문자열 (소수점 셋째 자리, 응시 화면 기록과 같은 형식) */
+function sec(ms) {
+  return (ms / 1000).toFixed(3);
+}
+
+/**
+ * 이벤트 행들을 세션별 타임라인으로 묶습니다.
+ * @returns [{ session_id, examinee_id, set_id, seat_id, start, end, events:[{ t, type, item_id, option }] }]
+ *          t = session_start로부터 지난 밀리초
+ */
+function buildTimelines(eventRows) {
+  const map = new Map();
+  (eventRows || []).forEach((r, seq) => {
+    const examinee = String(r.examinee_id || '').trim();
+    const setId = String(r.set_id || '').trim();
+    const ts = Number(r.timestamp_ms);
+    if (!examinee || !setId || !Number.isFinite(ts)) return;
+    const id = `${examinee}|${setId}`;
+    if (!map.has(id)) map.set(id, { session_id: id, examinee_id: examinee, set_id: setId, seat_id: String(r.seat_id || '').trim(), raw: [] });
+    map.get(id).raw.push({ ts, seq, type: String(r.event_type || '').trim(), item_id: String(r.item_id || '').trim(), option: String(r.option ?? '').trim() });
+  });
+
+  const timelines = [];
+  for (const s of map.values()) {
+    s.raw.sort((a, b) => a.ts - b.ts || a.seq - b.seq);
+    const startEv = s.raw.find((e) => e.type === 'session_start');
+    const start = startEv ? startEv.ts : s.raw[0].ts;
+    const events = s.raw.map((e) => ({ t: e.ts - start, type: e.type, item_id: e.item_id, option: e.option }));
+    timelines.push({
+      session_id: s.session_id, examinee_id: s.examinee_id, set_id: s.set_id, seat_id: s.seat_id,
+      start, has_start: Boolean(startEv), end: events[events.length - 1].t, events,
+    });
+  }
+  return timelines.sort((a, b) => a.session_id.localeCompare(b.session_id));
+}
+
+/**
+ * 재생 시각 t(밀리초)까지 끝난 문항으로 응시 기록을 다시 만듭니다.
+ * @returns 엔진 입력 형식의 기록 배열 [{ examinee_id, set_id, seat_id, item_id, answer, time_sec }]
+ */
+function recordsAt(timelines, t) {
+  const records = [];
+  for (const tl of timelines) {
+    const open = {};      // 문항 → 열린 방문 시작 시각
+    const dwell = {};     // 문항 → 닫힌 방문 시간 합
+    const answer = {};    // 문항 → 마지막 선택
+    const firstSeen = []; // 문항이 처음 나온 순서
+    for (const e of tl.events) {
+      if (e.t > t) break;
+      if (!e.item_id) continue;
+      if (e.type === 'item_shown') {
+        if (!(e.item_id in open)) firstSeen.push(e.item_id);
+        open[e.item_id] = e.t;
+      } else if (e.type === 'item_left') {
+        if (open[e.item_id] !== undefined && open[e.item_id] !== null) {
+          dwell[e.item_id] = (dwell[e.item_id] || 0) + (e.t - open[e.item_id]);
+          open[e.item_id] = null;
+        }
+      } else if (e.type === 'option_selected') {
+        answer[e.item_id] = e.option;
+      }
+    }
+    for (const item of firstSeen) {
+      if (!(item in dwell)) continue; // 아직 끝난 방문이 없는 문항은 제외
+      records.push({
+        examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, item_id: item,
+        answer: answer[item] === undefined ? '' : answer[item],
+        time_sec: sec(dwell[item]),
+      });
+    }
+  }
+  return records;
+}
+
+/**
+ * 재생 시각 t의 세션별 상태를 계산합니다 (엔진 호출).
+ * @param input { referenceRecords, answerKey, aiLibrary, config }
+ * @returns { states: { 세션번호: { stage, hit_count, summary, n_done, result } }, records }
+ */
+function evaluateAt(timelines, t, input) {
+  const records = recordsAt(timelines, t);
+  const states = {};
+  let engineSessions = [];
+  if (records.length > 0) {
+    const out = runEngine({
+      records, referenceRecords: input.referenceRecords, answerKey: input.answerKey,
+      aiLibrary: input.aiLibrary || null, config: input.config,
+    });
+    engineSessions = out.sessions;
+  }
+  const bySession = new Map(engineSessions.map((s) => [s.session_id, s]));
+  for (const tl of timelines) {
+    const done = records.filter((r) => r.examinee_id === tl.examinee_id && r.set_id === tl.set_id).length;
+    const res = bySession.get(tl.session_id) || null;
+    states[tl.session_id] = res
+      ? { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: res.stage, hit_count: res.hit_count, summary: res.summary, n_done: done, result: res }
+      : { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: WAITING, hit_count: 0, summary: `${WAITING} · 끝난 문항 0`, n_done: 0, result: null };
+  }
+  return { states, records };
+}
+
+/**
+ * 리플레이 전체를 미리 계산합니다.
+ * 기록이 바뀌는 시각(item_left, option_selected)마다 엔진을 호출해 상태를 저장하고,
+ * 단계가 '확인 필요'로 바뀐 순간을 알림 목록으로 만듭니다.
+ * @returns { timelines, durationMs, checkpoints:[{ t, states }], transitions:[...], alerts:[...] }
+ */
+function buildReplay({ eventRows, referenceRecords, answerKey, aiLibrary = null, config }) {
+  const timelines = buildTimelines(eventRows);
+  if (timelines.length === 0) throw new Error('이벤트 기록이 없습니다.');
+  const input = { referenceRecords, answerKey, aiLibrary, config };
+
+  const times = new Set([0]);
+  for (const tl of timelines) {
+    for (const e of tl.events) if (e.type === 'item_left' || e.type === 'option_selected') times.add(e.t);
+  }
+  const sortedTimes = [...times].filter((t) => t >= 0).sort((a, b) => a - b);
+
+  const checkpoints = [];
+  const transitions = [];
+  const alerts = [];
+  let prev = null;
+  for (const t of sortedTimes) {
+    const { states } = evaluateAt(timelines, t, input);
+    for (const [id, st] of Object.entries(states)) {
+      const before = prev ? prev[id].stage : null;
+      if (before !== st.stage) {
+        transitions.push({ t, session_id: id, seat_id: st.seat_id, set_id: st.set_id, from: before, to: st.stage, hit_count: st.hit_count });
+        if (st.stage === '확인 필요' && before !== null) {
+          alerts.push({ t, session_id: id, seat_id: st.seat_id, set_id: st.set_id, text: `좌석 ${st.seat_id} 확인 필요 · 해당 ${st.hit_count}/3` });
+        }
+      }
+    }
+    checkpoints.push({ t, states });
+    prev = states;
+  }
+  const durationMs = Math.max(...timelines.map((tl) => tl.end), 0);
+  return { timelines, durationMs, checkpoints, transitions, alerts };
+}
+
+/** 재생 시각 t에 해당하는 상태 (t 이전의 마지막 계산 결과) */
+function stateAt(replay, t) {
+  const cps = replay.checkpoints;
+  let lo = 0;
+  let hi = cps.length - 1;
+  let ans = 0;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (cps[mid].t <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return { index: ans, ...cps[ans] };
+}
+
+/** 재생 시각 t까지 나온 알림 (시간순) */
+function alertsUntil(replay, t) {
+  return replay.alerts.filter((a) => a.t <= t);
+}
+
+/** 밀리초 → "mm:ss" (화면 표시용) */
+function formatClock(ms) {
+  const total = Math.floor(Math.max(0, ms) / 1000);
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
+return { buildTimelines, recordsAt, evaluateAt, buildReplay, stateAt, alertsUntil, formatClock };
+})();
+
+// ---- src/supervisor-app.js ----
+__pg_modules["src/supervisor-app.js"] = (() => {
+// =============================================================================
+// 감독관 화면 (supervisor.html) - 파일 불러오기, 좌석 배치도, 좌석 상세, 리플레이
+// -----------------------------------------------------------------------------
+// - 판정은 이상 탐지 엔진(src/engine.js)의 runEngine을 그대로 불러 씁니다. 엔진은 고치지 않습니다.
+// - 불러온 파일은 이 기기의 브라우저 안에서만 처리하고 어디에도 보내지 않습니다.
+// - 기준값은 화면에서 바꿀 수 없습니다. 평가용 실험 조건 정보는 이 화면에서 다루지 않습니다.
+// =============================================================================
+const { runEngine, METRIC_INFO, formatMetric } = __pg_modules["src/engine.js"];
+const { parseCSV } = __pg_modules["src/csv.js"];
+const { RESPONSE_COLUMNS, EVENT_COLUMNS } = __pg_modules["src/recorder.js"];
+const { buildReplay, stateAt, alertsUntil, recordsAt, formatClock } = __pg_modules["src/replay.js"];
+
+// -----------------------------------------------------------------------------
+// 상태
+// -----------------------------------------------------------------------------
+const files = { responses: [], events: [], reference: null, answerKey: null, aiLibrary: null };
+const S = {
+  config: null,
+  final: null,        // 응시 기록 파일로 계산한 최종 결과 (runEngine 출력)
+  replay: null,       // 리플레이 미리 계산 결과
+  mode: 'final',      // 'final' | 'replay'
+  t: 0,               // 재생 시각(ms)
+  playing: false,
+  speed: 1,
+  lastFrame: 0,
+  cpIndex: -1,        // 지금 표시 중인 리플레이 계산 지점
+  setFilter: 'all',
+  detailSeat: null,   // 열려 있는 좌석 상세
+  detailSession: null,
+  error: '',
+};
+
+const STAGE_STYLE = {
+  '확인 필요': { cls: 'st-check', icon: '▲' },
+  '관찰': { cls: 'st-watch', icon: '◆' },
+  '정상 범위': { cls: 'st-normal', icon: '●' },
+  '판단 보류': { cls: 'st-hold', icon: '○' },
+};
+const RULE_TEXT = { range: '범위 규칙', mad: 'MAD 규칙', range_mad0: '범위 규칙(MAD=0 대체)', none: '기준 데이터 없음' };
+
+// 파일 종류별 필요한 열
+const REQUIRED = {
+  responses: RESPONSE_COLUMNS,
+  events: EVENT_COLUMNS,
+  reference: RESPONSE_COLUMNS,
+  answerKey: ['set_id', 'item_id', 'correct_answer'],
+  aiLibrary: ['set_id', 'item_id', 'ai_answer'],
+};
+
+const $ = (id) => document.getElementById(id);
+
+/** 요소 만들기 */
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+    else if (k === 'class') node.className = v;
+    else node.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of children.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return node;
+}
+
+/** SVG 요소 만들기 */
+function svgEl(tag, attrs = {}, text) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/** 단계 배지: 기호 + 글자 + 색 */
+function stageBadge(stage) {
+  const st = STAGE_STYLE[stage] || STAGE_STYLE['판단 보류'];
+  return el('span', { class: `stage-badge ${st.cls}` }, el('span', { 'aria-hidden': 'true' }, st.icon), stage);
+}
+
+// -----------------------------------------------------------------------------
+// 파일 불러오기
+// -----------------------------------------------------------------------------
+
+/** CSV 텍스트를 확인해서 { name, rows, synthetic } 로 만듦 */
+function readTable(kind, name, text) {
+  const rows = parseCSV(text);
+  if (rows.length === 0) throw new Error(`${name}: 데이터 행이 없습니다.`);
+  const cols = Object.keys(rows[0]);
+  const missing = REQUIRED[kind].filter((c) => !cols.includes(c));
+  if (missing.length) throw new Error(`${name}: 필요한 열이 없습니다 (${missing.join(', ')}). 다른 칸에 넣을 파일인지 확인해 주세요.`);
+  const synthetic = name.includes('sample_synthetic') || text.includes('합성 데이터(테스트용)');
+  return { name, rows, synthetic };
+}
+
+async function readInput(input, kind) {
+  const list = [...input.files];
+  const tables = [];
+  for (const f of list) tables.push(readTable(kind, f.name, await f.text()));
+  return tables;
+}
+
+function bindInputs() {
+  const slots = [
+    ['f-responses', 'responses', true], ['f-events', 'events', true],
+    ['f-reference', 'reference', false], ['f-answer-key', 'answerKey', false], ['f-ai', 'aiLibrary', false],
+  ];
+  for (const [id, kind, multi] of slots) {
+    $(id).addEventListener('change', async (e) => {
+      S.error = '';
+      try {
+        const tables = await readInput(e.target, kind);
+        if (multi) files[kind] = tables;
+        else files[kind] = tables[0] || null;
+      } catch (err) {
+        S.error = err.message;
+        e.target.value = '';
+      }
+      recompute();
+    });
+  }
+  $('btn-sample').addEventListener('click', loadSample);
+  $('btn-clear').addEventListener('click', () => {
+    files.responses = []; files.events = []; files.reference = null; files.answerKey = null; files.aiLibrary = null;
+    for (const id of ['f-responses', 'f-events', 'f-reference', 'f-answer-key', 'f-ai']) $(id).value = '';
+    S.error = '';
+    recompute();
+  });
+}
+
+/**
+ * 파일 글자 읽기. 웹 서버로 열었으면 실제 파일을 읽고,
+ * 더블클릭으로 열어서(file://) 읽을 수 없으면 HTML 안의 예비 사본(cli/build-html.mjs가 넣음)을 씁니다.
+ */
+async function fetchText(p) {
+  const inline = globalThis.__PG_INLINE__;
+  const fromInline = () => (typeof inline[p] === 'string' ? inline[p] : JSON.stringify(inline[p]));
+  if (location.protocol === 'file:' && inline && inline[p] !== undefined) return fromInline(); // 더블클릭으로 연 경우
+  try {
+    const res = await fetch(p, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`${p}: ${res.status}`);
+    return await res.text();
+  } catch (e) {
+    if (inline && inline[p] !== undefined) return fromInline();
+    throw e;
+  }
+}
+
+/** 저장소에 들어 있는 합성 데이터(테스트용) 불러오기 */
+async function loadSample() {
+  S.error = '';
+  try {
+    const get = async (kind, name) => readTable(kind, name, await fetchText(`data/${name}`));
+    files.responses = [await get('responses', 'sample_synthetic_responses.csv')];
+    files.events = [await get('events', 'sample_synthetic_events.csv')];
+    files.reference = await get('reference', 'sample_synthetic_reference_responses.csv');
+    files.answerKey = await get('answerKey', 'sample_synthetic_answer_key.csv');
+    files.aiLibrary = await get('aiLibrary', 'sample_synthetic_ai_library.csv');
+  } catch (err) {
+    S.error = `합성 데이터를 불러오지 못했습니다: ${err.message}`;
+  }
+  recompute();
+}
+
+function allTables() {
+  return [...files.responses, ...files.events, files.reference, files.answerKey, files.aiLibrary].filter(Boolean);
+}
+
+// -----------------------------------------------------------------------------
+// 계산
+// -----------------------------------------------------------------------------
+
+function engineInput(records) {
+  return {
+    records,
+    referenceRecords: files.reference ? files.reference.rows : [],
+    answerKey: files.answerKey ? files.answerKey.rows : [],
+    aiLibrary: files.aiLibrary ? files.aiLibrary.rows : null,
+    config: S.config,
+  };
+}
+
+/** 파일이 바뀔 때마다: 최종 결과와 리플레이를 다시 계산 */
+function recompute() {
+  pause();
+  S.final = null;
+  S.replay = null;
+  const needRef = S.config.baseline_source === 'reference_file';
+  const missing = [];
+  if (!files.answerKey) missing.push('정답표');
+  if (needRef && !files.reference) missing.push('기준 그룹 기록');
+
+  if (files.responses.length && missing.length === 0) {
+    try {
+      S.final = runEngine(engineInput(files.responses.flatMap((t) => t.rows)));
+    } catch (err) {
+      S.error = `계산 오류: ${err.message}`;
+    }
+  }
+  if (files.events.length && missing.length === 0) {
+    try {
+      S.replay = buildReplay({
+        eventRows: files.events.flatMap((t) => t.rows),
+        referenceRecords: files.reference ? files.reference.rows : [],
+        answerKey: files.answerKey.rows,
+        aiLibrary: files.aiLibrary ? files.aiLibrary.rows : null,
+        config: S.config,
+      });
+    } catch (err) {
+      S.error = `리플레이 계산 오류: ${err.message}`;
+    }
+  }
+  S.t = 0;
+  S.cpIndex = -1;
+  S.mode = S.final ? 'final' : (S.replay ? 'replay' : 'final');
+
+  const status = [];
+  if (files.responses.length) status.push(`응시 기록 ${files.responses.length}개 파일`);
+  if (files.events.length) status.push(`이벤트 ${files.events.length}개 파일`);
+  if (missing.length && (files.responses.length || files.events.length)) status.push(`계산하려면 필요: ${missing.join(', ')}`);
+  $('file-status').textContent = S.error || status.join(' · ');
+  $('file-status').className = S.error ? 'error' : 'muted';
+  renderFileSlots();
+  renderAll();
+}
+
+// -----------------------------------------------------------------------------
+// 화면에 보일 세션 목록 (최종 결과 또는 리플레이 시각의 상태)
+// -----------------------------------------------------------------------------
+
+function viewSessions() {
+  if (S.mode === 'replay' && S.replay) {
+    return Object.values(stateAt(S.replay, S.t).states);
+  }
+  if (!S.final) return [];
+  return S.final.sessions.map((s) => ({
+    session_id: s.session_id, seat_id: s.seat_id, examinee_id: s.examinee_id, set_id: s.set_id,
+    stage: s.stage, hit_count: s.hit_count, summary: s.summary, result: s,
+  }));
+}
+
+/** 세션의 문항별 시간 (막대그래프용) */
+function sessionTimes(sessionId) {
+  if (S.mode === 'replay' && S.replay) {
+    return recordsAt(S.replay.timelines, S.t).filter((r) => `${r.examinee_id}|${r.set_id}` === sessionId);
+  }
+  return files.responses.flatMap((t) => t.rows).filter((r) => `${r.examinee_id}|${r.set_id}` === sessionId);
+}
+
+// -----------------------------------------------------------------------------
+// 그리기
+// -----------------------------------------------------------------------------
+
+function renderAll() {
+  renderTopNotices();
+  renderReplayPanel();
+  renderFilter();
+  renderMap();
+  renderDetail();
+}
+
+function renderFileSlots() {
+  const info = {
+    'f-responses': files.responses, 'f-events': files.events,
+    'f-reference': files.reference ? [files.reference] : [], 'f-answer-key': files.answerKey ? [files.answerKey] : [],
+    'f-ai': files.aiLibrary ? [files.aiLibrary] : [],
+  };
+  for (const [id, tables] of Object.entries(info)) {
+    const slot = $(id).closest('.file-slot');
+    slot.querySelectorAll('.loaded').forEach((n) => n.remove());
+    if (tables.length) {
+      const rows = tables.reduce((s, t) => s + t.rows.length, 0);
+      slot.append(el('span', { class: 'loaded' }, `✓ ${tables.map((t) => t.name).join(', ')} (${rows}행)`));
+    }
+  }
+}
+
+function renderTopNotices() {
+  const synthetic = allTables().some((t) => t.synthetic);
+  $('synthetic-badge').hidden = !synthetic;
+  const box = $('notices');
+  box.replaceChildren();
+  const notices = [];
+  if (synthetic) notices.push('합성 데이터(테스트용)를 불러온 상태입니다. 실제 응시 기록이 아닙니다.');
+  if (S.final) notices.push(...S.final.dashboard.notices);
+  for (const n of notices) box.append(el('p', {}, `⚠ ${n}`));
+  if (S.final && S.final.warnings.length) {
+    const d = el('details', {}, el('summary', {}, `기록 이상·기준값 경고 ${S.final.warnings.length}건 보기`),
+      el('ul', {}, S.final.warnings.map((w) => el('li', {}, `${w.session_id ? `${w.session_id} · ` : ''}${w.message}`))));
+    box.append(d);
+  }
+  box.hidden = box.childElementCount === 0;
+}
+
+function renderReplayPanel() {
+  const panel = $('replay-panel');
+  panel.hidden = !S.replay;
+  if (!S.replay) return;
+  const range = $('replay-range');
+  range.max = String(S.replay.durationMs);
+  range.value = String(Math.round(S.t));
+  $('replay-clock').textContent = `${formatClock(S.t)} / ${formatClock(S.replay.durationMs)}`;
+  $('btn-play').textContent = S.playing ? '⏸ 일시정지' : '▶ 재생';
+  $('btn-replay-off').hidden = !S.final;
+  $('btn-replay-off').textContent = S.mode === 'replay' ? '최종 결과 보기' : '리플레이 보기';
+  renderAlerts();
+}
+
+function renderAlerts() {
+  const box = $('alerts');
+  if (!S.replay || S.mode !== 'replay') { box.replaceChildren(); return; }
+  const list = alertsUntil(S.replay, S.t);
+  box.replaceChildren(...list.map((a) => el('div', { class: 'alert', role: 'status' },
+    el('time', {}, formatClock(a.t)), `${a.text} (세트 ${a.set_id})`)));
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderFilter() {
+  const sets = [...new Set(viewSessions().map((s) => s.set_id))].sort();
+  const box = $('set-filter');
+  const opts = ['all', ...sets];
+  if (!opts.includes(S.setFilter)) S.setFilter = 'all';
+  box.replaceChildren(...opts.map((v) => el('button', {
+    type: 'button', 'aria-pressed': S.setFilter === v ? 'true' : 'false',
+    onclick: () => { S.setFilter = v; renderFilter(); renderMap(); },
+  }, v === 'all' ? '전체 세트' : `세트 ${v}`)));
+  $('mode-label').textContent = S.mode === 'replay' && S.replay ? `· 리플레이 ${formatClock(S.t)} 시점` : (S.final ? '· 최종 결과' : '');
+  $('legend').replaceChildren(...Object.keys(STAGE_STYLE).map(stageBadge));
+}
+
+/** 좌석 하나의 칸 */
+function seatCell(seatId, sessions) {
+  if (sessions.length === 0) {
+    return el('div', { class: 'seat empty' }, el('span', { class: 'seat-id' }, seatId), el('span', {}, '기록 없음'));
+  }
+  return el('button', { class: 'seat', type: 'button', onclick: () => openDetail(seatId) },
+    el('span', { class: 'seat-id' }, seatId),
+    sessions.map((s) => el('span', { class: `sess ${(STAGE_STYLE[s.stage] || STAGE_STYLE['판단 보류']).cls}` },
+      el('span', { class: 'who' }, `${s.examinee_id} · 세트 ${s.set_id}`),
+      stageBadge(s.stage),
+      el('span', { class: 'hits' }, s.result ? `해당 ${s.hit_count}/3` : '끝난 문항 0'))));
+}
+
+function renderMap() {
+  const layout = S.config.seat_layout || { rows: 4, cols: 5, row_labels: 'ABCD' };
+  const rows = String(layout.row_labels || '').split('').slice(0, layout.rows);
+  const sessions = viewSessions().filter((s) => S.setFilter === 'all' || s.set_id === S.setFilter);
+  const map = $('seat-map');
+  map.style.gridTemplateColumns = `repeat(${layout.cols}, minmax(0, 1fr))`;
+  const inLayout = new Set();
+  const cells = [];
+  for (const r of rows) {
+    for (let c = 1; c <= layout.cols; c += 1) {
+      const seatId = `${r}-${String(c).padStart(2, '0')}`;
+      inLayout.add(seatId);
+      cells.push(seatCell(seatId, sessions.filter((s) => s.seat_id === seatId)));
+    }
+  }
+  map.replaceChildren(...cells);
+
+  // 배치도에 없는 좌석 번호
+  const outside = [...new Set(sessions.map((s) => s.seat_id).filter((id) => !inLayout.has(id)))].sort();
+  $('outside-seats').replaceChildren(...(outside.length ? [
+    el('h3', {}, '배치도 밖 좌석 번호'),
+    el('div', { class: 'seat-map', style: 'grid-template-columns: repeat(5, minmax(0, 1fr))' },
+      outside.map((id) => seatCell(id || '(좌석 없음)', sessions.filter((s) => s.seat_id === id)))),
+  ] : []));
+}
+
+// -----------------------------------------------------------------------------
+// 좌석 상세
+// -----------------------------------------------------------------------------
+
+function openDetail(seatId) {
+  S.detailSeat = seatId;
+  const list = viewSessions().filter((s) => s.seat_id === seatId);
+  const preferred = list.find((s) => S.setFilter === 'all' || s.set_id === S.setFilter);
+  S.detailSession = preferred ? preferred.session_id : (list[0] && list[0].session_id);
+  renderDetail();
+}
+
+function closeDetail() {
+  S.detailSeat = null;
+  S.detailSession = null;
+  renderDetail();
+}
+
+function renderDetail() {
+  const root = $('detail-root');
+  if (!S.detailSeat) { root.replaceChildren(); return; }
+  const list = viewSessions().filter((s) => s.seat_id === S.detailSeat);
+  const s = list.find((x) => x.session_id === S.detailSession) || list[0];
+  if (!s) { root.replaceChildren(); return; }
+
+  const content = [
+    el('div', { class: 'row', style: 'justify-content: space-between' },
+      el('h2', {}, `좌석 ${s.seat_id} · ${s.examinee_id} · 세트 ${s.set_id}`),
+      el('button', { onclick: closeDetail }, '닫기')),
+  ];
+  if (list.length > 1) {
+    content.push(el('div', { class: 'tabs row', role: 'group', 'aria-label': '세션 선택' }, list.map((x) => el('button', {
+      'aria-pressed': x.session_id === s.session_id ? 'true' : 'false',
+      onclick: () => { S.detailSession = x.session_id; renderDetail(); },
+    }, `세트 ${x.set_id}`))));
+  }
+  content.push(el('p', { class: `sess-line` }, stageBadge(s.stage), ` · ${s.summary.replace(`${s.stage} · `, '')}`));
+  if (S.mode === 'replay') content.push(el('p', { class: 'hint' }, `리플레이 ${formatClock(S.t)} 시점까지 끝난 문항으로 계산한 값입니다.`));
+
+  const r = s.result;
+  if (!r) {
+    content.push(el('p', { class: 'muted' }, '아직 끝난 문항이 없습니다.'));
+  } else {
+    const th = r.thresholds_used;
+    const row = (m) => {
+      const info = METRIC_INFO[m];
+      const word = info.direction === 'below' ? '미만이면 해당' : '초과면 해당';
+      const flag = r.flags[m];
+      return el('tr', {},
+        el('td', {}, `${m} ${info.name}`),
+        el('td', {}, formatMetric(m, r[m])),
+        el('td', {}, th[m] === null || th[m] === undefined ? '기준값 없음' : `${formatMetric(m, th[m])} ${word}`, el('br'), el('small', { class: 'muted' }, RULE_TEXT[th[`rule_${m}`]] || '')),
+        el('td', { class: flag === '해당' ? 'flag-hit' : '' }, flag));
+    };
+    content.push(el('table', {},
+      el('thead', {}, el('tr', {}, el('th', {}, '지표'), el('th', {}, '값'), el('th', {}, '기준값'), el('th', {}, '판정'))),
+      el('tbody', {}, ['A', 'B', 'C'].map(row))));
+    content.push(el('p', { class: 'muted' },
+      `정답 ${r.n_correct}/${r.n_items_total} · 시간 기록 유효 ${r.n_time_valid}문항 · 기록 이상 ${r.n_record_issues}문항 · 기준 세션 ${th.n_reference_sessions}개`));
+
+    const reasons = r.reasons.filter((x) => !x.startsWith('(참고)'));
+    content.push(el('h3', {}, '사유'), reasons.length ? el('ul', {}, reasons.map((x) => el('li', {}, x))) : el('p', { class: 'muted' }, '해당한 지표 없음'));
+    content.push(el('h3', {}, '(참고) AI 오답 일치'),
+      el('p', {}, r.ai_match ? r.ai_match.text : 'AI 풀이 라이브러리를 불러오지 않았습니다.'),
+      el('p', { class: 'hint' }, '참고 정보이며 단계 판정에는 쓰지 않습니다.'));
+    if (r.notes && r.notes.length) content.push(el('ul', { class: 'muted' }, r.notes.map((x) => el('li', {}, x))));
+  }
+
+  content.push(el('h3', {}, '문항별 걸린 시간'), el('div', { class: 'chart-wrap' }, barChart(s, sessionTimes(s.session_id))));
+
+  root.replaceChildren(el('div', {
+    class: 'detail-backdrop',
+    onclick: (e) => { if (e.target === e.currentTarget) closeDetail(); },
+  }, el('aside', { class: 'detail', role: 'dialog', 'aria-label': `좌석 ${s.seat_id} 상세` }, content)));
+}
+
+/** 문항별 걸린 시간 막대그래프 (단색, 평균 점선) */
+function barChart(session, rows) {
+  const keyOrder = files.answerKey ? files.answerKey.rows.filter((k) => k.set_id === session.set_id).map((k) => k.item_id) : [];
+  const ordered = [...rows].sort((a, b) => {
+    const ia = keyOrder.indexOf(a.item_id); const ib = keyOrder.indexOf(b.item_id);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+  });
+  if (ordered.length === 0) return el('p', { class: 'muted' }, '표시할 문항이 없습니다.');
+  const vals = ordered.map((r) => {
+    const v = r.time_sec === '' || r.time_sec === null ? NaN : Number(r.time_sec);
+    return Number.isFinite(v) && v > 0 ? v : null;
+  });
+  const valid = vals.filter((v) => v !== null);
+  const max = Math.max(...valid, 1);
+  const mean = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
+  const W = Math.max(520, ordered.length * 62 + 60);
+  const H = 250;
+  const pad = { l: 44, r: 76, t: 24, b: 40 };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+  const bw = Math.min(40, pw / ordered.length - 14);
+  const y = (v) => pad.t + ph - (v / (max * 1.1)) * ph;
+  const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': '문항별 걸린 시간 막대그래프' });
+  svg.append(svgEl('line', { x1: pad.l, x2: W - pad.r, y1: pad.t + ph, y2: pad.t + ph, stroke: '#9c9c9c' }));
+  ordered.forEach((r, i) => {
+    const cx = pad.l + (i + 0.5) * (pw / ordered.length);
+    const v = vals[i];
+    const g = svgEl('g');
+    g.append(svgEl('title', {}, `${r.item_id}: ${v === null ? `기록 이상 (${r.time_sec === '' ? '빈칸' : r.time_sec})` : `${r.time_sec}초`}`));
+    if (v === null) {
+      g.append(svgEl('text', { x: cx, y: pad.t + ph - 6, 'text-anchor': 'middle', 'font-size': 11, fill: '#8a1f1f' }, '기록 이상'));
+    } else {
+      const top = y(v);
+      g.append(svgEl('rect', { x: cx - bw / 2, y: top, width: bw, height: pad.t + ph - top, rx: 4, fill: '#257de0' }));
+      g.append(svgEl('text', { x: cx, y: top - 5, 'text-anchor': 'middle', 'font-size': 11, fill: '#333' }, v.toFixed(1)));
+    }
+    g.append(svgEl('text', { x: cx, y: H - 18, 'text-anchor': 'middle', 'font-size': 12, fill: '#191919' }, r.item_id));
+    svg.append(g);
+  });
+  if (mean !== null) {
+    svg.append(svgEl('line', { x1: pad.l, x2: W - pad.r, y1: y(mean), y2: y(mean), stroke: '#555', 'stroke-dasharray': '5 4' }));
+    svg.append(svgEl('text', { x: W - pad.r + 6, y: y(mean) + 4, 'font-size': 11, fill: '#555' }, `평균 ${mean.toFixed(1)}초`));
+  }
+  svg.append(svgEl('text', { x: 4, y: 14, 'font-size': 11, fill: '#555' }, '초'));
+  return svg;
+}
+
+// -----------------------------------------------------------------------------
+// 리플레이 재생
+// -----------------------------------------------------------------------------
+
+function pause() {
+  S.playing = false;
+  if ($('btn-play')) $('btn-play').textContent = '▶ 재생';
+}
+
+/** 재생 시각이 바뀌었을 때: 계산 지점이 바뀐 경우에만 배치도를 다시 그림 */
+function onTimeChanged(force = false) {
+  if (!S.replay) return;
+  $('replay-range').value = String(Math.round(S.t));
+  $('replay-clock').textContent = `${formatClock(S.t)} / ${formatClock(S.replay.durationMs)}`;
+  const idx = stateAt(S.replay, S.t).index;
+  if (force || idx !== S.cpIndex) {
+    S.cpIndex = idx;
+    renderAlerts();
+    renderFilter();
+    renderMap();
+    if (S.detailSeat) renderDetail();
+  } else {
+    $('mode-label').textContent = `· 리플레이 ${formatClock(S.t)} 시점`;
+  }
+}
+
+function frame(ts) {
+  if (!S.playing) return;
+  const dt = S.lastFrame ? ts - S.lastFrame : 0;
+  S.lastFrame = ts;
+  S.t = Math.min(S.replay.durationMs, S.t + dt * S.speed);
+  onTimeChanged();
+  if (S.t >= S.replay.durationMs) { pause(); return; }
+  requestAnimationFrame(frame);
+}
+
+function bindReplay() {
+  $('btn-play').addEventListener('click', () => {
+    if (!S.replay) return;
+    if (S.mode !== 'replay') { S.mode = 'replay'; renderAll(); }
+    if (S.playing) { pause(); return; }
+    if (S.t >= S.replay.durationMs) S.t = 0;
+    S.playing = true;
+    S.lastFrame = 0;
+    $('btn-play').textContent = '⏸ 일시정지';
+    onTimeChanged(true);
+    requestAnimationFrame(frame);
+  });
+  document.querySelectorAll('[data-speed]').forEach((b) => b.addEventListener('click', () => {
+    S.speed = Number(b.dataset.speed);
+    document.querySelectorAll('[data-speed]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  }));
+  $('replay-range').addEventListener('input', (e) => {
+    S.t = Number(e.target.value); // 화면을 다시 그리기 전에 먼저 읽어야 값이 0으로 돌아가지 않음
+    if (S.mode !== 'replay') { S.mode = 'replay'; renderAll(); }
+    onTimeChanged(true);
+  });
+  $('btn-replay-off').addEventListener('click', () => {
+    pause();
+    S.mode = S.mode === 'replay' ? 'final' : 'replay';
+    S.cpIndex = -1;
+    renderAll();
+  });
+}
+
+// -----------------------------------------------------------------------------
+// 시작
+// -----------------------------------------------------------------------------
+
+async function init() {
+  try {
+    S.config = JSON.parse(await fetchText('config.json'));
+  } catch (err) {
+    document.body.prepend(el('p', { class: 'error', style: 'padding:16px' }, 'config.json을 불러오지 못했습니다. supervisor.html이 최신인지 확인해 주세요(node cli/build-html.mjs).'));
+    return;
+  }
+  bindInputs();
+  bindReplay();
+  recompute();
+}
+
+init();
+
+return {  };
+})();
+
+</script>
 </body>
 </html>

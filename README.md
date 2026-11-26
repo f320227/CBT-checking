@@ -13,6 +13,20 @@ CBT(컴퓨터 기반 시험) 응시 기록에서 **풀이 시간과 정답 패�
 - 서버·DB·로그인·외부 패키지가 없습니다. HTML·CSS·ES 모듈만으로 GitHub Pages에서 그대로 동작합니다.
 - 명령줄 도구와 테스트에는 Node.js 18 이상만 있으면 됩니다(`npm install` 불필요).
 
+## 0. 클릭으로 열기 (터미널 없이)
+
+GitHub에서 **Code → Download ZIP**으로 받아 압축을 푼 뒤, 폴더 안의 파일을 더블클릭합니다.
+
+| 파일 | 화면 | 처음 열면 |
+|---|---|---|
+| `index.html` | 응시자 CBT 화면 | '세트 순서 X → Y' / 'Y → X' 버튼 중 하나를 누르면 주소에 `?order=…`가 붙어 시작 화면이 열림 |
+| `supervisor.html` | 감독관 화면 | 파일 선택 칸에서 CSV를 고르거나 '합성 데이터 불러오기 (테스트용)' |
+
+- 노트북(Windows·Mac)의 Chrome·Edge·Safari·Firefox에서 동작합니다. 폴더 구조(`items/`, `styles/`)는 그대로 두세요.
+- **아이패드**는 '파일' 앱에서 HTML을 눌러도 미리보기만 되고 실행되지 않습니다. 아이패드에서는 GitHub Pages 주소로 여세요(17장).
+- 더블클릭으로 열면 `config.json`·문항 목록은 HTML 안에 들어 있는 사본을 씁니다. `config.json`이나 `items/items.json`을 고쳤으면 `node cli/build-html.mjs`를 한 번 실행해야 반영됩니다(웹 서버로 열 때는 실제 파일을 바로 읽음).
+- 같은 브라우저에서 여러 번 열어도 응시 기록 백업(이어하기)은 브라우저 안에 남습니다.
+
 ---
 
 ## 1. 빠른 실행
@@ -33,7 +47,10 @@ node cli/evaluate.mjs                  # results/ + data/labels.csv → results/
 # (3) 기술 테스트 (엔진 + 응시 기록기 + 리플레이 + 화면 검사)
 npm test
 
-# (4) 화면 미리보기 (로컬 서버)
+# (4) 화면 코드(src/, templates/)를 고친 뒤 더블클릭용 HTML 다시 만들기
+node cli/build-html.mjs                # 또는 npm run build → index.html, supervisor.html
+
+# (5) 화면 미리보기 (로컬 서버, 같은 Wi-Fi 아이패드에서 열 때)
 node cli/serve.mjs                     # → http://localhost:8000/index.html?order=XY
 ```
 
@@ -54,10 +71,12 @@ CBT-checking/ (저장소 루트)
 ├─ cli/make-sample-events.mjs 합성 이벤트 기록 생성 (리플레이 시연용)
 ├─ cli/serve.mjs            로컬 미리보기 서버
 ├─ cli/svg.mjs, cli/io.mjs  CLI 도우미 (산점도 그리기, 파일 입출력)
-├─ index.html               응시자 CBT 화면
+├─ index.html               응시자 CBT 화면 (자동 생성, 더블클릭으로 열림)
+├─ supervisor.html          감독관 화면 (자동 생성, 더블클릭으로 열림)
+├─ templates/               두 화면의 HTML 원본 (고칠 때는 여기와 src/를 고침)
+├─ cli/build-html.mjs       src/의 모듈과 설정 사본을 HTML 안에 넣어 index.html·supervisor.html을 만듦
 ├─ src/exam-app.js          응시자 화면 코드 (recorder.js만 사용)
 ├─ src/recorder.js          시간 측정·기록 로직 (DOM 없음, Node 테스트 가능)
-├─ supervisor.html          감독관 화면
 ├─ src/supervisor-app.js    감독관 화면 코드 (engine.js를 그대로 import)
 ├─ src/replay.js            리플레이 계산 (DOM 없음, Node 테스트 가능)
 ├─ styles/                  화면 스타일 (common, exam, supervisor)
@@ -414,9 +433,9 @@ Node에서도 똑같이 `import { runEngine } from './src/engine.js'` 로 씁니
 4. 주의: 공개 저장소의 Pages는 **누구나 볼 수 있습니다.** 문항 이미지도 공개되며, 실제 정답표·응시 기록은 절대 올리지 마세요.
    (`data/answer_key.csv`는 빈 양식만 유지, 정답표는 감독관 기기에서 파일로 불러옴)
 
-## 18. 로컬 미리보기
+## 18. 로컬 미리보기와 화면 고치기
 
-`index.html`을 파일로 직접 열면(`file://`) 설정 파일을 읽지 못합니다. 작은 서버로 여세요.
+노트북에서는 0장처럼 더블클릭으로 열면 됩니다. 같은 Wi-Fi의 아이패드에서 보려면 작은 서버를 켭니다.
 
 ```bash
 node cli/serve.mjs                 # http://localhost:8000/index.html?order=XY, http://localhost:8000/supervisor.html
@@ -424,6 +443,11 @@ node cli/serve.mjs                 # http://localhost:8000/index.html?order=XY, 
 ```
 
 같은 Wi-Fi의 아이패드에서는 서버가 알려 주는 `http://<노트북 IP>:8000/...` 주소로 엽니다.
+
+**화면 코드를 고칠 때**: `index.html`·`supervisor.html`은 자동 생성 파일입니다.
+`templates/*.html`이나 `src/*.js`를 고친 뒤 `node cli/build-html.mjs`를 실행하세요.
+잊으면 `npm test`의 '더블클릭용 HTML이 최신' 검사가 실패해서 알려 줍니다.
+(브라우저는 더블클릭으로 연 파일에서 다른 JS 파일 불러오기와 fetch를 막기 때문에, 빌드가 모듈을 HTML 안에 직접 넣습니다. 외부 패키지는 쓰지 않습니다.)
 
 ## 19. 화면 관련 기술 테스트
 
@@ -440,6 +464,7 @@ node cli/serve.mjs                 # http://localhost:8000/index.html?order=XY, 
 | ⑦ | index.html·응시 화면 코드가 engine.js·정답표를 불러오지 않음 | test/screens.test.mjs |
 | ⑧ | 합성 데이터 리플레이: 판단 보류 → 단계 변화 순서, 응시 화면 이벤트로 리플레이한 최종 기록 = responses | test/replay.test.mjs |
 | ⑨ | 기존 엔진 테스트 그대로 통과 | test/engine.test.mjs |
+| 추가 | 더블클릭용 HTML이 최신이고, 응시자 HTML 안에 엔진·정답표가 없음 | test/screens.test.mjs |
 
 ## 20. 직접 확인할 항목 (자동 테스트로 확인할 수 없는 것)
 
@@ -452,3 +477,4 @@ node cli/serve.mjs                 # http://localhost:8000/index.html?order=XY, 
 - [ ] Safari 탭을 닫았다가 같은 주소를 다시 열면 이어서 진행되는가 (session_resume)
 - [ ] 감독관 화면에서 여러 응시자의 `*_responses.csv`, `*_events.csv`를 한 번에 고를 수 있는가 (아이패드 '파일' 앱)
 - [ ] 리플레이 20× 재생이 끊기지 않는가 (실제 응시자 수 기준)
+- [ ] 팀원 노트북(Windows/Mac)에서 ZIP을 풀고 `index.html`, `supervisor.html`을 더블클릭해 열리는가

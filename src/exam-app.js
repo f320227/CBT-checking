@@ -186,7 +186,11 @@ function renderStart(message = '') {
     el('p', { class: 'muted' }, '진행자가 입력합니다. 이름·학번 등 개인정보는 입력하지 않습니다.'),
     urlOrder
       ? el('p', {}, `세트 순서: ${urlOrder.join(' → ')} (제한 시간 세트당 ${config.exam.time_limit_min}분)`)
-      : el('p', { class: 'error' }, '주소에 세트 순서가 없습니다. 주소 끝에 ?order=XY 또는 ?order=YX 를 붙여 다시 열어 주세요.'),
+      : el('div', {},
+        el('p', { class: 'error' }, '세트 순서가 정해지지 않았습니다. 아래 버튼으로 순서를 고르면 주소에 ?order=…가 붙어 다시 열립니다.'),
+        el('div', { class: 'row' }, orderChoices().map((o) => el('button', {
+          type: 'button', onclick: () => { location.search = `?order=${o.join('')}`; },
+        }, `세트 순서 ${o.join(' → ')}`)))),
     el('div', { class: 'form-grid' },
       el('label', { for: 'examinee' }, '응시자 번호'), idInput,
       el('label', { for: 'seat' }, '좌석 번호'), seatInput),
@@ -197,6 +201,13 @@ function renderStart(message = '') {
     el('section', { class: 'operator' },
       el('h2', {}, '진행자: 이 기기에 저장된 기록'),
       storedList))));
+}
+
+/** 고를 수 있는 세트 순서 (세트가 2개면 XY, YX) */
+function orderChoices() {
+  const sets = config.exam.sets;
+  if (sets.length !== 2) return [sets];
+  return [[sets[0], sets[1]], [sets[1], sets[0]]];
 }
 
 /** 저장된 기록 이어하기 (또는 완료된 기록의 파일 다시 저장) */
@@ -485,10 +496,21 @@ document.addEventListener('keydown', (e) => {
 // 시작
 // -----------------------------------------------------------------------------
 
+/**
+ * JSON 파일 읽기. 웹 서버로 열었으면 실제 파일을 읽고,
+ * 더블클릭으로 열어서(file://) 읽을 수 없으면 HTML 안의 예비 사본(cli/build-html.mjs가 넣음)을 씁니다.
+ */
 async function loadJSON(path) {
-  const res = await fetch(path, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`${path}: ${res.status}`);
-  return res.json();
+  const inline = globalThis.__PG_INLINE__;
+  if (location.protocol === 'file:' && inline && inline[path] !== undefined) return inline[path]; // 더블클릭으로 연 경우
+  try {
+    const res = await fetch(path, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`${path}: ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    if (inline && inline[path] !== undefined) return inline[path];
+    throw e;
+  }
 }
 
 async function init() {
@@ -505,7 +527,7 @@ async function init() {
   } catch (e) {
     mount(el('div', { class: 'screen-center' }, el('div', { class: 'card' },
       el('h1', {}, '설정 파일을 불러오지 못했습니다'),
-      el('p', {}, '파일을 직접 열지 말고, 웹 서버(GitHub Pages 또는 로컬 미리보기)로 열어 주세요.'),
+      el('p', {}, '저장소의 index.html이 최신인지 확인해 주세요(node cli/build-html.mjs). 웹 서버(GitHub Pages)로 열어도 됩니다.'),
       el('p', { class: 'muted' }, String(e.message)))));
     return;
   }
