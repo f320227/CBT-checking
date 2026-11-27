@@ -183,6 +183,9 @@ function renderStart(message = '') {
   idInput.addEventListener('input', updateCheckNote);
   updateCheckNote();
   const seatInput = el('input', { type: 'text', id: 'seat', placeholder: '예: A-03', list: 'seat-list', autocomplete: 'off', autocapitalize: 'characters', maxlength: '5' });
+  // 링크에 &seat=A-01 처럼 좌석 번호가 있으면 미리 채움 (진행자가 확인 후 시작)
+  const presetSeat = new URLSearchParams(location.search).get('seat');
+  if (presetSeat) seatInput.value = presetSeat.trim().toUpperCase().slice(0, 5);
   const msg = el('p', { class: 'error', role: 'alert' }, message);
 
   const start = () => {

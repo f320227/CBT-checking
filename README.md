@@ -457,7 +457,7 @@ Node에서도 똑같이 `import { runEngine } from './src/engine.js'` 로 씁니
 | 응시자 T02 (세트 순서 Y → X) | https://f320227.github.io/CBT-checking/index.html?order=YX&id=T02 |
 | 감독관 화면 | https://f320227.github.io/CBT-checking/supervisor.html |
 
-- `order=`는 세트 순서, `id=`는 시작 화면에 미리 채울 응시자 번호입니다(진행자가 확인 후 시작). 좌석 번호는 시작 화면에서 입력합니다.
+- `order=`는 세트 순서, `id=`와 `seat=`는 시작 화면에 미리 채울 응시자 번호와 좌석 번호입니다(진행자가 확인 후 시작). 예: `index.html?order=XY&id=T01&seat=A-01`
 - 실제 실험에서는 `id=P01`처럼 바꾸거나 `id=`를 빼고 쓰면 됩니다.
 - 주의: 공개 저장소의 Pages는 **누구나 볼 수 있습니다.** 문항 이미지도 공개됩니다. 정답표·풀이 PDF·실제 응시 기록은 절대 올리지 마세요
   (`data/answer_key.csv`는 빈 양식만 유지, 정답표는 감독관 기기에서 파일로 불러옴).
