@@ -44,17 +44,20 @@
 <main>
   <button class="print-btn" onclick="window.print()">인쇄하기</button>
   <h1>패턴가드 리허설 진행표</h1>
-  <p class="sub">2026년 11월 30일(월) 10:00–12:00 · 응시 팀원 3명(T11~T13, 필요하면 본인 T14) · 진행자 겸 감독관 1명(본인) · Windows 노트북(Chrome·Edge)</p>
+  <p class="sub">2026년 11월 30일(월) 10:00–12:00 · 응시 팀원 3명(T11~T13, 필요하면 본인 T14) · 진행자 겸 감독관 1명(본인) · Windows 노트북(Chrome·Edge)<br>
+    <strong>문항 v2</strong> (세트마다 10문항: 2점 2개(01~02) · 3점 5개(03~07) · 4점 3개(08~10)) · 판단 기준 4판(투트랙)</p>
 
   <div class="goal">
     <strong>오늘의 목표 3가지 (2시간)</strong>
     <ol style="margin:6px 0 0">
-      <li><strong>실제 AI 도움 방식</strong>(카메라 → 휴대폰 AI → 이어폰)으로 풀 때 문항당 시간, 25분 안에 끝나는지, 노트북 화면 전환이 없는지 확인</li>
+      <li><strong>실제 AI 도움 방식</strong>(카메라 → 휴대폰 AI → 이어폰)으로 풀 때 문항당 시간, 25분 안에 끝나는지, 노트북 화면 전환이 없는지 확인
+        — AI 방식은 두 가지: <strong>전부 AI</strong>(전체 사용) / <strong>4점(08~10번)만 AI</strong>(선별 사용)</li>
       <li><strong>Windows 노트북 기기 검사</strong> (Chrome·Edge, 새로고침·탭 닫기·저장·대기 화면)</li>
       <li><strong>파일 모으기 → 정리 → 감독관 화면·리플레이</strong>를 오늘 기록으로 끝까지 해 보기</li>
     </ol>
     <p class="muted" style="margin:6px 0 0">감독관 화면은 실시간 화면이 아니라, 응시 후 파일을 불러와 보는 화면입니다. 응시 중 본인은 '진행자'로 움직입니다.
-      어느 세트를 AI로 풀지는 진행자 전용 배정표에만 있습니다(이 진행표에는 없음).</p>
+      어느 세트를 AI로 풀지, 어떤 AI 방식으로 풀지는 진행자 전용 배정표·메모에만 있습니다(이 진행표에는 없음).
+      AI 세트 응시자가 2명 이상이면 <strong>한 명은 '전부 AI', 다른 한 명은 '4점만 AI'</strong>로 나눠야 두 트랙을 모두 점검할 수 있습니다.</p>
   </div>
 
   <section>
@@ -63,7 +66,7 @@
       <tr><th style="width:120px">시간</th><th>할 일</th><th style="width:200px">담당</th></tr>
       <tr><td>10:00–10:15</td><td>노트북 세팅(3장), AI 장비 확인, 응시자 카드 링크 열기, 기기 검사 담당 정하기(4장)</td><td>전원</td></tr>
       <tr><td>10:15–10:18</td><td>연습 문항 (조작 익히기, 기록되지 않음) → '연습 마치기'</td><td>응시자</td></tr>
-      <tr><td>10:18–10:43</td><td><strong>세트 1</strong> (최대 25분, 끝나면 자동 제출) — 세트 시작 직전 진행자가 "혼자 / AI" 조용히 안내</td><td>응시자 / 진행자: 관찰·메모</td></tr>
+      <tr><td>10:18–10:43</td><td><strong>세트 1</strong> (최대 25분, 끝나면 자동 제출) — 세트 시작 직전 진행자가 "혼자 / 전부 AI / 4점만 AI" 조용히 안내</td><td>응시자 / 진행자: 관찰·메모</td></tr>
       <tr><td>10:43–10:48</td><td>대기 화면 → 진행자가 '진행자: 계속' 2초 누르기, AI 장비 교대</td><td>진행자</td></tr>
       <tr><td>10:48–11:13</td><td><strong>세트 2</strong> (최대 25분)</td><td>응시자 / 진행자: 관찰·메모</td></tr>
       <tr><td>11:13–11:20</td><td>자기보고 → 파일 3개 저장 → USB로 진행자 노트북에 모으기</td><td>응시자 → 진행자</td></tr>
@@ -94,13 +97,14 @@
     <ul class="check">
       <li>전원 연결, 전원 설정에서 <strong>절전·화면 꺼짐 '안 함'</strong>, Windows 알림 끄기('집중 지원')</li>
       <li>카드에 적힌 브라우저(Chrome/Edge) <strong>일반 창</strong>, 확대 100% (Ctrl+0)</li>
-      <li>'다운로드' 폴더에 예전 T 파일이 있으면 다른 폴더로 옮겨 두기</li>
-      <li>링크 열기 → 응시자 번호·좌석·세트 순서·'제한 시간 세트당 25분' 확인, '이 기기에 저장된 기록'이 비어 있는지 확인</li>
+      <li>'다운로드' 폴더에 예전 T 파일(T01~T04, 예전 문항으로 푼 기록)이 있으면 다른 폴더로 옮겨 두기 — <span class="warn">문항 v2 기록과 섞지 않기</span></li>
+      <li>링크 열기 → <strong>Ctrl+F5</strong>(예전 문항 그림이 남지 않게 새로 받기) → 응시자 번호·좌석·세트 순서·'제한 시간 세트당 25분' 확인, '이 기기에 저장된 기록'이 비어 있는지 확인</li>
       <li>AI 장비: 카메라(또는 휴대폰 카메라)·AI 앱·이어폰 연결 확인 — <strong>응시 중 노트북에서는 다른 프로그램을 열지 않음</strong></li>
     </ul>
     <h3>진행자 노트북 (본인)</h3>
     <ul class="check">
-      <li>진행자 전용 배정표 <code>assignment.csv</code>와 메모, 정답표 <code>answer_key.csv</code> — <span class="warn">응시 노트북·공유 폴더에 두지 않기</span></li>
+      <li>진행자 전용 배정표 <code>assignment.csv</code>와 메모(누가 어느 세트를 어떤 AI 방식으로), 정답표 <code>answer_key.csv</code> — <span class="warn">응시 노트북·공유 폴더에 두지 않기</span></li>
+      <li><span class="warn">정답표는 문항 v2용 새 파일</span>인지 확인 (예전 정답표는 지우거나 다른 폴더로). 정답·풀이 PDF는 진행자만 봄</li>
       <li>USB 1개 (응시 파일 모으기), 진행표 5장 관찰 메모</li>
       <li>(선택) 분석 명령까지 해 볼 경우: 저장소 ZIP 압축 풀기 + Node.js LTS 설치</li>
     </ul>
@@ -109,8 +113,9 @@
   <section class="page-break">
     <h2>4. 응시 중 진행자 체크리스트 (본인)</h2>
     <ul class="check">
-      <li>세트 1 시작 직전: 메모를 보고 AI 세트인 응시자에게만 조용히 "이번 세트는 AI" 안내 (시작 시각 메모: ____:____)</li>
-      <li>응시 중: AI 경로 문제(촬영 다시, AI 오인식, 음성 지연, 노트북 화면 전환)를 5장 관찰 메모에 기록 — <strong>AI가 틀린 답을 알려 준 문항</strong>은 문항 번호와 AI 답을 꼭 적기 (판단 기준 규칙 2 확인용)</li>
+      <li>세트 1 시작 직전: 메모를 보고 AI 세트인 응시자에게만 조용히 "이번 세트는 전부 AI" 또는 "이번 세트는 4점(08~10번)만 AI" 안내 (시작 시각 메모: ____:____)</li>
+      <li>응시 중: AI 경로 문제(촬영 다시, AI 오인식, 음성 지연, 노트북 화면 전환)를 5장 관찰 메모에 기록 — <strong>AI가 틀린 답을 알려 준 문항</strong>은 문항 번호와 AI 답을 꼭 적기 (판단 기준 ② AI 응답 일치 확인용)</li>
+      <li>'4점만 AI' 응시자가 01~07번을 혼자 풀고 08~10번에서만 AI를 쓰는지 관찰 (선별 사용 트랙 ①·③ 확인용)</li>
       <li>대기 화면이 뜬 노트북마다 <strong>'진행자: 계속' 2초</strong> 누르기 (세트 2 시작 시각: ____:____)</li>
       <li>세트 2 시작 직전: AI 세트 응시자 교대 안내</li>
       <li>자기보고 → 종료 화면에서 <strong>파일 3개 저장</strong> (Chrome·Edge가 '여러 파일 다운로드'를 물으면 허용)</li>
@@ -121,7 +126,7 @@
       <tr><th style="width:110px">담당</th><th>검사</th><th style="width:110px">결과</th></tr>
       <tr><td>T11 (Chrome)</td><td>세트 1 도중 F5(새로고침) 1번 → 같은 문항으로 돌아오는가 / 키보드 1~5, ←/→로 풀어 보기</td><td>□ 정상 □ 문제</td></tr>
       <tr><td>T12 (Edge)</td><td>세트 2 도중 탭을 닫았다가 같은 링크로 다시 열기 → 이어서 진행되는가</td><td>□ 정상 □ 문제</td></tr>
-      <tr><td>T13 (Chrome)</td><td>문항 이미지가 잘리지 않는가(특히 X09·Y09), '진행자: 계속'을 짧게 누르면 안 넘어가는가</td><td>□ 정상 □ 문제</td></tr>
+      <tr><td>T13 (Chrome)</td><td>문항 이미지가 잘리지 않는가(<strong>긴 문항 08·09번</strong>), 문항 끝 배점이 01~02번 [2점], 08~10번 [4점]으로 보이는가, '진행자: 계속'을 짧게 누르면 안 넘어가는가</td><td>□ 정상 □ 문제</td></tr>
       <tr><td>전원</td><td>세트를 25분 다 쓰면 자동 제출되는가 (일찍 끝낸 사람은 '제출' 버튼 사용)</td><td>□ 정상 □ 문제</td></tr>
     </table>
   </section>
@@ -130,15 +135,15 @@
     <h2>5. 진행자 관찰 메모 (AI 도움 세트 중심)</h2>
     <p class="muted">시간은 앱이 자동으로 기록합니다. 진행자는 <strong>AI 경로에서 생긴 일</strong>을 적습니다: 촬영 다시 함, AI가 잘못 읽음, 음성이 늦음, 노트북 화면을 바꿈 등.</p>
     <table>
-      <tr><th style="width:90px">응시자</th><th style="width:70px">세트</th><th style="width:70px">문항</th><th>AI 경로에서 생긴 일 / 이상한 점</th><th style="width:130px">대략 걸린 시간</th></tr>
-      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
+      <tr><th style="width:80px">응시자</th><th style="width:60px">세트</th><th style="width:100px">AI 방식<br><span class="muted">전부 / 4점만</span></th><th style="width:60px">문항</th><th>AI 경로에서 생긴 일 / 이상한 점 / AI가 알려 준 답</th><th style="width:110px">대략 걸린 시간</th></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
     </table>
     <h3>문제 기록표 (앱·진행에서 생긴 문제)</h3>
     <table>
@@ -156,9 +161,12 @@
     <ol>
       <li><strong>진행자 도구</strong>(tools.html) → '2. 응시 후'에서 <strong>'리허설 모드' 체크</strong> → 모은 파일 9개(또는 12개) + <code>assignment.csv</code> 한꺼번에 고르기</li>
       <li>'확인할 점' 읽기 (배정표 순서와 실제 순서가 같은지, 빠진 파일이 없는지) → '모두 저장'</li>
-      <li><strong>감독관 화면</strong>(supervisor.html): 응시 기록에 <code>responses.csv</code>, 이벤트에 <code>events.csv</code>, 정답표에 <code>answer_key.csv</code> → 기준 그룹 칸의 <strong>'합성 기준 데이터 사용 (앱 점검용)'</strong>
+      <li><strong>감독관 화면</strong>(supervisor.html, Ctrl+F5): 응시 기록에 <code>responses.csv</code>, 이벤트에 <code>events.csv</code>, 정답표에 <strong>문항 v2용</strong> <code>answer_key.csv</code> → 기준 그룹 칸의 <strong>'합성 기준 데이터 사용 (앱 점검용)'</strong>
         <br><span class="muted">조건표(<code>labels.csv</code>)는 감독관 화면에 넣지 않습니다. 단계·기준값은 합성 기준이라 앱 동작 확인용입니다.</span></li>
-      <li>상단 '앱 점검용 기록'·'합성 데이터' 표시 확인 → 좌석 A-01~A-03(04) 상세 보기(문항별 시간 막대) → <strong>리플레이 20×</strong> 재생</li>
+      <li>상단 '앱 점검용 기록'·'합성 데이터' 표시 확인, <strong>'어려운 문항이 없어…' 경고가 없는지</strong> 확인 (문항 v2는 4점 문항이 있어 ①·③이 계산됨)</li>
+      <li>좌석 A-01~A-03(04) 상세 보기: <strong>전체 사용 / 선별 사용 트랙 표</strong>, 문항별 시간 막대 → '전부 AI' 세션은 전체 사용(A 시간 일정함·C 바닥 시간), '4점만 AI' 세션은 선별 사용(①·③)에서 점수가 나는지 봄
+        <br><span class="muted">AI 풀이 라이브러리가 아직 없으므로 ② AI 응답 일치는 '라이브러리 없음(0점 처리)'으로 나오는 것이 정상입니다. 합성 기준이라 점수 자체는 의미 없습니다.</span></li>
+      <li><strong>리플레이 20×</strong> 재생 → 확인 우선순위 순서가 바뀌는지 (알림·소리 없음이 정상)</li>
     </ol>
     <h3>시간이 남으면 (Node 설치된 경우)</h3>
     <ol>
@@ -173,17 +181,19 @@
   </section>
 
   <section>
-    <h2>7. 회고와 결정 (12:45)</h2>
+    <h2>7. 회고와 결정 (11:40)</h2>
     <table>
       <tr><th style="width:42%">질문</th><th>답 / 결정</th></tr>
       <tr><td>AI 도움 방식으로 문항당 몇 초 걸렸나? 25분 안에 10문항이 끝났나?</td><td class="blank"></td></tr>
-      <tr><td>AI 경로에서 자주 생긴 문제는? (촬영, 인식, 음성 전달)</td><td class="blank"></td></tr>
+      <tr><td>'4점만 AI' 방식에서 08~10번 문항당 시간은? 01~07번보다 빨랐나 느렸나?</td><td class="blank"></td></tr>
+      <tr><td>혼자 풀 때 4점 문항(08~10번)이 25분 안에 풀 만한 난이도였나? (너무 쉽거나 어려우면 ① 정답률 역전이 작동하기 어려움)</td><td class="blank"></td></tr>
+      <tr><td>AI 경로에서 자주 생긴 문제는? (촬영, 인식, 음성 전달) · AI가 틀린 답을 낸 문항은?</td><td class="blank"></td></tr>
       <tr><td>노트북 화면 전환 없이 진행됐나?</td><td class="blank"></td></tr>
       <tr><td>응시 화면 안내 문구·버튼에서 헷갈린 곳은?</td><td class="blank"></td></tr>
       <tr><td>Chrome·Edge, 새로고침·저장·대기 화면에서 문제는?</td><td class="blank"></td></tr>
       <tr><td>제한 시간 25분, 세트 순서 배정 방식을 그대로 둘까?</td><td class="blank"></td></tr>
       <tr><td>기준 그룹(R) 응시: 누구를, 몇 명(세트당 12명 이상), 언제?</td><td class="blank"></td></tr>
-      <tr><td><strong>AI 풀이 라이브러리</strong>(실제 방식으로 문항마다 5번, 판단 기준 규칙 2에 필요): 누가, 언제?</td><td class="blank"></td></tr>
+      <tr><td><strong>AI 풀이 라이브러리</strong>(응시자 번호 AI01, AI02…로 응시 화면에서 실제 방식대로 세트마다 3회 이상, 판단 기준 ②에 필요): 누가, 언제?</td><td class="blank"></td></tr>
       <tr><td>고칠 것이 없으면 <strong>실험 전 고정</strong> 진행? (Claude에게 요청)</td><td class="blank"></td></tr>
     </table>
     <ul class="check">

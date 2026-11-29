@@ -37,6 +37,13 @@ test('문항: 세트당 10문항, 번호 X01~X10 / Y01~Y10, 앱이 업로드 형
   for (const it of [...items, ...practice]) assert.ok(!('correct_answer' in it) && !('answer' in it));
 });
 
+test('문항 v2: 세트마다 배점 2점 2개(01~02)·3점 5개(03~07)·4점 3개(08~10) → 쉬움·중간·어려움이 모두 있음', () => {
+  for (const setId of config.exam.sets) {
+    const pts = items.filter((it) => it.set_id === setId).map((it) => it.points);
+    assert.deepEqual(pts, [2, 2, 3, 3, 3, 3, 3, 4, 4, 4], `세트 ${setId}`);
+  }
+});
+
 test('이미지: 21개 경로(본 문항 20 + 연습 1)가 모두 실제 PNG 파일이고, 자리표시 이미지는 쓰지 않음', () => {
   const paths = [...items.map((it) => it.image), practiceItem(practice).image];
   assert.equal(paths.length, 21);
