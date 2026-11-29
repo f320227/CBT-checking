@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>진행자 도구 - 패턴가드(가칭)</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <link rel="stylesheet" href="styles/supervisor.css">
+</head>
+<body class="sup-body">
+  <!-- 진행자 도구: 화면 코드는 src/tools-app.js, 정리 로직은 src/merge.js -->
+  <header class="sup-header">
+    <div class="sup-title">
+      <h1>진행자 도구</h1>
+      <span class="muted">응시 링크 만들기 · 응시 파일 정리 · 파일은 이 컴퓨터의 브라우저 안에서만 처리됩니다</span>
+    </div>
+    <div id="synthetic-badge" class="synthetic-badge" hidden>⚠ 합성 데이터(테스트용)</div>
+  </header>
+  <div class="notices">
+    <p><strong>진행자 전용 화면입니다.</strong> 배정표(어느 세트를 AI로 푸는지)와 조건표(labels.csv)는 응시자·감독관 화면에 보이지 않게 진행자 컴퓨터에만 두세요.</p>
+  </div>
+
+  <section class="panel" aria-labelledby="links-title">
+    <h2 id="links-title">1. 응시 전: 배정표로 응시 링크 만들기</h2>
+    <p class="hint">배정표 열: examinee_id, seat_id, order(XY 또는 YX), ai_set(X 또는 Y). 링크에는 ai_set이 들어가지 않습니다.</p>
+    <div class="row">
+      <label class="file-slot"><span class="slot-name">배정표 <small>assignment.csv</small></span>
+        <input type="file" id="f-assign" accept=".csv,text/csv"></label>
+      <label class="file-slot" style="flex:1"><span class="slot-name">응시 화면 주소</span>
+        <input type="text" id="base-url" style="width:100%"></label>
+      <button id="btn-template" type="button">빈 배정표 양식 받기</button>
+    </div>
+    <div id="links-out"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="merge-title">
+    <h2 id="merge-title">2. 응시 후: 응시 파일 정리</h2>
+    <p class="hint">응시자별 파일(P01_responses.csv, P01_events.csv, P01_selfreport.csv …)을 한꺼번에 고르세요. 배정표도 함께 고르면 평가용 조건표(labels.csv)를 만듭니다.
+      P는 실험, R은 기준 그룹(자기보고 '도움 받음' 세션 제외), T는 앱 점검용으로 따로 나눕니다.</p>
+    <label class="file-slot"><span class="slot-name">응시 파일 + 배정표 <small>여러 개 선택</small></span>
+      <input type="file" id="f-collected" accept=".csv,text/csv" multiple></label>
+    <div id="merge-out"></div>
+  </section>
+
+  <script type="module" src="src/tools-app.js"></script>
+</body>
+</html>

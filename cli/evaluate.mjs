@@ -14,7 +14,7 @@
 // =============================================================================
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, SYNTHETIC_NOTICE, parseArgs, readCSVFile, readJSON, writeText } from './io.mjs';
+import { ROOT, SYNTHETIC_NOTICE, parseArgs, readCSVFile, readJSON, writeText, fileHasSyntheticMark } from './io.mjs';
 import { drawScatter, panelsFromSessions } from './svg.mjs';
 
 const STAGES = ['확인 필요', '관찰', '정상 범위', '판단 보류'];
@@ -37,7 +37,7 @@ function main() {
   }));
   const labels = readCSVFile(labelsFile);
 
-  const isSynthetic = path.basename(labelsFile).includes('sample_synthetic')
+  const isSynthetic = path.basename(labelsFile).includes('sample_synthetic') || fileHasSyntheticMark(labelsFile)
     || (thresholds._notices || []).some((n) => n.includes('합성 데이터'));
 
   // ---- 결과와 라벨 합치기 (examinee_id + set_id) ----

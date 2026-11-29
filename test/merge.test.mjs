@@ -1,0 +1,155 @@
+// =============================================================================
+// 응시 파일 정리(src/merge.js, cli/merge-results.mjs) 테스트
+// 응시 화면 기록기로 만든 파일 → 정리 → run-engine → evaluate까지 실제로 실행
+// 실행: node --test test/merge.test.mjs
+// =============================================================================
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { Recorder, indexItems } from '../src/recorder.js';
+import { parseCSV, toCSV } from '../src/csv.js';
+import { mergeFiles, examLinks, roleOf } from '../src/merge.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const config = JSON.parse(read('config.json'));
+const { itemsBySet } = indexItems(JSON.parse(read('items/items.json')));
+
+/** 응시 화면 기록기로 한 명의 파일 3개 만들기 */
+function examinee(id, seat, order, help = { X: 'no', Y: 'no' }, secPerItem = 30) {
+  const clock = { t: 1_800_000_000_000 };
+  const rec = new Recorder({ examinee_id: id, seat_id: seat, order, itemsBySet, timeLimitMs: 25 * 60000, now: () => clock.t });
+  rec.startPractice(); rec.endPractice();
+  for (const setId of order) {
+    rec.startSet();
+    itemsBySet[setId].forEach((_, i) => { clock.t += (secPerItem + i * 3) * 1000; rec.selectOption((i % 5) + 1); if (i < 9) rec.next(); });
+    rec.submitSet();
+  }
+  for (const s of order) rec.setSelfReport(s, help[s]);
+  rec.finish();
+  return rec.exportFiles();
+}
+
+function fixture() {
+  const files = [
+    ...examinee('P01', 'A-01', ['X', 'Y']), ...examinee('P02', 'A-02', ['Y', 'X']),
+    ...examinee('R01', 'B-01', ['X', 'Y']), ...examinee('R02', 'B-02', ['Y', 'X'], { X: 'no', Y: 'yes' }),
+    ...examinee('T01', 'C-01', ['X', 'Y']), ...examinee('Z01', 'C-02', ['X', 'Y']),
+  ];
+  const assignment = toCSV([
+    { examinee_id: 'P01', seat_id: 'A-01', order: 'XY', ai_set: 'Y' },
+    { examinee_id: 'P02', seat_id: 'A-02', order: 'XY', ai_set: 'X' }, // 일부러 실제 순서(YX)와 다르게
+    { examinee_id: 'P03', seat_id: 'A-03', order: 'YX', ai_set: 'X' }, // 응시 기록 없음
+  ], ['examinee_id', 'seat_id', 'order', 'ai_set']);
+  files.push({ name: 'assignment.csv', text: assignment });
+  return files;
+}
+
+test('정리: P는 실험, R은 기준(자기보고 yes 세션 제외), T는 따로, 그 밖은 경고', () => {
+  const files = fixture();
+  files.push({ name: 'P01_responses (1).csv', text: files[0].text });            // 같은 파일을 두 번
+  const changed = files[0].text.replace(',A-01,X01,1,', ',A-01,X01,2,');
+  files.push({ name: 'P01_responses_다른본.csv', text: changed });                // 같은 세션, 다른 내용
+  files.push({ name: 'memo.csv', text: 'a,b\n1,2\n' });                          // 모르는 형식
+  const { outputs, summary, warnings } = mergeFiles(files, config);
+
+  const resp = parseCSV(outputs['responses.csv']);
+  assert.deepEqual([...new Set(resp.map((r) => r.examinee_id))], ['P01', 'P02']);
+  assert.equal(resp.length, 40);
+  assert.equal(resp.find((r) => r.examinee_id === 'P01' && r.item_id === 'X01').answer, '1'); // 충돌한 다른 본은 쓰지 않음
+  const ref = parseCSV(outputs['reference_responses.csv']);
+  assert.deepEqual([...new Set(ref.map((r) => `${r.examinee_id}|${r.set_id}`))].sort(), ['R01|X', 'R01|Y', 'R02|X']); // R02|Y(도움 받음) 제외
+  assert.equal(parseCSV(outputs['app_check_responses.csv']).length, 20);
+  assert.ok(!outputs['responses.csv'].includes('T01') && !outputs['reference_responses.csv'].includes('T01'));
+  assert.ok(!Object.values(outputs).some((t) => t.includes('Z01')));
+
+  const labels = parseCSV(outputs['labels.csv']);
+  assert.deepEqual(labels.map((l) => `${l.examinee_id}|${l.set_id}|${l.condition}|${l.self_report_help}`),
+    ['P01|X|normal|no', 'P01|Y|ai|no', 'P02|Y|normal|no', 'P02|X|ai|no']);
+
+  const has = (re) => assert.ok(warnings.some((w) => re.test(w)), `경고 없음: ${re}`);
+  has(/P01_responses \(1\)\.csv: .*내용이 같아 한 번만/);
+  has(/P01_responses_다른본\.csv: 세션 P01\|X.*충돌/);
+  has(/memo\.csv: 알 수 없는 형식/);
+  has(/R02\|Y/);
+  has(/Z01/);
+  has(/P02: 배정표 순서 XY와 실제로 푼 순서 YX가 다름/);
+  has(/배정표에는 있지만 응시 기록이 없는 응시자: P03/);
+  has(/세트 X 기준 세션 2개/);
+  assert.equal(summary.reference_sessions_used, 3);
+  console.log(`    실험 ${summary.experiment_sessions}세션, 기준 ${summary.reference_sessions_used}세션(제외 ${summary.reference_sessions_excluded}), 점검용 ${summary.app_check_sessions}세션, 경고 ${warnings.length}건`);
+});
+
+test('정리: 합성 데이터 표시가 있는 입력이면 출력에도 표시', () => {
+  const files = fixture();
+  files[0] = { ...files[0], text: '# 합성 데이터(테스트용)\n' + files[0].text.replace(/^﻿/, '') };
+  const { outputs, synthetic } = mergeFiles(files, config);
+  assert.equal(synthetic, true);
+  assert.ok(Object.values(outputs).every((t) => t.includes('합성 데이터(테스트용)')));
+});
+
+test('응시 링크: 배정표로 만들고 AI 세트는 링크에 넣지 않음', () => {
+  const links = examLinks([{ examinee_id: 'p01', seat_id: 'a-01', order: 'xy', ai_set: 'Y' }], 'https://f320227.github.io/CBT-checking/supervisor.html?x=1');
+  assert.equal(links[0].url, 'https://f320227.github.io/CBT-checking/index.html?order=XY&id=P01&seat=A-01');
+  assert.ok(!/ai|Y$/.test(links[0].url.split('?')[1].replace('order=XY', '')));
+  assert.equal(roleOf('r12'), 'reference');
+});
+
+test('끝까지: 응시자별 파일 → merge-results → run-engine → evaluate (명령줄, Windows .bat과 같은 순서)', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pg-merge-'));
+  const inDir = path.join(tmp, 'collected');
+  fs.mkdirSync(inDir);
+  const files = [];
+  // 기준 그룹 R01~R06 (세트당 6세션), 실험 P01~P04, 앱 점검 T01
+  for (let i = 1; i <= 6; i += 1) files.push(...examinee(`R0${i}`, `D-0${i % 5 + 1}`, i % 2 ? ['X', 'Y'] : ['Y', 'X'], { X: 'no', Y: 'no' }, 20 + i * 4));
+  for (let i = 1; i <= 4; i += 1) files.push(...examinee(`P0${i}`, `A-0${i}`, i % 2 ? ['X', 'Y'] : ['Y', 'X'], { X: 'no', Y: 'no' }, 25 + i));
+  files.push(...examinee('T01', 'C-01', ['X', 'Y']));
+  for (const f of files) fs.writeFileSync(path.join(inDir, f.name), f.text);
+  fs.writeFileSync(path.join(inDir, 'assignment.csv'), 'examinee_id,seat_id,order,ai_set\nP01,A-01,XY,Y\nP02,A-02,YX,X\nP03,A-03,XY,X\nP04,A-04,YX,Y\n');
+  const key = toCSV(Object.entries(itemsBySet).flatMap(([s, ids]) => ids.map((id, i) => ({ set_id: s, item_id: id, correct_answer: (i % 5) + 1 }))), ['set_id', 'item_id', 'correct_answer']);
+  const dataDir = path.join(tmp, 'private');
+  const node = (args) => spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8' });
+
+  const m = node(['cli/merge-results.mjs', '--in', inDir, '--out', dataDir]);
+  assert.equal(m.status, 0, m.stderr);
+  fs.writeFileSync(path.join(dataDir, 'answer_key.csv'), key); // 정답표는 진행자가 직접 넣음
+  for (const f of ['responses.csv', 'reference_responses.csv', 'labels.csv', 'app_check_responses.csv', 'merge_report.txt']) assert.ok(fs.existsSync(path.join(dataDir, f)), f);
+  const r = node(['cli/run-engine.mjs', '--data-dir', dataDir, '--out-dir', path.join(tmp, 'results')]);
+  assert.equal(r.status, 0, r.stderr);
+  const scores = parseCSV(fs.readFileSync(path.join(tmp, 'results', 'session_scores.csv'), 'utf8'));
+  assert.equal(scores.length, 8);                       // P01~P04 × 2세트 (T01 없음)
+  assert.ok(scores.every((s) => s.examinee_id.startsWith('P')));
+  assert.equal(scores[0].n_reference_sessions, '6');
+  const e = node(['cli/evaluate.mjs', '--results-dir', path.join(tmp, 'results'), '--labels', path.join(dataDir, 'labels.csv')]);
+  assert.equal(e.status, 0, e.stderr);
+  const md = fs.readFileSync(path.join(tmp, 'results', 'evaluation.md'), 'utf8');
+  assert.match(md, /탐지율 \| '확인 필요'인 ai 세션 수 \/ 전체 ai 세션 수 \| \d+\/4/);
+  assert.ok(!md.includes('합성 데이터(테스트용)'));     // 실제 형식 입력에는 합성 표시가 붙지 않음
+  console.log(`    merge → run-engine(${scores.length}세션, 기준 ${scores[0].n_reference_sessions}세션) → evaluate 완료`);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('추가: 이름을 바꾼 합성 데이터도 run-engine 결과에 합성 표시가 붙음', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pg-syn-'));
+  for (const [from, to] of [['sample_synthetic_responses.csv', 'x_responses.csv'], ['sample_synthetic_reference_responses.csv', 'x_reference_responses.csv'], ['sample_synthetic_answer_key.csv', 'x_answer_key.csv']]) {
+    fs.copyFileSync(path.join(ROOT, 'data', from), path.join(tmp, to));
+  }
+  const r = spawnSync(process.execPath, ['cli/run-engine.mjs', '--data-dir', tmp, '--prefix', 'x_', '--out-dir', path.join(tmp, 'out')], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(fs.readFileSync(path.join(tmp, 'out', 'session_scores.csv'), 'utf8').includes('합성 데이터(테스트용)'));
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('추가: 조건표를 다루는 진행자 도구는 응시·감독관 화면과 분리됨', () => {
+  for (const f of ['src/exam-app.js', 'src/supervisor-app.js', 'src/replay.js', 'src/engine.js', 'src/recorder.js']) {
+    assert.ok(!/merge\.js|tools-app/.test(read(f)), `${f}가 진행자 도구를 불러옴`);
+  }
+  assert.ok(!/engine\.js/.test(read('src/tools-app.js')) && !/engine\.js/.test(read('src/merge.js')), '진행자 도구가 엔진을 불러옴');
+  const tools = read('tools.html');
+  assert.deepEqual(JSON.parse(tools.match(/포함된 모듈: (\[.*\])/)[1]), ['src/csv.js', 'src/recorder.js', 'src/merge.js', 'src/tools-app.js']);
+  for (const f of ['tools.html', 'src/merge.js', 'src/tools-app.js']) assert.ok(!/부정행위자|cheater|적발|확정|부정 확률/i.test(read(f)), f);
+});

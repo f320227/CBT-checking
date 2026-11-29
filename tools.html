@@ -1,0 +1,880 @@
+<!-- 자동 생성 파일: 직접 고치지 말고 templates/와 src/를 고친 뒤 `node cli/build-html.mjs`를 실행하세요. -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>진행자 도구 - 패턴가드(가칭)</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <link rel="stylesheet" href="styles/supervisor.css">
+</head>
+<body class="sup-body">
+  <!-- 진행자 도구: 화면 코드는 src/tools-app.js, 정리 로직은 src/merge.js -->
+  <header class="sup-header">
+    <div class="sup-title">
+      <h1>진행자 도구</h1>
+      <span class="muted">응시 링크 만들기 · 응시 파일 정리 · 파일은 이 컴퓨터의 브라우저 안에서만 처리됩니다</span>
+    </div>
+    <div id="synthetic-badge" class="synthetic-badge" hidden>⚠ 합성 데이터(테스트용)</div>
+  </header>
+  <div class="notices">
+    <p><strong>진행자 전용 화면입니다.</strong> 배정표(어느 세트를 AI로 푸는지)와 조건표(labels.csv)는 응시자·감독관 화면에 보이지 않게 진행자 컴퓨터에만 두세요.</p>
+  </div>
+
+  <section class="panel" aria-labelledby="links-title">
+    <h2 id="links-title">1. 응시 전: 배정표로 응시 링크 만들기</h2>
+    <p class="hint">배정표 열: examinee_id, seat_id, order(XY 또는 YX), ai_set(X 또는 Y). 링크에는 ai_set이 들어가지 않습니다.</p>
+    <div class="row">
+      <label class="file-slot"><span class="slot-name">배정표 <small>assignment.csv</small></span>
+        <input type="file" id="f-assign" accept=".csv,text/csv"></label>
+      <label class="file-slot" style="flex:1"><span class="slot-name">응시 화면 주소</span>
+        <input type="text" id="base-url" style="width:100%"></label>
+      <button id="btn-template" type="button">빈 배정표 양식 받기</button>
+    </div>
+    <div id="links-out"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="merge-title">
+    <h2 id="merge-title">2. 응시 후: 응시 파일 정리</h2>
+    <p class="hint">응시자별 파일(P01_responses.csv, P01_events.csv, P01_selfreport.csv …)을 한꺼번에 고르세요. 배정표도 함께 고르면 평가용 조건표(labels.csv)를 만듭니다.
+      P는 실험, R은 기준 그룹(자기보고 '도움 받음' 세션 제외), T는 앱 점검용으로 따로 나눕니다.</p>
+    <label class="file-slot"><span class="slot-name">응시 파일 + 배정표 <small>여러 개 선택</small></span>
+      <input type="file" id="f-collected" accept=".csv,text/csv" multiple></label>
+    <div id="merge-out"></div>
+  </section>
+
+  <script type="module">
+// 자동 생성: node cli/build-html.mjs (원본: src/csv.js, src/recorder.js, src/merge.js, src/tools-app.js)
+// 포함된 모듈: ["src/csv.js","src/recorder.js","src/merge.js","src/tools-app.js"]
+globalThis.__PG_INLINE__ = {"config.json":{"k":2,"min_items":6,"baseline_source":"reference_file","mad_switch_n":20,"mad_multiplier":2,"mad_scale":1.4826,"min_reference_per_set":5,"min_sample_sessions":8,"exam":{"sets":["X","Y"],"time_limit_min":25,"options":5},"seat_layout":{"rows":4,"cols":5,"row_labels":"ABCD"}}};
+const __pg_modules = {};
+// ---- src/csv.js ----
+__pg_modules["src/csv.js"] = (() => {
+// =============================================================================
+// CSV ↔ 객체 배열 변환 (브라우저·Node 공용, 외부 패키지 없음)
+// -----------------------------------------------------------------------------
+// - 첫 줄(주석 제외)은 열 이름(헤더)입니다.
+// - '#'으로 시작하는 줄은 주석으로 보고 건너뜁니다.
+//   (결과 파일 맨 위의 '# 합성 데이터(테스트용)' 같은 안내 문구용)
+// - 큰따옴표로 감싼 칸 안의 쉼표, 줄바꿈, "" (따옴표 자체)를 처리합니다.
+// - 엑셀이 붙이는 BOM(﻿)은 지웁니다.
+// =============================================================================
+
+/**
+ * CSV 문자열 → 객체 배열
+ * 예) "a,b\n1,2" → [{ a: "1", b: "2" }]
+ * 값은 모두 문자열이며 앞뒤 공백을 지웁니다. 빈칸은 "" 입니다.
+ */
+function parseCSV(text) {
+  if (typeof text !== 'string') throw new Error('parseCSV: 문자열을 넣어 주세요.');
+  const src = text.replace(/^﻿/, '');
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+  let atLineStart = true;
+  let i = 0;
+
+  while (i < src.length) {
+    const ch = src[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') { field += '"'; i += 2; continue; } // "" → "
+        inQuotes = false; i += 1; continue;
+      }
+      field += ch; i += 1; continue;
+    }
+    // 줄 맨 앞의 '#'은 주석 줄 → 줄 끝까지 건너뜀
+    if (atLineStart && ch === '#') {
+      while (i < src.length && src[i] !== '\n') i += 1;
+      i += 1;
+      continue;
+    }
+    atLineStart = false;
+    if (ch === '"') { inQuotes = true; i += 1; continue; }
+    if (ch === ',') { row.push(field); field = ''; i += 1; continue; }
+    if (ch === '\r') { i += 1; continue; }
+    if (ch === '\n') {
+      row.push(field); rows.push(row);
+      row = []; field = ''; atLineStart = true; i += 1;
+      continue;
+    }
+    field += ch; i += 1;
+  }
+  if (field !== '' || row.length > 0) { row.push(field); rows.push(row); }
+
+  // 완전히 빈 줄은 버림
+  const nonEmpty = rows.filter((r) => !(r.length === 1 && r[0].trim() === ''));
+  if (nonEmpty.length === 0) return [];
+
+  const header = nonEmpty[0].map((h) => h.trim());
+  return nonEmpty.slice(1).map((r) => {
+    const obj = {};
+    header.forEach((h, idx) => { obj[h] = (r[idx] === undefined ? '' : r[idx]).trim(); });
+    return obj;
+  });
+}
+
+/** 칸 하나를 CSV 규칙에 맞게 감싸기 */
+function escapeField(v) {
+  if (v === null || v === undefined) return '';
+  const s = String(v);
+  if (/[",\r\n]/.test(s) || s.startsWith('#') || s !== s.trim()) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+
+/**
+ * 객체 배열 → CSV 문자열
+ * @param rows    객체 배열
+ * @param columns 열 이름 배열 (생략하면 첫 행의 키 사용)
+ * @param options { notices: ['안내 문구', ...] } → 맨 위에 '# 안내 문구' 줄로 넣음
+ *                { bom: true } → 엑셀에서 한글이 깨지지 않게 BOM을 붙임
+ */
+function toCSV(rows, columns, options = {}) {
+  const cols = columns || (rows.length > 0 ? Object.keys(rows[0]) : []);
+  const lines = [];
+  for (const n of options.notices || []) lines.push(`# ${String(n).replace(/[\r\n]+/g, ' ')}`);
+  lines.push(cols.map(escapeField).join(','));
+  for (const r of rows) lines.push(cols.map((c) => escapeField(r[c])).join(','));
+  return (options.bom ? '﻿' : '') + lines.join('\n') + '\n';
+}
+
+return { parseCSV, toCSV };
+})();
+
+// ---- src/recorder.js ----
+__pg_modules["src/recorder.js"] = (() => {
+// =============================================================================
+// 응시 기록기 (recorder) - 시간 측정과 기록 로직
+// -----------------------------------------------------------------------------
+// - 화면(DOM)과 분리된 순수 로직입니다. 브라우저와 Node.js 양쪽에서 동작합니다.
+// - 시계(now)를 밖에서 넣어 줄 수 있어서, Node 테스트에서 가짜 시계로 시간을 정확히 검사할 수 있습니다.
+// - 모든 시간은 밀리초(ms) 정수로 기록하고, 파일로 내보낼 때만 초 단위 소수점 셋째 자리로 씁니다.
+//   (ms 정수 ÷ 1000을 소수점 셋째 자리로 쓰면 값이 바뀌지 않으므로 원래 기록을 잃지 않습니다.)
+// - 정답표나 이상 탐지 엔진은 전혀 사용하지 않습니다.
+//
+// 진행 단계(phase):
+//   ready → practice → before_set → set → (break → set) → selfreport → done
+// =============================================================================
+const { toCSV } = __pg_modules["src/csv.js"];
+
+/** 이벤트 종류 (session_resume: 새로고침·닫힘 후 이어서 진행한 시점) */
+const EVENT_TYPES = Object.freeze([
+  'session_start', 'item_shown', 'option_selected', 'item_left', 'session_end',
+  'page_hidden', 'page_visible', 'session_resume',
+]);
+
+/** 출력 파일 열 순서 (응시 기록은 엔진 입력 형식과 정확히 같음) */
+const RESPONSE_COLUMNS = ['examinee_id', 'set_id', 'seat_id', 'item_id', 'answer', 'time_sec'];
+const EVENT_COLUMNS = ['examinee_id', 'set_id', 'seat_id', 'item_id', 'event_type', 'option', 'timestamp_ms'];
+const SELFREPORT_COLUMNS = ['examinee_id', 'set_id', 'external_help'];
+
+const BACKUP_VERSION = 1;
+
+/**
+ * URL의 세트 순서 값 읽기. 예) 'YX' → ['Y', 'X']
+ * 세트 목록과 정확히 같은 글자들로 이루어져야 하며, 아니면 null을 돌려줍니다.
+ */
+function parseOrder(param, sets = ['X', 'Y']) {
+  const s = String(param === undefined || param === null ? '' : param).trim().toUpperCase();
+  const arr = s.split('');
+  if (arr.length !== sets.length) return null;
+  if ([...arr].sort().join('') !== [...sets].map((x) => String(x).toUpperCase()).sort().join('')) return null;
+  return arr;
+}
+
+/**
+ * items/items.json 읽기 → 세트별 문항 번호 목록과 이미지 경로
+ * 형식: [{ set_id, item_id, points, image }, ...]  (파일에 적힌 순서대로 출제)
+ * @returns { itemsBySet: { X: ['X01', ...] }, imageOf: { X01: 'items/X01.png' } }
+ */
+function indexItems(items) {
+  if (!Array.isArray(items)) throw new Error('items.json은 배열이어야 합니다.');
+  const itemsBySet = {};
+  const imageOf = {};
+  for (const it of items) {
+    const setId = String(it.set_id || '').trim();
+    const itemId = String(it.item_id || '').trim();
+    if (!setId || !itemId) throw new Error('items.json의 각 항목에는 set_id와 item_id가 필요합니다.');
+    (itemsBySet[setId] = itemsBySet[setId] || []).push(itemId);
+    imageOf[itemId] = it.image || '';
+  }
+  return { itemsBySet, imageOf };
+}
+
+/**
+ * items/practice.json 읽기 → 연습 문항 하나 { item_id, image }
+ * 배열([{ set_id: 'P', item_id: 'P01', points: 0, image }])과 객체({ item_id, image }) 형식 모두 받음
+ */
+function practiceItem(practice) {
+  const p = Array.isArray(practice) ? practice[0] : practice;
+  if (!p || !p.image) throw new Error('practice.json에 연습 문항 이미지가 없습니다.');
+  return { item_id: String(p.item_id || 'practice'), image: p.image };
+}
+
+/** 응시자 번호가 T로 시작하면(T01, T02…) '앱 점검용' 기록 */
+function isAppCheckId(examineeId) {
+  return /^T\d+$/i.test(String(examineeId || '').trim());
+}
+
+/** 밀리초 → 초 문자열 (소수점 셋째 자리). 예) 41237 → "41.237" */
+function formatTimeSec(ms) {
+  return (ms / 1000).toFixed(3);
+}
+
+/** 깊은 복사 (백업용) */
+function clone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+class Recorder {
+  /**
+   * 새 응시 기록 만들기
+   * @param examinee_id 응시자 번호(가명, 예: P01)
+   * @param seat_id     좌석 번호(예: A-03)
+   * @param order       세트 순서 배열(예: ['X', 'Y'])
+   * @param itemsBySet  세트별 문항 번호 배열(예: { X: ['X1', ...], Y: [...] })
+   * @param timeLimitMs 세트당 제한 시간(밀리초)
+   * @param now         현재 시각을 돌려주는 함수(기본: Date.now)
+   */
+  constructor({ examinee_id, seat_id, order, itemsBySet, timeLimitMs, now = () => Date.now() }) {
+    if (!examinee_id || !seat_id) throw new Error('응시자 번호와 좌석 번호가 필요합니다.');
+    if (!Array.isArray(order) || order.length === 0) throw new Error('세트 순서가 필요합니다.');
+    if (!(timeLimitMs > 0)) throw new Error('제한 시간이 필요합니다.');
+    this.now = now;
+    this.state = {
+      version: BACKUP_VERSION,
+      examinee_id: String(examinee_id),
+      seat_id: String(seat_id),
+      order: [...order],
+      time_limit_ms: timeLimitMs,
+      phase: 'ready',
+      set_index: 0,           // 지금(또는 다음에) 풀 세트의 순서 번호
+      practice: { answer: null }, // 연습 문항 선택 (파일에 기록하지 않음)
+      sets: {},
+      events: [],
+      selfreport: {},
+      hidden: false,          // 지금 화면이 가려져 있는지
+      saved_at: null,         // 마지막 백업 시각
+    };
+    for (const setId of order) {
+      const ids = itemsBySet && itemsBySet[setId];
+      if (!Array.isArray(ids) || ids.length === 0) throw new Error(`세트 ${setId}의 문항 목록이 없습니다.`);
+      this.state.sets[setId] = {
+        item_ids: [...ids],
+        started_at: null,
+        deadline: null,
+        ended_at: null,
+        end_reason: null,
+        current_index: 0,
+        answers: Object.fromEntries(ids.map((id) => [id, null])),
+        dwell_ms: Object.fromEntries(ids.map((id) => [id, 0])), // 문항별 머문 시간 합
+        open_visit: null,     // 지금 보고 있는 문항 { item_id, since }
+      };
+      this.state.selfreport[setId] = null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 상태 읽기
+  // ---------------------------------------------------------------------------
+  get phase() { return this.state.phase; }
+  get examineeId() { return this.state.examinee_id; }
+  get order() { return [...this.state.order]; }
+  /** 지금 푸는(또는 다음에 풀) 세트 번호 */
+  get currentSetId() { return this.state.order[this.state.set_index]; }
+  get currentSet() { return this.state.sets[this.currentSetId]; }
+  /** 지금 보고 있는 문항 번호 */
+  get currentItemId() {
+    const s = this.currentSet;
+    return s ? s.item_ids[s.current_index] : null;
+  }
+  get currentIndex() { return this.currentSet ? this.currentSet.current_index : 0; }
+
+  /** 남은 시간(밀리초). 세트 진행 중이 아니면 null */
+  remainingMs() {
+    if (this.state.phase !== 'set') return null;
+    return Math.max(0, this.currentSet.deadline - this.now());
+  }
+
+  /** 현재 세트에서 답을 고른 문항 수 */
+  answeredCount(setId = this.currentSetId) {
+    const s = this.state.sets[setId];
+    return s.item_ids.filter((id) => s.answers[id] !== null).length;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 내부 도우미
+  // ---------------------------------------------------------------------------
+  /** 이벤트 한 줄 남기기 */
+  _log(eventType, { setId, itemId = '', option = '', t }) {
+    this.state.events.push({
+      examinee_id: this.state.examinee_id,
+      set_id: setId,
+      seat_id: this.state.seat_id,
+      item_id: itemId,
+      event_type: eventType,
+      option: option === null || option === undefined ? '' : String(option),
+      timestamp_ms: t,
+    });
+  }
+
+  _requirePhase(...phases) {
+    if (!phases.includes(this.state.phase)) {
+      throw new Error(`지금 단계(${this.state.phase})에서는 할 수 없는 동작입니다.`);
+    }
+  }
+
+  /** 문항 화면 열기: 방문 시작 시각을 기억하고 item_shown 기록 */
+  _show(index, t) {
+    const s = this.currentSet;
+    s.current_index = index;
+    s.open_visit = { item_id: s.item_ids[index], since: t };
+    this._log('item_shown', { setId: this.currentSetId, itemId: s.item_ids[index], t });
+  }
+
+  /** 문항 화면 닫기: 머문 시간을 더하고 item_left 기록 */
+  _leave(t) {
+    const s = this.currentSet;
+    if (!s.open_visit) return;
+    const v = s.open_visit;
+    s.dwell_ms[v.item_id] += Math.max(0, t - v.since);
+    s.open_visit = null;
+    this._log('item_left', { setId: this.currentSetId, itemId: v.item_id, t });
+  }
+
+  /** 제한 시간이 지났으면 자동 제출. 자동 제출했으면 true */
+  _expireIfNeeded() {
+    if (this.state.phase === 'set' && this.now() >= this.currentSet.deadline) {
+      this.submitSet('timeout');
+      return true;
+    }
+    return false;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 연습 문항 (아무것도 기록하지 않음)
+  // ---------------------------------------------------------------------------
+  startPractice() {
+    this._requirePhase('ready');
+    this.state.phase = 'practice';
+  }
+
+  selectPracticeOption(option) {
+    this._requirePhase('practice');
+    this.state.practice.answer = option;
+  }
+
+  endPractice() {
+    this._requirePhase('practice');
+    this.state.phase = 'before_set';
+  }
+
+  // ---------------------------------------------------------------------------
+  // 세트 진행
+  // ---------------------------------------------------------------------------
+  /** 세트 시작: session_start 기록 후 첫 문항을 보여 줌 */
+  startSet() {
+    this._requirePhase('before_set', 'break');
+    const t = this.now();
+    const s = this.currentSet;
+    s.started_at = t;
+    s.deadline = t + this.state.time_limit_ms;
+    this.state.phase = 'set';
+    this.state.hidden = false;
+    this._log('session_start', { setId: this.currentSetId, t });
+    this._show(0, t);
+  }
+
+  /** 다른 문항으로 이동 (이전 문항 방문을 닫고 새 문항 방문을 엶) */
+  goTo(index) {
+    this._requirePhase('set');
+    if (this._expireIfNeeded()) return;
+    const s = this.currentSet;
+    if (index < 0 || index >= s.item_ids.length || index === s.current_index) return;
+    const t = this.now();
+    this._leave(t);
+    this._show(index, t);
+  }
+
+  next() { this.goTo(this.currentIndex + 1); }
+  prev() { this.goTo(this.currentIndex - 1); }
+
+  /** 보기 선택 (같은 보기를 다시 눌러도 이벤트는 남김) */
+  selectOption(option) {
+    this._requirePhase('set');
+    if (this._expireIfNeeded()) return;
+    const n = Number(option);
+    if (!Number.isInteger(n) || n < 1) throw new Error(`잘못된 보기 번호: ${option}`);
+    const t = this.now();
+    this.currentSet.answers[this.currentItemId] = n;
+    this._log('option_selected', { setId: this.currentSetId, itemId: this.currentItemId, option: n, t });
+  }
+
+  /** 다른 앱 전환 등으로 화면이 가려짐 (시간은 계속 흐르며 time_sec에 포함됨) */
+  pageHidden() {
+    if (this.state.phase !== 'set' || this.state.hidden) return;
+    this.state.hidden = true;
+    this._log('page_hidden', { setId: this.currentSetId, itemId: this.currentItemId, t: this.now() });
+  }
+
+  /** 화면이 다시 보임 */
+  pageVisible() {
+    if (this.state.phase !== 'set' || !this.state.hidden) return;
+    this.state.hidden = false;
+    if (this._expireIfNeeded()) return;
+    this._log('page_visible', { setId: this.currentSetId, itemId: this.currentItemId, t: this.now() });
+  }
+
+  /** 주기적으로 부름: 제한 시간이 끝났으면 자동 제출하고 true */
+  tick() {
+    return this._expireIfNeeded();
+  }
+
+  /**
+   * 세트 제출
+   * @param reason 'submit'(제출 버튼) 또는 'timeout'(시간 종료)
+   * 시간 종료일 때는 마감 시각에 문항 방문과 세트를 닫습니다.
+   */
+  submitSet(reason = 'submit') {
+    this._requirePhase('set');
+    const s = this.currentSet;
+    const t = this.now();
+    let endReason = reason;
+    if (t >= s.deadline) endReason = 'timeout';
+    const end = endReason === 'timeout' ? s.deadline : t;
+    this._leave(end);
+    this._log('session_end', { setId: this.currentSetId, option: endReason, t: end });
+    s.ended_at = end;
+    s.end_reason = endReason;
+    this.state.hidden = false;
+    if (this.state.set_index < this.state.order.length - 1) {
+      this.state.set_index += 1;
+      this.state.phase = 'break';
+    } else {
+      this.state.phase = 'selfreport';
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 자기보고
+  // ---------------------------------------------------------------------------
+  setSelfReport(setId, value) {
+    this._requirePhase('selfreport');
+    if (!(setId in this.state.selfreport)) throw new Error(`없는 세트: ${setId}`);
+    if (value !== 'yes' && value !== 'no') throw new Error('yes 또는 no만 가능합니다.');
+    this.state.selfreport[setId] = value;
+  }
+
+  selfReportComplete() {
+    return this.state.order.every((id) => this.state.selfreport[id] !== null);
+  }
+
+  finish() {
+    this._requirePhase('selfreport');
+    if (!this.selfReportComplete()) throw new Error('모든 세트의 자기보고가 필요합니다.');
+    this.state.phase = 'done';
+  }
+
+  // ---------------------------------------------------------------------------
+  // 출력
+  // ---------------------------------------------------------------------------
+  /** 응시 기록 행 (시작한 세트만, 문항 순서대로) */
+  responsesRows() {
+    const rows = [];
+    for (const setId of this.state.order) {
+      const s = this.state.sets[setId];
+      if (s.started_at === null) continue;
+      for (const id of s.item_ids) {
+        rows.push({
+          examinee_id: this.state.examinee_id,
+          set_id: setId,
+          seat_id: this.state.seat_id,
+          item_id: id,
+          answer: s.answers[id] === null ? '' : String(s.answers[id]),
+          time_sec: formatTimeSec(s.dwell_ms[id]),
+        });
+      }
+    }
+    return rows;
+  }
+
+  eventsRows() {
+    return this.state.events.map((e) => ({ ...e }));
+  }
+
+  selfreportRows() {
+    return this.state.order.map((setId) => ({
+      examinee_id: this.state.examinee_id,
+      set_id: setId,
+      external_help: this.state.selfreport[setId] || '',
+    }));
+  }
+
+  /** 저장할 파일 3개 [{ name, text }] (엑셀 호환 BOM 포함) */
+  exportFiles() {
+    const id = this.state.examinee_id;
+    const opt = { bom: true };
+    return [
+      { name: `${id}_responses.csv`, text: toCSV(this.responsesRows(), RESPONSE_COLUMNS, opt) },
+      { name: `${id}_events.csv`, text: toCSV(this.eventsRows(), EVENT_COLUMNS, opt) },
+      { name: `${id}_selfreport.csv`, text: toCSV(this.selfreportRows(), SELFREPORT_COLUMNS, opt) },
+    ];
+  }
+
+  // ---------------------------------------------------------------------------
+  // 백업과 복원 (브라우저 저장소에 계속 저장하기 위한 것)
+  // ---------------------------------------------------------------------------
+  /** 현재 상태를 JSON으로 바꿀 수 있는 객체로 돌려줌. 저장 시각을 함께 기록 */
+  toBackup() {
+    this.state.saved_at = this.now();
+    return clone(this.state);
+  }
+
+  /**
+   * 백업에서 복원합니다.
+   * 세트 진행 중이었다면:
+   *  - 열려 있던 문항 방문은 마지막 백업 시각에 닫습니다 (닫혀 있던 시간은 time_sec에 넣지 않음)
+   *  - session_resume 이벤트를 남기고, 같은 문항을 다시 보여 줍니다
+   *  - 그 사이 제한 시간이 끝났으면 자동 제출합니다 (시계는 세트 시작 기준으로 계속 흐름)
+   */
+  static restore(backup, { now = () => Date.now() } = {}) {
+    if (!backup || backup.version !== BACKUP_VERSION) throw new Error('백업 형식이 맞지 않습니다.');
+    const rec = Object.create(Recorder.prototype);
+    rec.now = now;
+    rec.state = clone(backup);
+
+    if (rec.state.phase === 'set') {
+      const s = rec.currentSet;
+      const t = rec.now();
+      const lastAlive = rec.state.saved_at === null ? t : rec.state.saved_at;
+      if (s.open_visit) rec._leave(Math.min(lastAlive, s.deadline));
+      rec.state.hidden = false;
+      rec._log('session_resume', { setId: rec.currentSetId, itemId: '', t });
+      if (t >= s.deadline) {
+        rec.submitSet('timeout');
+      } else {
+        rec._show(s.current_index, t);
+      }
+    }
+    return rec;
+  }
+}
+
+return { EVENT_TYPES, RESPONSE_COLUMNS, EVENT_COLUMNS, SELFREPORT_COLUMNS, BACKUP_VERSION, parseOrder, indexItems, practiceItem, isAppCheckId, formatTimeSec, Recorder };
+})();
+
+// ---- src/merge.js ----
+__pg_modules["src/merge.js"] = (() => {
+// =============================================================================
+// 응시 파일 정리(병합) 로직 - 브라우저·Node 공용, DOM 없음
+// -----------------------------------------------------------------------------
+// 응시 화면이 응시자마다 만든 파일(P01_responses.csv, P01_events.csv, P01_selfreport.csv …)을
+// 모아서 분석용 파일로 합칩니다. 응시자 번호 첫 글자로 나눕니다.
+//   P → 실험 데이터        : responses.csv, events.csv, selfreport.csv
+//   R → 기준 그룹          : reference_responses.csv (+ reference_events.csv, reference_selfreport.csv)
+//                            자기보고가 '도움 받음(yes)'인 R 세션은 기준에서 뺍니다(혼자 푼 세션만 기준).
+//   T → 앱 점검용          : app_check_*.csv (실험 데이터와 섞지 않고 따로)
+//   그 밖의 번호           : 어디에도 넣지 않고 경고
+// 진행자 배정표(assignment.csv: examinee_id, seat_id, order, ai_set)를 함께 넣으면
+// 평가용 조건표 labels.csv(examinee_id, set_id, condition, self_report_help)를 만듭니다.
+// 이 파일은 cli/evaluate.mjs에서만 씁니다. (감독관 화면과 엔진은 쓰지 않음)
+// 원본 행은 고치거나 지우지 않고 그대로 옮깁니다(중복·충돌 파일만 빼고 경고).
+// =============================================================================
+const { parseCSV, toCSV } = __pg_modules["src/csv.js"];
+const { RESPONSE_COLUMNS, EVENT_COLUMNS, SELFREPORT_COLUMNS, parseOrder } = __pg_modules["src/recorder.js"];
+
+const ASSIGNMENT_COLUMNS = ['examinee_id', 'seat_id', 'order', 'ai_set'];
+const LABEL_COLUMNS = ['examinee_id', 'set_id', 'condition', 'self_report_help'];
+const SYNTHETIC_MARK = '합성 데이터(테스트용)';
+
+/** 응시자 번호 → 역할 (P 실험, R 기준 그룹, T 앱 점검용, 그 밖은 unknown) */
+function roleOf(examineeId) {
+  const id = String(examineeId || '').trim().toUpperCase();
+  if (/^P\d+$/.test(id)) return 'experiment';
+  if (/^R\d+$/.test(id)) return 'reference';
+  if (/^T\d+$/.test(id)) return 'app_check';
+  return 'unknown';
+}
+
+/** 파일 종류 알아내기: 열 이름이 어느 형식과 같은지로 판단 */
+function kindOf(columns) {
+  const same = (want) => want.length === columns.length && want.every((c, i) => c === columns[i]);
+  if (same(RESPONSE_COLUMNS)) return 'responses';
+  if (same(EVENT_COLUMNS)) return 'events';
+  if (same(SELFREPORT_COLUMNS)) return 'selfreport';
+  if (same(ASSIGNMENT_COLUMNS)) return 'assignment';
+  return null;
+}
+
+/** CSV 글자에서 열 이름 줄 읽기 (주석 줄·BOM 건너뜀) */
+function headerOf(text) {
+  const line = text.replace(/^﻿/, '').split(/\r?\n/).find((l) => l.trim() !== '' && !l.startsWith('#'));
+  return line ? line.split(',').map((c) => c.trim()) : [];
+}
+
+const sessionOf = (r) => `${String(r.examinee_id).trim()}|${String(r.set_id).trim()}`;
+
+/**
+ * 파일들을 정리합니다.
+ * @param files  [{ name, text }]  (CSV 파일 이름과 내용)
+ * @param config { exam: { sets: ['X','Y'] } } (배정표 확인용)
+ * @returns { outputs: { 파일이름: CSV글자 }, summary, warnings: [문장], synthetic }
+ */
+function mergeFiles(files, config = {}) {
+  const sets = (config.exam && config.exam.sets) || ['X', 'Y'];
+  const warnings = [];
+  const seenText = new Map();       // 같은 내용 파일 두 번 → 하나만
+  const bySession = { responses: new Map(), events: new Map(), selfreport: new Map() }; // 세션 → { file, rows }
+  const assignment = [];
+  let synthetic = false;
+  const fileReport = [];
+
+  for (const f of files) {
+    const text = String(f.text || '');
+    if (text.includes(SYNTHETIC_MARK)) synthetic = true;
+    const kind = kindOf(headerOf(text));
+    if (!kind) { warnings.push(`${f.name}: 알 수 없는 형식이라 건너뜀 (열 이름: ${headerOf(text).join(', ') || '없음'})`); fileReport.push({ name: f.name, kind: '건너뜀', rows: 0 }); continue; }
+    const norm = text.replace(/^﻿/, '').replace(/\r\n/g, '\n').trim();
+    if (seenText.has(norm)) { warnings.push(`${f.name}: ${seenText.get(norm)}과 내용이 같아 한 번만 씀`); fileReport.push({ name: f.name, kind: `${kind}(중복)`, rows: 0 }); continue; }
+    seenText.set(norm, f.name);
+    const rows = parseCSV(text);
+    fileReport.push({ name: f.name, kind, rows: rows.length });
+    if (kind === 'assignment') { assignment.push(...rows); continue; }
+
+    // 세션별로 묶기. 같은 세션이 다른 파일에 또 있으면 먼저 넣은 파일만 쓰고 경고 (섞지 않음)
+    const groups = new Map();
+    for (const r of rows) {
+      const key = sessionOf(r);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(r);
+    }
+    for (const [key, list] of groups) {
+      const prev = bySession[kind].get(key);
+      if (prev) { warnings.push(`${f.name}: 세션 ${key}이(가) ${prev.file}에도 있어 이 파일의 ${key}는 쓰지 않음 (충돌, 확인 필요)`); continue; }
+      bySession[kind].set(key, { file: f.name, rows: list });
+    }
+  }
+
+  // ---- 역할별로 나누기 ----
+  const pick = (kind, role) => [...bySession[kind].values()].flatMap((g) => g.rows).filter((r) => roleOf(r.examinee_id) === role);
+  const unknownIds = new Set();
+  for (const kind of ['responses', 'events', 'selfreport']) {
+    for (const g of bySession[kind].values()) for (const r of g.rows) if (roleOf(r.examinee_id) === 'unknown') unknownIds.add(r.examinee_id);
+  }
+  if (unknownIds.size) warnings.push(`P·R·T로 시작하지 않는 응시자 번호는 어디에도 넣지 않음: ${[...unknownIds].join(', ')}`);
+
+  // 기준 그룹: 자기보고 yes인 세션은 빼고, 자기보고가 없는 세션은 넣되 경고
+  const refSelf = new Map(pick('selfreport', 'reference').map((r) => [sessionOf(r), String(r.external_help).trim()]));
+  const refSessions = [...new Set(pick('responses', 'reference').map(sessionOf))];
+  const refExcluded = refSessions.filter((s) => refSelf.get(s) === 'yes');
+  const refNoReport = refSessions.filter((s) => !refSelf.has(s));
+  if (refExcluded.length) warnings.push(`기준 그룹에서 뺀 세션 (자기보고 '도움 받음'): ${refExcluded.join(', ')}`);
+  if (refNoReport.length) warnings.push(`자기보고 파일이 없는 기준 그룹 세션 (기준에 넣었음, 확인 필요): ${refNoReport.join(', ')}`);
+  const keepRef = (r) => !refExcluded.includes(sessionOf(r));
+
+  // ---- 조건표 (배정표 → labels) ----
+  const labels = [];
+  const expResp = pick('responses', 'experiment');
+  const expSelf = new Map(pick('selfreport', 'experiment').map((r) => [sessionOf(r), String(r.external_help).trim()]));
+  const expIds = [...new Set(expResp.map((r) => String(r.examinee_id).trim()))];
+  if (assignment.length) {
+    const byId = new Map();
+    for (const a of assignment) {
+      const id = String(a.examinee_id).trim().toUpperCase();
+      if (byId.has(id)) { warnings.push(`배정표에 ${id}가 두 번 있음 (첫 줄만 씀)`); continue; }
+      byId.set(id, a);
+    }
+    for (const id of expIds) {
+      const a = byId.get(id.toUpperCase());
+      if (!a) { warnings.push(`배정표에 없는 실험 응시자: ${id} (조건표에서 빠짐)`); continue; }
+      const aiSet = String(a.ai_set).trim().toUpperCase();
+      if (!sets.includes(aiSet)) { warnings.push(`${id}: 배정표의 ai_set 값이 잘못됨 (${a.ai_set})`); continue; }
+      // 배정표의 세트 순서와 실제로 푼 순서 비교 (응시 기록은 푼 순서대로 저장됨)
+      const order = parseOrder(a.order, sets);
+      const actual = [...new Set(expResp.filter((r) => r.examinee_id === id).map((r) => r.set_id))];
+      if (!order) warnings.push(`${id}: 배정표의 order 값이 잘못됨 (${a.order})`);
+      else if (order.join('') !== actual.join('')) warnings.push(`${id}: 배정표 순서 ${order.join('')}와 실제로 푼 순서 ${actual.join('')}가 다름 (확인 필요)`);
+      const seat = expResp.find((r) => r.examinee_id === id).seat_id;
+      if (a.seat_id && String(a.seat_id).trim().toUpperCase() !== String(seat).trim().toUpperCase()) warnings.push(`${id}: 배정표 좌석 ${a.seat_id}와 기록 좌석 ${seat}가 다름`);
+      for (const setId of actual) {
+        const sr = expSelf.get(`${id}|${setId}`);
+        if (sr === undefined) warnings.push(`${id}|${setId}: 자기보고 파일 없음 (조건표의 self_report_help 빈칸)`);
+        labels.push({ examinee_id: id, set_id: setId, condition: setId === aiSet ? 'ai' : 'normal', self_report_help: sr || '' });
+      }
+    }
+    for (const id of byId.keys()) if (!expIds.some((x) => x.toUpperCase() === id)) warnings.push(`배정표에는 있지만 응시 기록이 없는 응시자: ${id}`);
+  } else if (expIds.length) {
+    warnings.push('배정표(assignment.csv)를 넣지 않아 조건표(labels.csv)를 만들지 않음');
+  }
+
+  // ---- 출력 파일 ----
+  const notices = synthetic ? [`${SYNTHETIC_MARK} - 합성 데이터가 섞인 입력으로 만든 파일`] : [];
+  const out = {};
+  const put = (name, rows, cols) => { if (rows.length) out[name] = toCSV(rows, cols, { notices, bom: true }); };
+  put('responses.csv', expResp, RESPONSE_COLUMNS);
+  put('events.csv', pick('events', 'experiment'), EVENT_COLUMNS);
+  put('selfreport.csv', pick('selfreport', 'experiment'), SELFREPORT_COLUMNS);
+  put('labels.csv', labels, LABEL_COLUMNS);
+  put('reference_responses.csv', pick('responses', 'reference').filter(keepRef), RESPONSE_COLUMNS);
+  put('reference_events.csv', pick('events', 'reference').filter(keepRef), EVENT_COLUMNS);
+  put('reference_selfreport.csv', pick('selfreport', 'reference'), SELFREPORT_COLUMNS);
+  put('app_check_responses.csv', pick('responses', 'app_check'), RESPONSE_COLUMNS);
+  put('app_check_events.csv', pick('events', 'app_check'), EVENT_COLUMNS);
+  put('app_check_selfreport.csv', pick('selfreport', 'app_check'), SELFREPORT_COLUMNS);
+
+  // ---- 요약 ----
+  const countSessions = (role) => new Set(pick('responses', role).map(sessionOf)).size;
+  const refBySet = {};
+  for (const s of refSessions.filter((x) => !refExcluded.includes(x))) { const setId = s.split('|')[1]; refBySet[setId] = (refBySet[setId] || 0) + 1; }
+  const summary = {
+    files: fileReport,
+    experiment_sessions: countSessions('experiment'),
+    reference_sessions_used: refSessions.length - refExcluded.length,
+    reference_sessions_by_set: refBySet,
+    reference_sessions_excluded: refExcluded,
+    app_check_sessions: countSessions('app_check'),
+    labels_rows: labels.length,
+  };
+  for (const setId of sets) {
+    if (refSessions.length && (refBySet[setId] || 0) < 5) warnings.push(`세트 ${setId} 기준 세션 ${refBySet[setId] || 0}개 (5개 미만, 기준 데이터 부족)`);
+  }
+  return { outputs: out, summary, warnings, synthetic };
+}
+
+/**
+ * 배정표로 응시자별 응시 링크 만들기 (응시 전 준비용)
+ * 링크에는 세트 순서·번호·좌석만 들어가고, AI로 풀 세트(ai_set)는 넣지 않습니다.
+ */
+function examLinks(assignmentRows, baseUrl) {
+  // 주소 끝의 ?…·#… 와 파일 이름(…/tools.html 등)을 떼고, 폴더 주소로 맞춤
+  const base = String(baseUrl || '').trim().replace(/[?#].*$/, '').replace(/[^/]*\.html?$/i, '').replace(/\/?$/, '/');
+  return assignmentRows.map((a) => {
+    const q = new URLSearchParams({ order: String(a.order).trim().toUpperCase(), id: String(a.examinee_id).trim().toUpperCase() });
+    if (a.seat_id) q.set('seat', String(a.seat_id).trim().toUpperCase());
+    return { examinee_id: q.get('id'), seat_id: q.get('seat') || '', order: q.get('order'), url: `${base}index.html?${q}` };
+  });
+}
+
+return { ASSIGNMENT_COLUMNS, LABEL_COLUMNS, SYNTHETIC_MARK, roleOf, kindOf, headerOf, mergeFiles, examLinks };
+})();
+
+// ---- src/tools-app.js ----
+__pg_modules["src/tools-app.js"] = (() => {
+// =============================================================================
+// 진행자 도구 화면 (tools.html)
+// - 응시 전: 배정표 → 응시자별 응시 링크
+// - 응시 후: 응시자별 파일 → 분석용 파일 (정리 로직은 src/merge.js)
+// - 이상 탐지 엔진은 쓰지 않습니다. 파일은 브라우저 안에서만 처리합니다.
+// =============================================================================
+const { parseCSV, toCSV } = __pg_modules["src/csv.js"];
+const { mergeFiles, examLinks, kindOf, headerOf, ASSIGNMENT_COLUMNS } = __pg_modules["src/merge.js"];
+
+const $ = (id) => document.getElementById(id);
+const PAGES_URL = 'https://f320227.github.io/CBT-checking/';
+let config = { exam: { sets: ['X', 'Y'] } };
+
+/** 요소 만들기 */
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+    else if (k === 'class') node.className = v;
+    else node.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of children.flat()) if (c !== null && c !== undefined && c !== false) node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return node;
+}
+
+/** 파일 내려받기 */
+function download(name, text, type = 'text/csv;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = el('a', { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+/** 응시 화면 기본 주소: 웹 서버로 열었으면 같은 폴더, 더블클릭이면 GitHub Pages 주소 */
+function defaultBase() {
+  if (location.protocol === 'file:') return PAGES_URL;
+  return location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+}
+
+// ---- 1. 응시 링크 ----
+async function onAssignment() {
+  const f = $('f-assign').files[0];
+  const box = $('links-out');
+  box.replaceChildren();
+  if (!f) return;
+  const text = await f.text();
+  if (kindOf(headerOf(text)) !== 'assignment') {
+    box.append(el('p', { class: 'error' }, `열 이름이 배정표 형식(${ASSIGNMENT_COLUMNS.join(', ')})과 다릅니다.`));
+    return;
+  }
+  const links = examLinks(parseCSV(text), $('base-url').value);
+  const csv = toCSV(links, ['examinee_id', 'seat_id', 'order', 'url'], { bom: true });
+  box.append(
+    el('table', { class: 'link-table' },
+      el('thead', {}, el('tr', {}, el('th', {}, '응시자'), el('th', {}, '좌석'), el('th', {}, '순서'), el('th', {}, '응시 링크'))),
+      el('tbody', {}, links.map((l) => el('tr', {}, el('td', {}, l.examinee_id), el('td', {}, l.seat_id), el('td', {}, l.order),
+        el('td', {}, el('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.url)))))),
+    el('div', { class: 'row' }, el('button', { type: 'button', onclick: () => download('exam_links.csv', csv) }, '링크 목록 저장 (exam_links.csv)')),
+    el('p', { class: 'hint' }, '링크 목록에는 AI로 풀 세트가 들어 있지 않으므로 응시 컴퓨터 준비 담당에게 줘도 됩니다.'),
+  );
+}
+
+// ---- 2. 응시 파일 정리 ----
+async function onCollected() {
+  const list = [...$('f-collected').files];
+  const box = $('merge-out');
+  box.replaceChildren();
+  if (!list.length) return;
+  const files = [];
+  for (const f of list) files.push({ name: f.name, text: await f.text() });
+  const { outputs, summary, warnings, synthetic } = mergeFiles(files, config);
+  $('synthetic-badge').hidden = !synthetic;
+
+  const s = summary;
+  box.append(
+    el('h3', {}, '정리 결과'),
+    el('ul', {},
+      el('li', {}, `읽은 파일 ${s.files.length}개`),
+      el('li', {}, `실험(P) 세션 ${s.experiment_sessions}개 · 조건표 ${s.labels_rows}행`),
+      el('li', {}, `기준 그룹(R) 세션 ${s.reference_sessions_used}개 ${Object.entries(s.reference_sessions_by_set).map(([k, v]) => `(세트 ${k}: ${v}개)`).join(' ')}${s.reference_sessions_excluded.length ? ` · 제외 ${s.reference_sessions_excluded.length}개` : ''}`),
+      el('li', {}, `앱 점검용(T) 세션 ${s.app_check_sessions}개 (실험 데이터와 따로 저장)`)),
+    warnings.length
+      ? el('div', { class: 'notices' }, el('strong', {}, `확인할 점 ${warnings.length}건`), el('ul', {}, warnings.map((w) => el('li', {}, w))))
+      : el('p', { class: 'muted' }, '확인할 점 없음'),
+    el('h3', {}, '만든 파일 (저장 후 data\\private 폴더에 넣으세요)'),
+    el('div', { class: 'row' }, Object.entries(outputs).map(([name, text]) => el('button', { type: 'button', onclick: () => download(name, text) }, name))),
+    el('div', { class: 'row', style: 'margin-top:8px' },
+      el('button', { type: 'button', class: 'primary', onclick: () => Object.entries(outputs).forEach(([n, t], i) => setTimeout(() => download(n, t), i * 400)) }, '모두 저장'),
+      el('span', { class: 'hint' }, '브라우저가 "여러 파일 다운로드"를 물으면 허용을 누르세요.')),
+    el('details', {}, el('summary', {}, '읽은 파일 목록'),
+      el('ul', {}, s.files.map((f) => el('li', {}, `${f.name} — ${f.kind}, ${f.rows}행`)))),
+  );
+}
+
+async function init() {
+  try {
+    const inline = globalThis.__PG_INLINE__;
+    if (location.protocol === 'file:' && inline && inline['config.json']) config = inline['config.json'];
+    else config = await (await fetch('config.json', { cache: 'no-store' })).json();
+  } catch { /* 기본값 사용 */ }
+  $('base-url').value = defaultBase();
+  $('f-assign').addEventListener('change', onAssignment);
+  $('base-url').addEventListener('change', onAssignment);
+  $('f-collected').addEventListener('change', onCollected);
+  $('btn-template').addEventListener('click', () => download('assignment.csv', toCSV([], ASSIGNMENT_COLUMNS, { bom: true })));
+}
+
+init();
+
+return {  };
+})();
+
+</script>
+</body>
+</html>

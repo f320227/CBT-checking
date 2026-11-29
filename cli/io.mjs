@@ -35,6 +35,11 @@ export function readCSVFile(file, { optional = false } = {}) {
   return parseCSV(fs.readFileSync(file, 'utf8'));
 }
 
+/** 파일 안에 '합성 데이터(테스트용)' 표시가 있는지 (이름을 바꿔도 합성 데이터 표시가 빠지지 않도록) */
+export function fileHasSyntheticMark(file) {
+  return fs.existsSync(file) && fs.readFileSync(file, 'utf8').includes('합성 데이터(테스트용)');
+}
+
 /** JSON 파일 읽기 */
 export function readJSON(file) {
   if (!fs.existsSync(file)) throw new Error(`파일이 없습니다: ${file}`);

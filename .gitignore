@@ -1,6 +1,10 @@
 # 실제 응시 기록·정답표가 저장소(=GitHub Pages 공개 사이트)에 올라가지 않도록 막습니다.
 # 실제 파일은 data/private/ 에 두거나 저장소 밖에 보관하세요.
 data/private/
+results/private/
+# 진행자 배정표(어느 세트를 AI로 푸는지)는 비밀: 저장소에 올리지 않음
+assignment*.csv
+!data/assignment_template.csv
 P[0-9]*_responses.csv
 P[0-9]*_events.csv
 P[0-9]*_selfreport.csv

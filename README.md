@@ -8,6 +8,9 @@ CBT(컴퓨터 기반 시험) 응시 기록에서 **풀이 시간과 정답 패�
 | 이상 탐지 엔진 | `src/engine.js` | 지표 A·B·C 계산, 기준값, 판정 (1~13장) |
 | 응시자 CBT 화면 | `index.html` | 연습 → 세트 2개 → 자기보고 → 결과 파일 3개 저장 (14장) |
 | 감독관 화면 | `supervisor.html` | 파일 불러오기, 좌석 배치도, 좌석 상세, 리플레이 (15장) |
+| 진행자 도구 | `tools.html` | 배정표 → 응시 링크, 응시 파일 정리(실험·기준 그룹·앱 점검용 분리, 조건표) (22장) |
+
+**실험은 Windows 노트북(Chrome·Edge) 기준으로 진행합니다. 운영 순서는 22장을 보세요.**
 
 - 엔진의 결과는 판정이 아니라 **사람이 다시 확인할 순서를 정하는 참고 정보**입니다.
 - 서버·DB·로그인·외부 패키지가 없습니다. HTML·CSS·ES 모듈만으로 GitHub Pages에서 그대로 동작합니다.
@@ -21,9 +24,11 @@ GitHub에서 **Code → Download ZIP**으로 받아 압축을 푼 뒤, 폴더 �
 |---|---|---|
 | `index.html` | 응시자 CBT 화면 | '세트 순서 X → Y' / 'Y → X' 버튼 중 하나를 누르면 주소에 `?order=…`가 붙어 시작 화면이 열림 |
 | `supervisor.html` | 감독관 화면 | 파일 선택 칸에서 CSV를 고르거나 '합성 데이터 불러오기 (테스트용)' |
+| `tools.html` | 진행자 도구 | 배정표로 응시 링크 만들기, 응시 파일 정리 |
+| `windows\1_merge.bat` 등 | 분석(Node.js 필요) | 22장 7단계 |
 
-- 노트북(Windows·Mac)의 Chrome·Edge·Safari·Firefox에서 동작합니다. 폴더 구조(`items/`, `styles/`)는 그대로 두세요.
-- **아이패드**는 '파일' 앱에서 HTML을 눌러도 미리보기만 되고 실행되지 않습니다. 아이패드에서는 GitHub Pages 주소로 여세요(17장).
+- Windows의 Chrome·Edge에서 확인했습니다(Chromium으로 자동 검사). 폴더 구조(`items/`, `styles/`)는 그대로 두세요.
+- 아이패드는 '파일' 앱에서 HTML이 실행되지 않으므로 GitHub Pages 주소로 엽니다(17장, 21장은 아이패드 시험 때의 기록).
 - 더블클릭으로 열면 `config.json`·문항 목록은 HTML 안에 들어 있는 사본을 씁니다. `config.json`이나 `items/items.json`을 고쳤으면 `node cli/build-html.mjs`를 한 번 실행해야 반영됩니다(웹 서버로 열 때는 실제 파일을 바로 읽음).
 - 같은 브라우저에서 여러 번 열어도 응시 기록 백업(이어하기)은 브라우저 안에 남습니다.
 
@@ -74,7 +79,13 @@ CBT-checking/ (저장소 루트)
 ├─ index.html               응시자 CBT 화면 (자동 생성, 더블클릭으로 열림)
 ├─ supervisor.html          감독관 화면 (자동 생성, 더블클릭으로 열림)
 ├─ templates/               두 화면의 HTML 원본 (고칠 때는 여기와 src/를 고침)
-├─ cli/build-html.mjs       src/의 모듈과 설정 사본을 HTML 안에 넣어 index.html·supervisor.html을 만듦
+├─ cli/build-html.mjs       src/의 모듈과 설정 사본을 HTML 안에 넣어 index.html·supervisor.html·tools.html을 만듦
+├─ tools.html               진행자 도구 (자동 생성, 더블클릭으로 열림)
+├─ src/merge.js             응시 파일 정리 로직 (DOM 없음) / src/tools-app.js 진행자 도구 화면
+├─ cli/merge-results.mjs    응시 파일 정리 명령줄 버전
+├─ cli/freeze-check.mjs     실험 전 고정 기록(freeze.json) 만들기·확인 (cli/freeze-lib.mjs)
+├─ windows/*.bat            Windows에서 더블클릭: 0 고정 확인, 1 정리, 2 분석, 3 평가
+├─ data/assignment_template.csv  진행자 배정표 빈 양식
 ├─ src/exam-app.js          응시자 화면 코드 (recorder.js만 사용)
 ├─ src/recorder.js          시간 측정·기록 로직 (DOM 없음, Node 테스트 가능)
 ├─ src/supervisor-app.js    감독관 화면 코드 (engine.js를 그대로 import)
@@ -496,6 +507,8 @@ node cli/serve.mjs                 # http://localhost:8000/index.html?order=XY, 
 | 추가 | 더블클릭용 HTML이 최신이고, 응시자 HTML 안에 엔진·정답표가 없음 | test/screens.test.mjs |
 | 추가 | 세트당 10문항·번호 형식, 이미지 21개 경로가 실제 PNG, 자리표시 이미지 미사용, 제한 시간 25분, T 번호 판별 | test/items.test.mjs |
 | 추가 | 10문항 1세션: 응시 기록 로직 → CSV → 엔진 → 리플레이 계산까지 (판단 보류 → 단계 변화, 최종값 일치, 알림 문구) | test/pipeline.test.mjs |
+| 추가 | 응시 파일 정리: P/R/T 분리, 도움 받음 R 세션 제외, 중복·충돌·배정표 불일치 경고, 정리 → run-engine → evaluate 끝까지, 이름 바꾼 합성 데이터 표시 | test/merge.test.mjs |
+| 추가 | 실험 전 고정 기록 비교 | test/freeze.test.mjs |
 
 ## 20. 직접 확인할 항목 (자동 테스트로 확인할 수 없는 것)
 
@@ -510,7 +523,7 @@ node cli/serve.mjs                 # http://localhost:8000/index.html?order=XY, 
 - [ ] 리플레이 20× 재생이 끊기지 않는가 (실제 응시자 수 기준)
 - [ ] 팀원 노트북(Windows/Mac)에서 ZIP을 풀고 `index.html`, `supervisor.html`을 더블클릭해 열리는가
 
-## 21. 팀원 테스트 (아이패드로 따라 하기)
+## 21. 팀원 테스트 (아이패드로 따라 하기) — 이전 기록, 이제는 22장(Windows)을 따름
 
 앱이 실험 당일처럼 동작하는지 팀원끼리 점검하는 순서입니다. 응시자 번호는 **T01, T02**(앱 점검용)를 씁니다.
 
@@ -553,3 +566,77 @@ node cli/serve.mjs                 # http://localhost:8000/index.html?order=XY, 
 - [ ] 응시 아이패드 시작 화면의 '이 기기에 저장된 기록'에서 T01, T02 삭제
 - [ ] 문제가 있으면: 어느 단계(번호), 어떤 화면, 무엇을 눌렀는지, 화면 캡처를 함께 기록
 - [ ] T 기록 파일은 실험 데이터 폴더에 넣지 않기
+
+---
+
+# 실험 운영 (Windows 노트북 기준)
+
+## 22. 실험 운영 순서
+
+### 22-1. 준비물
+| 컴퓨터 | 필요한 것 |
+|---|---|
+| 응시 노트북 (응시자마다 1대) | Chrome 또는 Edge, 인터넷(GitHub Pages) 또는 ZIP을 풀어 둔 폴더 |
+| 감독관 노트북 | Chrome 또는 Edge, `answer_key.csv`(정답표, 저장소에 없음) |
+| 분석 노트북 (진행자) | 위 + **Node.js LTS**(https://nodejs.org, 설치만 하면 됨) — `windows\*.bat`용 |
+
+### 22-2. 진행자 배정표와 응시 링크
+1. `tools.html` 더블클릭 → '빈 배정표 양식 받기' → 엑셀로 채워 `assignment.csv`로 저장 (UTF-8 CSV)
+   - 열: `examinee_id`(P01…), `seat_id`(A-01…), `order`(XY/YX), `ai_set`(X/Y = AI 도움으로 풀 세트)
+   - 순서·AI 세트는 응시자마다 균형 있게(XY·YX 반반, ai_set X·Y 반반) 배정
+   - **배정표는 비밀**: 진행자 컴퓨터에만 두고 저장소·공유 폴더에 올리지 않음 (`.gitignore`로 막아 둠)
+2. 진행자 도구 '1. 응시 전'에서 배정표를 고르면 응시자별 링크가 나옵니다 → '링크 목록 저장'
+   (링크에는 AI 세트가 들어가지 않으므로 응시 노트북 준비 담당에게 줘도 됨)
+3. 응시 노트북마다 해당 링크를 열어 두고, 시작 화면의 번호·좌석·세트 순서를 확인
+
+### 22-3. 리허설 (실제 AI 도움 방식으로, 1~2명)
+- [ ] AI 도움 세트를 **실제 방식**(초소형 카메라 촬영 → 휴대폰 AI → 이어폰)으로 풀어 봄. 응시 노트북에서는 다른 프로그램으로 바꾸지 않음
+- [ ] 문항당 걸린 시간 메모, 10문항이 25분 안에 끝나는지 확인
+- [ ] 응시 기록의 `page_hidden` 이벤트가 거의 없는지 확인 (지난 팀 테스트에서는 화면 전환이 많았음 → 실제 방식과 다름)
+- [ ] 혼자 푸는 세트도 한 번 풀어 보고 시간 감각 비교
+- [ ] 리허설에서 진행 순서·안내 문구를 고쳤으면 이때 고치고, **고정(22-6)은 리허설 뒤에**
+
+### 22-4. 기기 검사 (Windows 노트북, Chrome·Edge 각각)
+- [ ] 시작 화면: 링크로 번호·좌석이 채워짐, '세트 순서'가 배정표와 같음
+- [ ] 문항 21장(P01, X01~X10, Y01~Y10)이 잘리지 않고 보임 (노트북 화면 1366×768 이상, 브라우저 확대 100%)
+- [ ] 마우스 클릭·키보드(1~5, ←/→) 모두 동작
+- [ ] F5(새로고침)·탭 닫았다 다시 열기 → 같은 문항에서 이어짐
+- [ ] 제한 시간 25분이 지나면 자동 제출 (자동 검사로 확인함, 실제 1회는 25분 기다려 보기 권장)
+- [ ] 대기 화면 '진행자: 계속'은 2초 눌러야 넘어감
+- [ ] 종료 화면 파일 3개가 '다운로드' 폴더에 저장됨. '3개 모두 다시 저장' 때 Chrome이 "여러 파일 다운로드"를 물으면 **허용**
+- [ ] 절전·화면 보호기 끄기(전원 설정), 알림 끄기(집중 지원), 브라우저 전체 화면(F11) 권장
+- [ ] 시크릿(InPrivate) 창이 아닌 일반 창 사용 (이어하기 백업 때문)
+
+### 22-5. 기준 그룹(R) 응시
+- 실험 응시자(P)와 **다른 사람**이 **두 세트 모두 혼자** 풉니다. 응시자 번호 R01, R02…
+- 링크: `https://f320227.github.io/CBT-checking/index.html?order=XY&id=R01&seat=A-01` (순서는 사람마다 XY·YX 번갈아)
+- 한 명이 X·Y 두 세트를 풀면 기준 세션이 세트마다 1개씩 생깁니다. **세트당 최소 5개(5명), 권장 10~12명 이상** (20개 이상이면 MAD 규칙)
+- 자기보고가 '도움 받음(예)'인 R 세션은 정리 단계에서 기준에서 자동으로 빠집니다
+- 기준 그룹 응시는 실험 응시 **전에** 끝내고, 실험 전 고정(22-6) 때 함께 고정하는 것을 권장합니다
+
+### 22-6. 실험 전 고정
+결과를 본 뒤 규칙·기준·문항을 바꾸지 않았다는 근거를 남깁니다.
+1. 리허설로 고칠 것을 다 고친 뒤: `node cli/freeze-check.mjs --write --note "실험 전 고정"` → `freeze.json` 생성
+2. `freeze.json`을 커밋하고 그 커밋에 태그(예: `experiment-freeze-v1`)를 붙여 push
+3. 이후 `windows\0_freeze_check.bat`으로 언제든 확인. 고정 뒤 `config.json`·엔진·문항이 바뀌면 `run-engine` 결과 맨 위에 "고정 이후 바뀐 파일" 안내가 붙습니다
+
+### 22-7. 응시 후: 파일 모으기 → 정리 → 분석 → 평가
+1. 응시 노트북마다 '다운로드' 폴더의 `P01_responses.csv`, `P01_events.csv`, `P01_selfreport.csv` …를 USB 등으로 모아 분석 노트북의
+   `data\private\collected\` 폴더에 넣고, 배정표 `assignment.csv`도 같이 넣습니다. R(기준 그룹) 파일도 같은 폴더에 넣습니다.
+2. **정리**: `windows\1_merge.bat` 더블클릭 (또는 `tools.html` '2. 응시 후'에서 파일 선택 → 저장 → `data\private\`로 옮김)
+   - 결과: `data\private\responses.csv`(P), `reference_responses.csv`(R, 도움 받음 세션 제외), `labels.csv`(조건표), `app_check_*.csv`(T, 실험과 분리), `merge_report.txt`
+   - `merge_report.txt`의 경고(중복 파일, 같은 세션 충돌, 배정표와 실제 순서 다름, 기준 데이터 부족 등)를 꼭 확인
+3. `answer_key.csv`(정답표)를 `data\private\`에 넣습니다 (저장소에는 넣지 않음)
+4. **분석**: `windows\2_analyze.bat` → `results\private\` (조건표는 읽지 않음)
+5. **평가**: `windows\3_evaluate.bat` → `results\private\evaluation.md` (저장된 기준값을 그대로 쓰고 조건표와 합침)
+6. 감독관 화면에서 보려면 `supervisor.html`에 `responses.csv`(또는 응시자별 파일), `events.csv`, `reference_responses.csv`, `answer_key.csv`를 넣습니다
+
+`data\private\`, `results\private\`, 배정표, 응시자별 파일은 `.gitignore`로 막혀 있어 커밋되지 않습니다.
+
+### 22-8. 개인정보·연구 윤리 체크리스트
+- [ ] 참가 동의서(연구 목적, 기록 항목: 답·시간·화면 전환 기록, 보관 기간, 중도 철회 가능)를 받음
+- [ ] 실명 ↔ 가명 번호(P01…) 대응표는 종이 또는 저장소 밖 한 곳에만 보관, 분석 파일에는 가명만
+- [ ] 응시 파일 전달은 USB·팀 공유 드라이브 등 정한 한 가지 방법으로 (메신저 전송은 사본이 남으니 피하거나, 받은 뒤 대화방 파일 삭제)
+- [ ] 정답표·풀이 PDF·배정표는 응시자 노트북·공개 저장소에 두지 않음
+- [ ] 실험이 끝나면 응시 노트북 브라우저의 '이 기기에 저장된 기록'을 삭제
+- [ ] 결과 보고에는 숫자와 분모만, '확인 필요' 등은 판정이 아니라 다시 볼 순서임을 명시

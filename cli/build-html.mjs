@@ -44,6 +44,13 @@ export const PAGES = [
       'data/sample_synthetic_ai_library.csv',
     ],
   },
+  {
+    out: 'tools.html',
+    template: 'templates/tools.html',
+    entry: 'src/tools-app.js',
+    json: ['config.json'],
+    text: [],
+  },
 ];
 
 const IMPORT_RE = /^import \{([^}]+)\} from '(\.\/[^']+)';[ \t]*$/gm;
@@ -118,5 +125,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     fs.writeFileSync(path.join(ROOT, out), html, 'utf8');
     console.log(`만듦: ${out} (${Math.round(Buffer.byteLength(html) / 1024)} KB)`);
   }
-  console.log('이제 index.html, supervisor.html을 더블클릭해서 열 수 있습니다.');
+  console.log('이제 index.html, supervisor.html, tools.html을 더블클릭해서 열 수 있습니다.');
 }

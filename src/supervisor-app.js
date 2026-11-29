@@ -14,6 +14,7 @@ import { buildReplay, stateAt, alertsUntil, recordsAt, formatClock } from './rep
 // 상태
 // -----------------------------------------------------------------------------
 const files = { responses: [], events: [], reference: null, answerKey: null, aiLibrary: null };
+const fileNotes = { responses: [], events: [] }; // 중복·충돌 파일 안내
 const S = {
   config: null,
   final: null,        // 응시 기록 파일로 계산한 최종 결과 (runEngine 출력)
@@ -91,7 +92,38 @@ function readTable(kind, name, text) {
   const missing = REQUIRED[kind].filter((c) => !cols.includes(c));
   if (missing.length) throw new Error(`${name}: 필요한 열이 없습니다 (${missing.join(', ')}). 다른 칸에 넣을 파일인지 확인해 주세요.`);
   const synthetic = name.includes('sample_synthetic') || text.includes('합성 데이터(테스트용)');
-  return { name, rows, synthetic };
+  const norm = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trim();
+  return { name, rows, synthetic, norm };
+}
+
+/**
+ * 여러 파일을 고른 칸(응시 기록·이벤트)에서 중복과 충돌 정리
+ * - 내용이 똑같은 파일을 두 번 고르면 한 번만 씀
+ * - 같은 세션(응시자+세트)이 다른 파일에도 있으면 먼저 고른 파일의 기록만 쓰고 안내 (섞지 않음)
+ * 원본 행은 고치지 않습니다.
+ */
+function dedupeTables(tables, kind) {
+  const notes = [];
+  const seenText = new Map();
+  const owner = new Map(); // 세션 → 파일 이름
+  const out = [];
+  for (const t of tables) {
+    if (seenText.has(t.norm)) { notes.push(`${t.name}: ${seenText.get(t.norm)}과 내용이 같아 한 번만 씀`); continue; }
+    seenText.set(t.norm, t.name);
+    const rows = [];
+    const dropped = new Set();
+    for (const r of t.rows) {
+      const key = `${r.examinee_id}|${r.set_id}`;
+      const o = owner.get(key);
+      if (o && o !== t.name) { dropped.add(key); continue; }
+      owner.set(key, t.name);
+      rows.push(r);
+    }
+    for (const key of dropped) notes.push(`${t.name}: 세션 ${key}이(가) ${owner.get(key)}에도 있어 이 파일의 ${key}는 쓰지 않음 (확인 필요)`);
+    out.push({ ...t, rows });
+  }
+  fileNotes[kind] = notes;
+  return out;
 }
 
 async function readInput(input, kind) {
@@ -111,7 +143,7 @@ function bindInputs() {
       S.error = '';
       try {
         const tables = await readInput(e.target, kind);
-        if (multi) files[kind] = tables;
+        if (multi) files[kind] = dedupeTables(tables, kind);
         else files[kind] = tables[0] || null;
       } catch (err) {
         S.error = err.message;
@@ -133,6 +165,7 @@ function bindInputs() {
   });
   $('btn-clear').addEventListener('click', () => {
     files.responses = []; files.events = []; files.reference = null; files.answerKey = null; files.aiLibrary = null;
+    fileNotes.responses = []; fileNotes.events = [];
     for (const id of ['f-responses', 'f-events', 'f-reference', 'f-answer-key', 'f-ai']) $(id).value = '';
     S.error = '';
     recompute();
@@ -162,6 +195,7 @@ async function loadSample() {
   S.error = '';
   try {
     const get = async (kind, name) => readTable(kind, name, await fetchText(`data/${name}`));
+    fileNotes.responses = []; fileNotes.events = [];
     files.responses = [await get('responses', 'sample_synthetic_responses.csv')];
     files.events = [await get('events', 'sample_synthetic_events.csv')];
     files.reference = await get('reference', 'sample_synthetic_reference_responses.csv');
@@ -302,7 +336,7 @@ function renderTopNotices() {
   $('appcheck-badge').hidden = checkIds.length === 0;
   const box = $('notices');
   box.replaceChildren();
-  const notices = [];
+  const notices = [...fileNotes.responses, ...fileNotes.events];
   if (checkIds.length) notices.push(`앱 점검용 기록(${checkIds.join(', ')})을 불러온 상태입니다. 실험 데이터가 아닙니다.`);
   if (synthetic) notices.push('합성 데이터(테스트용)를 불러온 상태입니다. 실제 응시 기록이 아닙니다.');
   if (synthetic && files.reference && files.reference.synthetic && files.responses.some((t) => !t.synthetic)) {

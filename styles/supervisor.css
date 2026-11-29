@@ -90,3 +90,5 @@ button.small { min-height: 44px; font-size: 14px; padding: 0 12px; }
 .detail ul { padding-left: 20px; margin: 6px 0; }
 .detail h3 { font-size: 16px; margin: 18px 0 6px; }
 .chart-wrap { overflow-x: auto; }
+.link-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+.link-table th, .link-table td { padding: 6px; border-bottom: 1px solid var(--line); text-align: left; word-break: break-all; }

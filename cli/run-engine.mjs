@@ -12,8 +12,9 @@
 // =============================================================================
 import path from 'node:path';
 import { runEngine, formatMetric } from '../src/engine.js';
-import { ROOT, SYNTHETIC_NOTICE, parseArgs, readCSVFile, writeText, writeCSV, loadConfig } from './io.mjs';
+import { ROOT, SYNTHETIC_NOTICE, parseArgs, readCSVFile, writeText, writeCSV, loadConfig, fileHasSyntheticMark } from './io.mjs';
 import { drawScatter, panelsFromSessions } from './svg.mjs';
+import { checkFreeze } from './freeze-lib.mjs';
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -28,8 +29,8 @@ function main() {
     answerKey: path.join(dataDir, `${prefix}answer_key.csv`),
     aiLibrary: path.join(dataDir, `${prefix}ai_library.csv`),
   };
-  // 입력 파일명에 sample_synthetic이 있으면 합성 데이터로 보고 모든 출력에 표시
-  const isSynthetic = Object.values(files).some((f) => path.basename(f).includes('sample_synthetic'));
+  // 입력 파일명에 sample_synthetic이 있거나, 파일 안에 '합성 데이터(테스트용)' 표시가 있으면 합성 데이터로 보고 모든 출력에 표시
+  const isSynthetic = Object.values(files).some((f) => path.basename(f).includes('sample_synthetic') || fileHasSyntheticMark(f));
 
   const records = readCSVFile(files.records);
   const answerKey = readCSVFile(files.answerKey);
@@ -39,7 +40,11 @@ function main() {
 
   const { sessions, thresholds, warnings, dashboard } = runEngine({ records, referenceRecords, answerKey, aiLibrary, config });
 
-  const notices = [...(isSynthetic ? [SYNTHETIC_NOTICE] : []), ...dashboard.notices];
+  // 실험 전 고정 기록(freeze.json)이 있으면, 그 뒤로 규칙·문항·엔진 파일이 바뀌었는지 확인
+  const freeze = checkFreeze();
+  const freezeNotes = freeze.frozen && (freeze.changed.length || freeze.missing.length)
+    ? [`고정(${freeze.created_at}) 이후 바뀐 파일: ${[...freeze.changed, ...freeze.missing].join(', ')}`] : [];
+  const notices = [...(isSynthetic ? [SYNTHETIC_NOTICE] : []), ...freezeNotes, ...dashboard.notices];
 
   // 1) session_scores.csv
   const scoreRows = sessions.map((s) => ({
