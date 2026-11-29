@@ -858,16 +858,17 @@ async function onCollected() {
 }
 
 async function init() {
-  try {
-    const inline = globalThis.__PG_INLINE__;
-    if (location.protocol === 'file:' && inline && inline['config.json']) config = inline['config.json'];
-    else config = await (await fetch('config.json', { cache: 'no-store' })).json();
-  } catch { /* 기본값 사용 */ }
+  // 버튼·파일 선택 연결을 먼저 해 두고(설정을 읽는 동안 고른 파일도 처리되도록), 그다음 설정을 읽음
   $('base-url').value = defaultBase();
   $('f-assign').addEventListener('change', onAssignment);
   $('base-url').addEventListener('change', onAssignment);
   $('f-collected').addEventListener('change', onCollected);
   $('btn-template').addEventListener('click', () => download('assignment.csv', toCSV([], ASSIGNMENT_COLUMNS, { bom: true })));
+  try {
+    const inline = globalThis.__PG_INLINE__;
+    if (location.protocol === 'file:' && inline && inline['config.json']) config = inline['config.json'];
+    else config = await (await fetch('config.json', { cache: 'no-store' })).json();
+  } catch { /* 기본값 사용 */ }
 }
 
 init();
