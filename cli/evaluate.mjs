@@ -89,13 +89,20 @@ function main() {
   const rc = thresholds.config_used && thresholds.config_used.rules;
   if (rc) {
     L.push(`- 규칙 점수: 정답률 역전 ${rc.weights.rule_reversal}, AI 응답 일치 ${rc.weights.rule_ai_match}, 난이도-시간 역전 ${rc.weights.rule_time_reversal}, 시간 일정함 ${rc.weights.rule_time_constancy}, 바닥 시간 ${rc.weights.rule_floor_time}`);
+    if (rc.tracks) {
+      const nm = { rule_reversal: '①', rule_ai_match: '②', rule_time_reversal: '③', rule_time_constancy: 'A', rule_floor_time: 'C' };
+      for (const tr of Object.values(rc.tracks)) L.push(`- ${tr.name} 트랙: 축 ${tr.axis.map((r) => nm[r]).join('·')}${tr.bonus && tr.bonus.length ? ` / 가점 ${tr.bonus.map((r) => nm[r]).join('·')}` : ''}`);
+      L.push(`- 점수 합치는 방식: ${rc.track_combine === 'sum' ? '모든 규칙 점수 합 (sum)' : '두 트랙 점수 중 높은 쪽 (max)'} · A 인정 조건: 정답률 ${rc.accuracy_gate_min} 이상 · ① 쉬움 정답률이 비슷한 기준 세션 ${Math.round(rc.reversal_quantile * 100)}분위 (최소 ${rc.reversal_peer_min}개)`);
+    }
     L.push(`- 단계: ${rc.stage_cuts.observe}점 이상 관찰, ${rc.stage_cuts.check}점 이상 확인 필요 · 기준값 방식 ${rc.threshold_method} (${rc.quantile_high * 100}분위 / ${rc.quantile_low * 100}분위) · 난이도 ${rc.difficulty_source}`);
   }
   L.push('');
   if (thresholds.by_set) {
     L.push('| 세트 | 기준 세션 | 쉬움 / 어려움 | AI 오답 문항 | ① 경계 | ② 경계 | ③ 경계 | A 경계 | C 경계 |');
     L.push('|---|---|---|---|---|---|---|---|---|');
-    const bd = (b) => (b.value === null ? '계산 불가' : Number(b.value).toFixed(2));
+    const bd = (b) => (b.per_session
+      ? ((b.by_easy || []).map((x) => `쉬움 ${x.easy_rate.toFixed(2)}: ${x.value === null ? '계산 불가' : x.value.toFixed(2)} (${x.n}개)`).join('<br>') || '계산 불가')
+      : (b.value === null ? '계산 불가' : Number(b.value).toFixed(2)));
     for (const [setId, t] of Object.entries(thresholds.by_set)) {
       L.push(`| ${setId} | ${t.n_reference_sessions} | ${t.difficulty.easy.join(', ') || '-'} / ${t.difficulty.hard.join(', ') || '-'} | ${t.ai_wrong_items ? (t.ai_wrong_items.map((x) => x.item_id).join(', ') || '없음') : '라이브러리 없음'} | ${bd(t.rules.rule_reversal)} | ${bd(t.rules.rule_ai_match)} | ${bd(t.rules.rule_time_reversal)} | ${bd(t.rules.rule_time_constancy)} | ${bd(t.rules.rule_floor_time)} |`);
     }
@@ -126,12 +133,23 @@ function main() {
   L.push('');
   L.push('| 규칙 | 점수 | normal 해당 | ai 해당 | normal 계산 불가 | ai 계산 불가 |');
   L.push('|---|---|---|---|---|---|');
-  const RN = [['rule_reversal', '① 정답률 역전 (축)'], ['rule_ai_match', '② AI 응답 일치 (축)'], ['rule_time_reversal', '③ 난이도-시간 역전 (가점)'], ['rule_time_constancy', 'A 시간 일정함 (가점)'], ['rule_floor_time', 'C 바닥 시간 (가점)']];
+  const RN = [['rule_time_constancy', '[전체 사용] A 시간 일정함 (축, 정답률 조건)'], ['rule_floor_time', '[전체 사용] C 바닥 시간 (가점)'], ['rule_reversal', '[선별 사용] ① 정답률 역전 (축)'], ['rule_ai_match', '[선별 사용] ② AI 응답 일치 (축)'], ['rule_time_reversal', '[선별 사용] ③ 난이도-시간 역전 (가점)']];
   for (const [r, name] of RN) {
     const n = (c, st) => byCond(c).filter((s) => s[`${r}_status`] === st).length;
     L.push(`| ${name} | ${rc ? rc.weights[r] : '-'} | ${n('normal', '해당')}/${nNormal} | ${n('ai', '해당')}/${nAi} | ${n('normal', '계산 불가')}/${nNormal} | ${n('ai', '계산 불가')}/${nAi} |`);
   }
   L.push('');
+  if (rc && rc.tracks) {
+    L.push('### 트랙별 점수가 확인 필요 기준 이상인 세션 수');
+    L.push('');
+    L.push('| 트랙 | normal | ai |');
+    L.push('|---|---|---|');
+    for (const [k, tr] of Object.entries(rc.tracks)) {
+      const n = (c) => byCond(c).filter((s) => Number(s[`track_${k}_score`]) >= rc.stage_cuts.check).length;
+      L.push(`| ${tr.name} (${rc.stage_cuts.check}점 이상) | ${n('normal')}/${nNormal} | ${n('ai')}/${nAi} |`);
+    }
+    L.push('');
+  }
   L.push('### 조건별 확인 우선순위 점수 분포');
   L.push('');
   const cuts = rc ? rc.stage_cuts : { observe: 30, check: 50 };

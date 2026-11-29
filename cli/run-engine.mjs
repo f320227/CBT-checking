@@ -55,17 +55,19 @@ function main() {
   const checkNotes = checkIds.length ? [`앱 점검용 기록(${checkIds.join(', ')}) 포함 - 실험 데이터 아님`] : [];
   const notices = [...(isSynthetic ? [SYNTHETIC_NOTICE] : []), ...checkNotes, ...freezeNotes, ...dashboard.notices];
 
-  // 1) session_scores.csv (확인 우선순위 순: 점수 높은 순 → 축 규칙 수)
+  // 1) session_scores.csv (확인 우선순위 순: 점수 높은 순 → 다른 트랙 점수 → 축 규칙 수)
   const R = ['rule_reversal', 'rule_ai_match', 'rule_time_reversal', 'rule_time_constancy', 'rule_floor_time'];
   const scoreRows = sessions.map((s, i) => ({
     rank: i + 1,
     session_id: s.session_id, examinee_id: s.examinee_id, set_id: s.set_id, seat_id: s.seat_id,
-    score: s.score, axis_hits: s.axis_hits, stage: s.stage, summary: s.summary,
+    score: s.score, top_track: s.top_track ? s.tracks[s.top_track].name : '',
+    ...Object.fromEntries(Object.entries(s.tracks).map(([k, v]) => [`track_${k}_score`, v.score])),
+    other_score: s.other_score, axis_hits: s.axis_hits, stage: s.stage, summary: s.summary,
     ...Object.fromEntries(R.flatMap((r) => [
       [`${r}_status`, s.rules[r].status], [`${r}_points`, s.rules[r].points],
       [`${r}_value`, s.rules[r].value ?? ''], [`${r}_boundary`, s.rules[r].boundary ?? ''],
     ])),
-    // A·C는 규칙 값으로도 위에 있음. B는 표시만 (반올림하지 않은 값)
+    // A·C는 규칙 값으로도 위에 있음. B는 A의 인정 조건 (반올림하지 않은 값)
     A: s.A === null ? '' : String(s.A),
     B: s.B === null ? '' : String(s.B),
     C: s.C === null ? '' : String(s.C),
@@ -109,7 +111,9 @@ function main() {
     for (const [setId, t] of Object.entries(thresholds.by_set)) {
       const b = (r) => (t.rules[r].value === null ? '계산 불가' : Number(t.rules[r].value).toFixed(2));
       console.log(`  세트 ${setId}: 기준 세션 ${t.n_reference_sessions}개 | 쉬움 ${t.difficulty.easy.join(',') || '-'} / 어려움 ${t.difficulty.hard.join(',') || '-'} | AI 오답 문항 ${t.ai_wrong_items ? t.ai_wrong_items.map((x) => x.item_id).join(',') || '없음' : '라이브러리 없음'}`);
-      console.log(`    경계: ①≥${b('rule_reversal')} ②>${b('rule_ai_match')} ③≤${b('rule_time_reversal')} A≤${b('rule_time_constancy')} C≥${b('rule_floor_time')} (${t.rules.rule_reversal.method_text})`);
+      const rev = (t.rules.rule_reversal.by_easy || []).map((x) => `쉬움 ${x.easy_rate.toFixed(2)}→${x.value === null ? '계산 불가' : x.value.toFixed(2)}`).join(', ') || '계산 불가';
+      console.log(`    전체 사용 트랙: A≤${b('rule_time_constancy')} (정답률 ${config.rules?.accuracy_gate_min ?? 0.6} 이상일 때만) · C≥${b('rule_floor_time')}  (${t.rules.rule_floor_time.method_text})`);
+      console.log(`    선별 사용 트랙: ①≥[${rev}] (${t.rules.rule_reversal.method_text}) · ②>${b('rule_ai_match')} · ③≤${b('rule_time_reversal')}`);
     }
   }
   console.log(`판단 대상 ${sessions.length}세션: ` + Object.entries(dashboard.stage_counts).map(([k, v]) => `${k} ${v}/${sessions.length}`).join(', '));

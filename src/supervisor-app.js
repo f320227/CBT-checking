@@ -5,7 +5,7 @@
 // - 불러온 파일은 이 기기의 브라우저 안에서만 처리하고 어디에도 보내지 않습니다.
 // - 기준값은 화면에서 바꿀 수 없습니다. 평가용 실험 조건 정보는 이 화면에서 다루지 않습니다.
 // =============================================================================
-import { runEngine, RULES, formatMetric, priorityCompare } from './engine.js';
+import { runEngine, formatMetric, priorityCompare } from './engine.js';
 import { parseCSV } from './csv.js';
 import { RESPONSE_COLUMNS, EVENT_COLUMNS, isAppCheckId } from './recorder.js';
 import { buildReplay, stateAt, recordsAt, formatClock } from './replay.js';
@@ -287,7 +287,7 @@ function viewSessions() {
   if (!S.final) return [];
   return S.final.sessions.map((s) => ({
     session_id: s.session_id, seat_id: s.seat_id, examinee_id: s.examinee_id, set_id: s.set_id,
-    stage: s.stage, score: s.score, summary: s.summary, result: s,
+    stage: s.stage, score: s.score, other_score: s.other_score, axis_hits: s.axis_hits, summary: s.summary, result: s,
   }));
 }
 
@@ -413,9 +413,9 @@ function renderRanking() {
     el('button', { type: 'button', class: s.score >= cuts.check ? 'rank-btn over' : 'rank-btn', onclick: () => openDetail(s.seat_id) },
       el('span', { class: 'rank-score' }, `${s.score}점`),
       ` 좌석 ${s.seat_id} · ${s.examinee_id} · 세트 ${s.set_id} · `, stageBadge(s.stage),
-      s.axis_hits ? el('small', { class: 'muted' }, ` 축 규칙 ${s.axis_hits}개`) : null,
+      s.result.top_track ? el('small', { class: 'muted' }, ` ${s.result.tracks[s.result.top_track].name} 트랙${s.other_score ? ` · 다른 트랙 ${s.other_score}점` : ''}`) : null,
       isAppCheckId(s.examinee_id) ? el('span', { class: 'check-tag' }, '앱 점검용') : null)))),
-  el('p', { class: 'hint' }, `확인 우선순위 점수 = 해당한 규칙 점수의 합 ('계산 불가'는 0점). ${cuts.observe}점 이상 '관찰', ${cuts.check}점 이상 '확인 필요'. 위에서 10개까지 보여 줍니다.`));
+  el('p', { class: 'hint' }, `확인 우선순위 점수 = ${rc.track_combine === 'sum' ? '모든 규칙 점수의 합' : '두 트랙(전체 사용·선별 사용) 점수 중 높은 쪽'} (트랙 점수 = 그 트랙에서 해당한 규칙 점수의 합, '계산 불가'는 0점). ${cuts.observe}점 이상 '관찰', ${cuts.check}점 이상 '확인 필요'. 점수가 같으면 다른 트랙 점수가 높은 순서입니다. 위에서 10개까지 보여 줍니다.`));
 }
 
 function renderMap() {
@@ -488,7 +488,8 @@ function renderDetail() {
   if (!r) {
     content.push(el('p', { class: 'muted' }, '아직 끝난 문항이 없습니다.'));
   } else {
-    // 규칙별 표: 값·기준값·해당 여부·점수 (축 규칙 ①②, 가점 규칙 ③·A·C)
+    // 트랙별 규칙 표: 값·기준값·해당 여부·점수
+    //   전체 사용 트랙: 축 A(정답률 조건 B), 가점 C / 선별 사용 트랙: 축 ①②, 가점 ③
     const ruleRow = (key) => {
       const x = r.rules[key];
       // 해당 조건 기호: ② AI 응답 일치는 '초과(>)', 그 밖의 높은 쪽 규칙은 '이상(≥)', 낮은 쪽 규칙은 '이하(≤)'
@@ -497,18 +498,30 @@ function renderDetail() {
       const sym = x.direction === 'high' ? (strict ? '>' : '≥') : (strict ? '<' : '≤');
       const bound = x.boundary === null || x.boundary === undefined ? '기준 없음' : `${sym} ${Number(x.boundary).toFixed(x.short === 'C' ? 1 : 2)}`;
       return el('tr', {},
-        el('td', {}, `${x.short} ${x.name}`, el('br'), el('small', { class: 'muted' }, `${x.axis ? '축' : '가점'} · ${x.weight}점`)),
+        el('td', {}, `${x.short} ${x.name}`, el('br'), el('small', { class: 'muted' }, `${x.axis ? '축' : '가점'} · ${x.weight}점${key === 'rule_time_constancy' ? ' · 정답률 조건' : ''}`)),
         el('td', {}, x.value === null ? '-' : Number(x.value).toFixed(x.short === 'C' ? 1 : 2), el('br'), el('small', { class: 'muted' }, x.text)),
         el('td', {}, bound, el('br'), el('small', { class: 'muted' }, x.method_text || '')),
         el('td', { class: x.status === '해당' ? 'flag-hit' : '' }, x.status),
         el('td', { class: x.points ? 'flag-hit' : '' }, `+${x.points}`));
     };
     const cuts = r.stage_cuts || { observe: 30, check: 50 };
+    const gate = (S.config.rules && S.config.rules.accuracy_gate_min) ?? 0.6;
+    const trackRows = Object.entries(r.tracks || {}).flatMap(([key, tr]) => [
+      el('tr', { class: 'track-head' }, el('th', { colspan: '4', scope: 'rowgroup' }, `${tr.name} 트랙`, el('small', { class: 'muted' }, ` · ${tr.desc}${r.top_track === key && r.track_combine !== 'sum' ? ' · 점수에 쓰인 트랙' : ''}`)),
+        el('th', {}, `${tr.score}점`)),
+      ...tr.rules.map(ruleRow),
+      ...(tr.rules.includes('rule_time_constancy') ? [el('tr', {}, el('td', {}, 'B 정답률', el('br'), el('small', { class: 'muted' }, '조건 · 점수 없음')),
+        el('td', {}, formatMetric('B', r.B), el('br'), el('small', { class: 'muted' }, `${r.n_correct}/${r.n_items_total} 맞힘`)),
+        el('td', {}, `≥ ${Number(gate).toFixed(2)}`, el('br'), el('small', { class: 'muted' }, '합격선')),
+        el('td', {}, r.B !== null && r.B >= gate ? '충족' : '미충족'),
+        el('td', { colspan: '1' }, el('small', { class: 'muted' }, 'A 인정 조건')))] : []),
+    ]);
     content.push(el('table', {},
       el('thead', {}, el('tr', {}, el('th', {}, '규칙'), el('th', {}, '값'), el('th', {}, '기준값'), el('th', {}, '해당 여부'), el('th', {}, '점수'))),
-      el('tbody', {}, RULES.map(ruleRow),
-        el('tr', {}, el('td', {}, 'B 정답률'), el('td', {}, formatMetric('B', r.B)), el('td', { colspan: '3' }, el('small', { class: 'muted' }, '표시만, 점수에 넣지 않음'))),
-        el('tr', {}, el('td', {}, el('strong', {}, '확인 우선순위 점수')), el('td', { colspan: '3' }, `${cuts.observe}점 이상 관찰 · ${cuts.check}점 이상 확인 필요 (규칙 하나·가점만으로는 ${cuts.check}점에 닿지 않음)`), el('td', {}, el('strong', {}, `${r.score}`))))));
+      el('tbody', {}, trackRows,
+        el('tr', {}, el('td', {}, el('strong', {}, '확인 우선순위 점수')),
+          el('td', { colspan: '3' }, `${r.track_combine === 'sum' ? '모든 규칙 점수 합' : '두 트랙 중 높은 점수'} · ${cuts.observe}점 이상 관찰 · ${cuts.check}점 이상 확인 필요 (규칙 하나·가점만으로는 ${cuts.check}점에 닿지 않음)`),
+          el('td', {}, el('strong', {}, `${r.score}`))))));
     content.push(el('p', { class: 'muted' },
       `정답 ${r.n_correct}/${r.n_items_total} · 시간 기록 유효 ${r.n_time_valid}문항 · 기록 이상 ${r.n_record_issues}문항 · 기준 세션 ${r.n_reference_sessions}개`));
 

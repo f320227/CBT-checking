@@ -7,28 +7,51 @@
     "answer_key": "sample_synthetic_answer_key.csv"
   },
   "baseline_source": "reference_file",
-  "computed_at": "2026-11-29T17:04:37.762Z",
+  "computed_at": "2026-11-29T17:19:14.355Z",
   "config_used": {
     "k": 2,
     "min_items": 6,
     "min_reference_per_set": 5,
     "rules": {
       "difficulty_source": "points",
+      "tracks": {
+        "full": {
+          "name": "전체 사용",
+          "desc": "시험 내내 AI를 쓰는 사람",
+          "axis": [
+            "rule_time_constancy"
+          ],
+          "bonus": [
+            "rule_floor_time"
+          ]
+        },
+        "selective": {
+          "name": "선별 사용",
+          "desc": "어려운 문제에만 AI를 쓰는 사람",
+          "axis": [
+            "rule_reversal",
+            "rule_ai_match"
+          ],
+          "bonus": [
+            "rule_time_reversal"
+          ]
+        }
+      },
+      "track_combine": "max",
       "weights": {
         "rule_reversal": 40,
         "rule_ai_match": 40,
         "rule_time_reversal": 15,
-        "rule_time_constancy": 15,
+        "rule_time_constancy": 40,
         "rule_floor_time": 15
       },
-      "axis_rules": [
-        "rule_reversal",
-        "rule_ai_match"
-      ],
       "stage_cuts": {
         "observe": 30,
         "check": 50
       },
+      "accuracy_gate_min": 0.6,
+      "reversal_quantile": 0.95,
+      "reversal_peer_min": 5,
       "threshold_method": "quantile",
       "quantile_high": 0.8,
       "quantile_low": 0.2,
@@ -170,10 +193,81 @@
       "ai_runs": 5,
       "rules": {
         "rule_reversal": {
-          "value": 0,
+          "value": null,
           "method": "quantile",
-          "method_text": "기준 그룹 분위수 80분위",
-          "n": 12
+          "n": 12,
+          "per_session": true,
+          "method_text": "쉬움 정답률이 비슷한 기준 세션의 95분위",
+          "peers": [
+            {
+              "easy": 0.5,
+              "hard": 1
+            },
+            {
+              "easy": 1,
+              "hard": 0
+            },
+            {
+              "easy": 1,
+              "hard": 0
+            },
+            {
+              "easy": 1,
+              "hard": 1
+            },
+            {
+              "easy": 0.5,
+              "hard": 0
+            },
+            {
+              "easy": 0.5,
+              "hard": 0
+            },
+            {
+              "easy": 1,
+              "hard": 1
+            },
+            {
+              "easy": 1,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 0.5,
+              "hard": 0.6666666666666666
+            },
+            {
+              "easy": 1,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 0.5,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 0.5,
+              "hard": 0.3333333333333333
+            }
+          ],
+          "by_easy": [
+            {
+              "easy_rate": 0,
+              "value": 0.9166666666666666,
+              "n": 6,
+              "band": 0.5
+            },
+            {
+              "easy_rate": 0.5,
+              "value": 0.9166666666666666,
+              "n": 6,
+              "band": 0
+            },
+            {
+              "easy_rate": 1,
+              "value": 1,
+              "n": 6,
+              "band": 0
+            }
+          ]
         },
         "rule_ai_match": {
           "value": 0.5,
@@ -340,10 +434,81 @@
       "ai_runs": 5,
       "rules": {
         "rule_reversal": {
-          "value": -0.1999999999999999,
+          "value": null,
           "method": "quantile",
-          "method_text": "기준 그룹 분위수 80분위",
-          "n": 12
+          "n": 12,
+          "per_session": true,
+          "method_text": "쉬움 정답률이 비슷한 기준 세션의 95분위",
+          "peers": [
+            {
+              "easy": 1,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 1,
+              "hard": 0
+            },
+            {
+              "easy": 0.5,
+              "hard": 0
+            },
+            {
+              "easy": 0.5,
+              "hard": 0
+            },
+            {
+              "easy": 0.5,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 1,
+              "hard": 0.6666666666666666
+            },
+            {
+              "easy": 1,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 1,
+              "hard": 0.6666666666666666
+            },
+            {
+              "easy": 0.5,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 1,
+              "hard": 0
+            },
+            {
+              "easy": 0,
+              "hard": 0
+            },
+            {
+              "easy": 1,
+              "hard": 0.6666666666666666
+            }
+          ],
+          "by_easy": [
+            {
+              "easy_rate": 0,
+              "value": 0.3333333333333333,
+              "n": 5,
+              "band": 0.5
+            },
+            {
+              "easy_rate": 0.5,
+              "value": 0.6666666666666666,
+              "n": 12,
+              "band": 0.5
+            },
+            {
+              "easy_rate": 1,
+              "value": 0.6666666666666666,
+              "n": 7,
+              "band": 0
+            }
+          ]
         },
         "rule_ai_match": {
           "value": 0,

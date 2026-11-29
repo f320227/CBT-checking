@@ -87,6 +87,7 @@ button.small { min-height: 44px; font-size: 14px; padding: 0 12px; }
 .detail th, .detail td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .detail th { color: var(--ink-2); font-weight: 600; font-size: 13px; }
 .detail .flag-hit { font-weight: 700; color: #7a1c1c; }
+.detail tr.track-head th { background: #eef2f7; text-align: left; }
 .detail ul { padding-left: 20px; margin: 6px 0; }
 .detail h3 { font-size: 16px; margin: 18px 0 6px; }
 .chart-wrap { overflow-x: auto; }

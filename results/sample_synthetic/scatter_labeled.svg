@@ -27,42 +27,42 @@
 <text x="241" y="430" font-size="12" fill="#191919" text-anchor="middle">A 시간 일정함 (변동계수, 낮을수록 일정)</text>
 <text transform="translate(40,263) rotate(-90)" font-size="12" fill="#191919" text-anchor="middle">C 바닥 시간 (가장 빠른 k문항 평균, 초)</text>
 <text x="88" y="126" font-size="11" fill="#666666">기준 세션 12개 · A·C는 참고 값(판정은 규칙 점수)</text>
-<g><title>P01|X (좌석 A-01) · 확인 필요 · 85점 (AI 응답 일치 40 + 난이도-시간 역전 15 + 시간 일정함 15 + 바닥 시간 15) · A 0.064 / B 0.600 / C 46.8초</title>
+<g><title>P01|X (좌석 A-01) · 확인 필요 · 55점 · 전체 사용 트랙 55점 (시간 일정함 40 + 바닥 시간 15) / 참고: 선별 사용 트랙 55점 (AI 응답 일치 40 + 난이도-시간 역전 15) · A 0.064 / B 0.600 / C 46.8초</title>
 <circle cx="120.5" cy="241.6" r="10" fill="transparent"/>
 <path d="M120.5,235.6 L126.5,246.4 L114.5,246.4 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="128.5" y="235.6" font-size="10" fill="#666666">85점</text>
+<text x="128.5" y="235.6" font-size="10" fill="#666666">55점</text>
 </g>
-<g><title>P05|X (좌석 A-05) · 확인 필요 · 85점 (AI 응답 일치 40 + 난이도-시간 역전 15 + 시간 일정함 15 + 바닥 시간 15) · A 0.067 / B 0.500 / C 49.8초</title>
-<circle cx="122.1" cy="231.7" r="10" fill="transparent"/>
-<path d="M122.1,225.7 L128.1,236.5 L116.1,236.5 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="130.1" y="225.7" font-size="10" fill="#666666">85점</text>
-</g>
-<g><title>P03|X (좌석 A-03) · 확인 필요 · 70점 (AI 응답 일치 40 + 시간 일정함 15 + 바닥 시간 15) · A 0.061 / B 0.600 / C 43.3초</title>
+<g><title>P03|X (좌석 A-03) · 확인 필요 · 55점 · 전체 사용 트랙 55점 (시간 일정함 40 + 바닥 시간 15) / 참고: 선별 사용 트랙 40점 (AI 응답 일치 40) · A 0.061 / B 0.600 / C 43.3초</title>
 <circle cx="119.4" cy="252.7" r="10" fill="transparent"/>
 <path d="M119.4,246.7 L125.4,257.5 L113.4,257.5 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="127.4" y="246.7" font-size="10" fill="#666666">70점</text>
+<text x="127.4" y="246.7" font-size="10" fill="#666666">55점</text>
 </g>
-<g><title>P07|X (좌석 B-02) · 확인 필요 · 70점 (정답률 역전 40 + 난이도-시간 역전 15 + 시간 일정함 15) · A 0.301 / B 0.600 / C 26.5초</title>
-<circle cx="241.3" cy="306.0" r="10" fill="transparent"/>
-<path d="M241.3,300.0 L247.3,310.8 L235.3,310.8 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="249.3" y="300.0" font-size="10" fill="#666666">70점</text>
+<g><title>P05|X (좌석 A-05) · 확인 필요 · 55점 · 선별 사용 트랙 55점 (AI 응답 일치 40 + 난이도-시간 역전 15) / 참고: 전체 사용 트랙 15점 (바닥 시간 15) · A 0.067 / B 0.500 / C 49.8초</title>
+<circle cx="122.1" cy="231.7" r="10" fill="transparent"/>
+<path d="M122.1,225.7 L128.1,236.5 L116.1,236.5 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="130.1" y="225.7" font-size="10" fill="#666666">55점</text>
 </g>
-<g><title>P09|X (좌석 B-04) · 관찰 · 45점 (난이도-시간 역전 15 + 시간 일정함 15 + 바닥 시간 15) · A 0.077 / B 0.900 / C 53.5초</title>
+<g><title>P09|X (좌석 B-04) · 확인 필요 · 55점 · 전체 사용 트랙 55점 (시간 일정함 40 + 바닥 시간 15) / 참고: 선별 사용 트랙 15점 (난이도-시간 역전 15) · A 0.077 / B 0.900 / C 53.5초</title>
 <circle cx="127.2" cy="220.0" r="10" fill="transparent"/>
 <path d="M127.2,214.0 L133.2,224.8 L121.2,224.8 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="135.2" y="214.0" font-size="10" fill="#666666">45점</text>
+<text x="135.2" y="214.0" font-size="10" fill="#666666">55점</text>
 </g>
-<g><title>P06|X (좌석 B-01) · 관찰 · 30점 (시간 일정함 15 + 바닥 시간 15) · A 0.244 / B 0.600 / C 68.5초</title>
+<g><title>P06|X (좌석 B-01) · 확인 필요 · 55점 · 전체 사용 트랙 55점 (시간 일정함 40 + 바닥 시간 15) · A 0.244 / B 0.600 / C 68.5초</title>
 <circle cx="212.4" cy="172.4" r="10" fill="transparent"/>
 <circle cx="212.4" cy="172.4" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="220.4" y="166.4" font-size="10" fill="#666666">30점</text>
+<text x="220.4" y="166.4" font-size="10" fill="#666666">55점</text>
 </g>
-<g><title>P04|X (좌석 A-04) · 정상 범위 · 15점 (바닥 시간 15) · A 0.406 / B 0.400 / C 50.8초</title>
+<g><title>P07|X (좌석 B-02) · 관찰 · 40점 · 전체 사용 트랙 40점 (시간 일정함 40) / 참고: 선별 사용 트랙 15점 (난이도-시간 역전 15) · A 0.301 / B 0.600 / C 26.5초</title>
+<circle cx="241.3" cy="306.0" r="10" fill="transparent"/>
+<path d="M241.3,300.0 L247.3,310.8 L235.3,310.8 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="249.3" y="300.0" font-size="10" fill="#666666">40점</text>
+</g>
+<g><title>P04|X (좌석 A-04) · 정상 범위 · 15점 · 전체 사용 트랙 15점 (바닥 시간 15) · A 0.406 / B 0.400 / C 50.8초</title>
 <circle cx="295.3" cy="228.9" r="10" fill="transparent"/>
 <circle cx="295.3" cy="228.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="303.3" y="222.9" font-size="10" fill="#666666">15점</text>
 </g>
-<g><title>P10|X (좌석 B-05) · 정상 범위 · 15점 (바닥 시간 15) · A 0.384 / B 0.400 / C 51.8초</title>
+<g><title>P10|X (좌석 B-05) · 정상 범위 · 15점 · 전체 사용 트랙 15점 (바닥 시간 15) · A 0.384 / B 0.400 / C 51.8초</title>
 <circle cx="283.8" cy="225.5" r="10" fill="transparent"/>
 <circle cx="283.8" cy="225.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="291.8" y="219.5" font-size="10" fill="#666666">15점</text>
@@ -97,32 +97,32 @@
 <text x="705" y="430" font-size="12" fill="#191919" text-anchor="middle">A 시간 일정함 (변동계수, 낮을수록 일정)</text>
 <text transform="translate(504,263) rotate(-90)" font-size="12" fill="#191919" text-anchor="middle">C 바닥 시간 (가장 빠른 k문항 평균, 초)</text>
 <text x="552" y="126" font-size="11" fill="#666666">기준 세션 12개 · A·C는 참고 값(판정은 규칙 점수)</text>
-<g><title>P04|Y (좌석 A-04) · 확인 필요 · 70점 (AI 응답 일치 40 + 시간 일정함 15 + 바닥 시간 15) · A 0.042 / B 0.800 / C 52.9초</title>
+<g><title>P04|Y (좌석 A-04) · 확인 필요 · 55점 · 전체 사용 트랙 55점 (시간 일정함 40 + 바닥 시간 15) / 참고: 선별 사용 트랙 40점 (AI 응답 일치 40) · A 0.042 / B 0.800 / C 52.9초</title>
 <circle cx="573.6" cy="166.1" r="10" fill="transparent"/>
 <path d="M573.6,160.1 L579.6,170.9 L567.6,170.9 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="581.6" y="160.1" font-size="10" fill="#666666">70점</text>
+<text x="581.6" y="160.1" font-size="10" fill="#666666">55점</text>
 </g>
-<g><title>P08|Y (좌석 B-03) · 확인 필요 · 70점 (AI 응답 일치 40 + 시간 일정함 15 + 바닥 시간 15) · A 0.070 / B 0.600 / C 51.2초</title>
+<g><title>P08|Y (좌석 B-03) · 확인 필요 · 55점 · 전체 사용 트랙 55점 (시간 일정함 40 + 바닥 시간 15) / 참고: 선별 사용 트랙 40점 (AI 응답 일치 40) · A 0.070 / B 0.600 / C 51.2초</title>
 <circle cx="587.9" cy="173.5" r="10" fill="transparent"/>
 <path d="M587.9,167.5 L593.9,178.3 L581.9,178.3 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="595.9" y="167.5" font-size="10" fill="#666666">70점</text>
+<text x="595.9" y="167.5" font-size="10" fill="#666666">55점</text>
 </g>
-<g><title>P02|Y (좌석 A-02) · 확인 필요 · 55점 (AI 응답 일치 40 + 시간 일정함 15) · A 0.075 / B 0.500 / C 40.0초</title>
-<circle cx="590.2" cy="220.5" r="10" fill="transparent"/>
-<path d="M590.2,214.5 L596.2,225.3 L584.2,225.3 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="598.2" y="214.5" font-size="10" fill="#666666">55점</text>
-</g>
-<g><title>P06|Y (좌석 B-01) · 확인 필요 · 55점 (정답률 역전 40 + 시간 일정함 15) · A 0.082 / B 0.800 / C 40.8초</title>
+<g><title>P06|Y (좌석 B-01) · 관찰 · 40점 · 전체 사용 트랙 40점 (시간 일정함 40) / 참고: 선별 사용 트랙 40점 (정답률 역전 40) · A 0.082 / B 0.800 / C 40.8초</title>
 <circle cx="594.0" cy="217.5" r="10" fill="transparent"/>
 <path d="M594.0,211.5 L600.0,222.3 L588.0,222.3 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="602.0" y="211.5" font-size="10" fill="#666666">55점</text>
+<text x="602.0" y="211.5" font-size="10" fill="#666666">40점</text>
 </g>
-<g><title>P10|Y (좌석 B-05) · 판단 보류 · 시간 기록 유효 5문항 (최소 6문항) · 55점 · A 0.095 / B 0.600 / C 48.2초</title>
+<g><title>P10|Y (좌석 B-05) · 판단 보류 · 시간 기록 유효 5문항 (최소 6문항) · 40점 · A 0.095 / B 0.600 / C 48.2초</title>
 <circle cx="600.2" cy="186.0" r="10" fill="transparent"/>
 <path d="M600.2,180.0 L606.2,190.8 L594.2,190.8 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="608.2" y="180.0" font-size="10" fill="#666666">55점</text>
+<text x="608.2" y="180.0" font-size="10" fill="#666666">40점</text>
 </g>
-<g><title>P05|Y (좌석 A-05) · 관찰 · 40점 (정답률 역전 40) · A 0.412 / B 0.600 / C 41.8초</title>
+<g><title>P02|Y (좌석 A-02) · 관찰 · 40점 · 선별 사용 트랙 40점 (AI 응답 일치 40) · A 0.075 / B 0.500 / C 40.0초</title>
+<circle cx="590.2" cy="220.5" r="10" fill="transparent"/>
+<path d="M590.2,214.5 L596.2,225.3 L584.2,225.3 Z" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="598.2" y="214.5" font-size="10" fill="#666666">40점</text>
+</g>
+<g><title>P05|Y (좌석 A-05) · 관찰 · 40점 · 선별 사용 트랙 40점 (정답률 역전 40) · A 0.412 / B 0.600 / C 41.8초</title>
 <circle cx="762.0" cy="213.3" r="10" fill="transparent"/>
 <circle cx="762.0" cy="213.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="770.0" y="207.3" font-size="10" fill="#666666">40점</text>

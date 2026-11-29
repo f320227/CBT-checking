@@ -23,17 +23,40 @@
       "rule_reversal": 40,
       "rule_ai_match": 40,
       "rule_time_reversal": 15,
-      "rule_time_constancy": 15,
+      "rule_time_constancy": 40,
       "rule_floor_time": 15
     },
-    "axis_rules": [
-      "rule_reversal",
-      "rule_ai_match"
-    ],
+    "tracks": {
+      "full": {
+        "name": "전체 사용",
+        "desc": "시험 내내 AI를 쓰는 사람",
+        "axis": [
+          "rule_time_constancy"
+        ],
+        "bonus": [
+          "rule_floor_time"
+        ]
+      },
+      "selective": {
+        "name": "선별 사용",
+        "desc": "어려운 문제에만 AI를 쓰는 사람",
+        "axis": [
+          "rule_reversal",
+          "rule_ai_match"
+        ],
+        "bonus": [
+          "rule_time_reversal"
+        ]
+      }
+    },
+    "track_combine": "max",
     "stage_cuts": {
       "observe": 30,
       "check": 50
     },
+    "accuracy_gate_min": 0.6,
+    "reversal_quantile": 0.95,
+    "reversal_peer_min": 5,
     "threshold_method": "quantile",
     "quantile_high": 0.8,
     "quantile_low": 0.2,

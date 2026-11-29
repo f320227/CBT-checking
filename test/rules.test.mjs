@@ -1,5 +1,5 @@
 // =============================================================================
-// 판단 기준 3판 테스트 ①~⑨ (규칙별 점수 합산, 분위수 기준값)
+// 판단 기준 4판 테스트 ①~⑨ + 투트랙 (전체 사용 / 선별 사용)
 // 실행: node --test test/rules.test.mjs
 // =============================================================================
 import test from 'node:test';
@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   computeMetrics, buildThresholds, classifySession, runEngine, ruleValues, stageOf, validateConfig, quantile,
-  DEFAULT_CONFIG, RULES, RULE_INFO,
+  scoreFromHits, reversalBoundary, priorityCompare, DEFAULT_CONFIG, RULES, RULE_INFO,
 } from '../src/engine.js';
 import { buildReplay, stateAt, priorityAt } from '../src/replay.js';
 import { parseCSV } from '../src/csv.js';
@@ -59,64 +59,126 @@ const run = (records, extra = {}) => runEngine({ records, referenceRecords: refG
 const hits = (s) => RULES.filter((r) => s.rules[r].status === '해당');
 
 // -----------------------------------------------------------------------------
-test('① 규칙 하나만 해당하면 어떤 경우에도 확인 필요가 되지 않는다 (모든 조합 확인)', () => {
-  const w = CFG.rules.weights;
-  const axis = CFG.rules.axis_rules;
+test('① 규칙 하나만 해당하면 어떤 경우에도 확인 필요가 되지 않는다 (모든 조합, 두 트랙)', () => {
+  const tracks = CFG.rules.tracks;
   let n = 0;
   // 규칙 5개의 해당/비해당 조합 32가지를 모두 계산
   for (let mask = 0; mask < 32; mask += 1) {
     const on = RULES.filter((_, i) => mask & (1 << i));
-    const score = on.reduce((s, r) => s + w[r], 0);
+    const { score } = scoreFromHits(on, CFG);
     const stage = stageOf(score, 10, CFG);
     if (on.length === 1) { assert.notEqual(stage, '확인 필요', `${on[0]} 하나만으로 ${score}점`); n += 1; }
-    // 확인 필요 ⇔ 축 규칙 1개 이상 + 다른 규칙 1개 이상
-    assert.equal(stage === '확인 필요', on.some((r) => axis.includes(r)) && on.length >= 2, `조합 ${on.join('+')} = ${score}점`);
+    // 확인 필요 ⇔ 같은 트랙 안에서 축 규칙 1개 이상 + 다른 규칙 1개 이상
+    const expected = Object.values(tracks).some((tr) => {
+      const inTrack = on.filter((r) => tr.axis.includes(r) || tr.bonus.includes(r));
+      return inTrack.some((r) => tr.axis.includes(r)) && inTrack.length >= 2;
+    });
+    assert.equal(stage === '확인 필요', expected, `조합 ${on.join('+')} = ${score}점`);
   }
   // 실제 데이터: 정답률 역전 하나만 걸리는 세션 (AI 라이브러리 없음 → ② 0점)
   const s = run(session('P01', NORMAL_TIMES, AXIS_ANSWERS)).sessions[0];
   assert.deepEqual(hits(s), ['rule_reversal']);
   assert.equal(s.score, 40);
   assert.equal(s.stage, '관찰');
-  console.log(`    단일 규칙 ${n}가지 모두 확인 필요 아님 (최대 ${Math.max(...RULES.map((r) => w[r]))}점) / 실제 세션: ${s.summary}`);
+  console.log(`    단일 규칙 ${n}가지 모두 확인 필요 아님 (최대 ${Math.max(...RULES.map((r) => CFG.rules.weights[r]))}점) / 실제 세션: ${s.summary}`);
 });
 
-test('② 가점 규칙 3개만 해당하면 확인 필요가 되지 않는다', () => {
-  const bonus = RULES.filter((r) => !CFG.rules.axis_rules.includes(r));
-  const sum = bonus.reduce((s, r) => s + CFG.rules.weights[r], 0);
-  assert.equal(sum, 45);
-  assert.equal(stageOf(sum, 10, CFG), '관찰');
-  // 실제 데이터: 문항마다 60초로 일정, 모두 맞힘 → ③·A·C만 해당 (정답률 차이 0이라 ① 아님)
-  const s = run(session('P02', Array(10).fill(60), Array(10).fill(1))).sessions[0];
-  assert.deepEqual(hits(s).sort(), ['rule_floor_time', 'rule_time_constancy', 'rule_time_reversal']);
-  assert.equal(s.score, 45);
-  assert.equal(s.stage, '관찰');
-  console.log(`    가점 3개 합 ${sum}점 → ${stageOf(sum, 10, CFG)} / 실제 세션: ${s.summary}`);
+test('② 가점 규칙만 해당하면 확인 필요가 되지 않는다', () => {
+  // 가점: 전체 사용 C(15), 선별 사용 ③(15) → 트랙마다 15점, 합쳐도 30점
+  const bonus = Object.values(CFG.rules.tracks).flatMap((tr) => tr.bonus);
+  assert.deepEqual(bonus.sort(), ['rule_floor_time', 'rule_time_reversal']);
+  assert.equal(scoreFromHits(bonus, CFG).score, 15);
+  assert.equal(scoreFromHits(bonus, { ...CFG, rules: { ...CFG.rules, track_combine: 'sum' } }).score, 30);
+  // 실제 데이터: 쉬운 문항 빨리 안 풂(C), 어려운 문항을 중간보다 빨리 맞힘(③), 시간은 들쭉날쭉(A 아님), 모두 맞힘(① 아님)
+  const s = run(session('P02', [12, 14, 90, 100, 110, 120, 130, 30, 35, 40], Array(10).fill(1))).sessions[0];
+  assert.deepEqual(hits(s).sort(), ['rule_floor_time', 'rule_time_reversal']);
+  assert.equal(s.score, 15);
+  assert.equal(s.other_score, 15);
+  assert.equal(s.stage, '정상 범위');
+  console.log(`    가점만: 트랙별 15점 (sum 방식이어도 30점) / 실제 세션: ${s.summary}`);
 });
 
-test('③ 축 2개 해당 → 80점, 축 1개 + 가점 1개 → 55점으로 확인 필요', () => {
-  // 축 2개: 정답률 역전 + AI 응답 일치
+test('③ 같은 트랙 안에서 축 2개 → 80점, 축 1개 + 가점 1개 → 55점으로 확인 필요', () => {
+  // 선별 사용: 축 2개 (정답률 역전 + AI 응답 일치)
   const a = run(session('P03', NORMAL_TIMES, AXIS_ANSWERS), { aiLibrary: aiLib() }).sessions[0];
   assert.deepEqual(hits(a).sort(), ['rule_ai_match', 'rule_reversal']);
   assert.equal(a.score, 80);
+  assert.equal(a.top_track, 'selective');
   assert.equal(a.stage, '확인 필요');
-  // 축 1개 + 가점 1개: 정답률 역전 + 바닥 시간 (가장 빠른 문항이 느림, 나머지는 보통)
-  const b = run(session('P04', [20, 21, 38, 42, 45, 47, 52, 110, 118, 130], AXIS_ANSWERS)).sessions[0];
-  assert.deepEqual(hits(b).sort(), ['rule_floor_time', 'rule_reversal']);
-  assert.equal(b.score, 55);
-  assert.equal(b.stage, '확인 필요');
-  assert.equal(b.summary, '확인 필요 · 55점 (정답률 역전 40 + 바닥 시간 15)');
-  console.log(`    ${a.summary} / ${b.summary}`);
+  // 선별 사용: 축 1개 + 가점 1개 (정답률 역전 + 난이도-시간 역전: 맞힌 어려운 문항 X8·X10을 빨리 풂)
+  const b = run(session('P04', [10, 11, 40, 42, 45, 47, 50, 30, 112, 32], AXIS_ANSWERS)).sessions[0];
+  assert.deepEqual(hits(b).sort(), ['rule_reversal', 'rule_time_reversal']);
+  assert.equal(b.summary, '확인 필요 · 55점 · 선별 사용 트랙 55점 (정답률 역전 40 + 난이도-시간 역전 15)');
+  // 전체 사용: 축 A + 가점 C (문항마다 60초로 일정, 모두 맞힘 → 정답률 조건 충족)
+  const c = run(session('P05', Array(10).fill(60), Array(10).fill(1))).sessions[0];
+  assert.ok(['rule_time_constancy', 'rule_floor_time'].every((r) => hits(c).includes(r)));
+  assert.equal(c.tracks.full.score, 55);
+  assert.equal(c.top_track, 'full');
+  assert.equal(c.stage, '확인 필요');
+  assert.match(c.summary, /^확인 필요 · 55점 · 전체 사용 트랙 55점 \(시간 일정함 40 \+ 바닥 시간 15\)/);
+  console.log(`    ${a.summary} / ${b.summary} / ${c.summary}`);
 });
 
-test('④ 규칙 점수를 50 이상으로 바꾸면 엔진이 오류로 멈춘다', () => {
+test('③-2 다른 트랙끼리는 더하지 않는다 (max). 같은 점수면 다른 트랙 점수가 높은 쪽이 먼저', () => {
+  // P06: 전체 사용 A·C + 선별 사용 ② (쉬운 문항 다 맞힘 → ① 아님, 어려운 문항은 오래 걸림 → ③ 아님)
+  //   시간 30초 7문항·80초 3문항 (변동계수 0.51, 기준 그룹 20분위보다 낮음), AI 오답 문항 X5·X9에서 AI와 같은 오답, 정답률 8/10
+  const ans = [1, 1, 1, 1, 4, 1, 1, 1, 4, 1];
+  const lib = aiLib({ X5: 4, X9: 4 });
+  const T6 = [30, 30, 30, 30, 30, 30, 30, 80, 80, 80];
+  const out = run([...session('P06', T6, ans), ...session('P07', NORMAL_TIMES, ans)], { aiLibrary: lib });
+  const p6 = out.sessions.find((s) => s.examinee_id === 'P06');
+  const p7 = out.sessions.find((s) => s.examinee_id === 'P07');
+  assert.deepEqual(hits(p6).sort(), ['rule_ai_match', 'rule_floor_time', 'rule_time_constancy']);
+  assert.equal(p6.tracks.full.score, 55);          // A + C
+  assert.equal(p6.tracks.selective.score, 40);     // ②
+  assert.equal(p6.score, 55);
+  assert.equal(p6.other_score, 40);
+  assert.deepEqual(hits(p7), ['rule_ai_match']);
+  // sum 방식으로 바꾸면 트랙을 가리지 않고 모두 더함
+  const sum = run(session('P06', T6, ans), { aiLibrary: lib, config: { ...CFG, rules: { ...CFG.rules, track_combine: 'sum' } } }).sessions[0];
+  assert.equal(sum.score, 95);
+  // 같은 점수(40)일 때: 다른 트랙 점수가 있는 세션이 먼저
+  const x = { score: 40, other_score: 15, axis_hits: 1, seat_id: 'B', set_id: 'X', session_id: 'b' };
+  const y = { score: 40, other_score: 0, axis_hits: 1, seat_id: 'A', set_id: 'X', session_id: 'a' };
+  assert.deepEqual([y, x].sort(priorityCompare).map((z) => z.session_id), ['b', 'a']);
+  console.log(`    ${p6.summary} / sum 방식 ${sum.score}점`);
+});
+
+test('③-3 A 시간 일정함은 정답률이 합격선(0.6) 이상일 때만 인정한다', () => {
+  const times = Array(10).fill(60);
+  const pass = run(session('P08', times, [1, 1, 1, 1, 1, 1, 2, 2, 2, 2])).sessions[0]; // 6/10 = 0.6
+  const fail = run(session('P09', times, [1, 1, 1, 1, 1, 2, 2, 2, 2, 2])).sessions[0]; // 5/10 = 0.5
+  assert.equal(pass.rules.rule_time_constancy.status, '해당');
+  assert.equal(pass.rules.rule_time_constancy.points, 40);
+  assert.equal(fail.rules.rule_time_constancy.status, '비해당');
+  assert.equal(fail.rules.rule_time_constancy.points, 0);
+  assert.match(fail.rules.rule_time_constancy.text, /5\/10 = 0\.50 < 합격선 0\.60 → 인정 안 함/);
+  close(pass.rules.rule_time_constancy.value, fail.rules.rule_time_constancy.value); // 시간 값은 같음
+  assert.equal(fail.tracks.full.score, 15); // C만
+  // B는 점수 없음: 정답률만 다른 두 세션의 점수 차이는 A 인정 여부(40점)뿐
+  assert.equal(pass.tracks.full.score - fail.tracks.full.score, 40);
+  console.log(`    6/10 → ${pass.summary} / 5/10 → ${fail.summary}`);
+});
+
+test('④ 점수 설정을 어기면 엔진이 오류로 멈춘다', () => {
   const recs = session('P05', NORMAL_TIMES, AXIS_ANSWERS);
-  const withW = (weights) => ({ ...CFG, rules: { ...CFG.rules, weights: { ...CFG.rules.weights, ...weights } } });
+  const withRules = (r) => ({ ...CFG, rules: { ...CFG.rules, ...r } });
+  const withW = (weights) => withRules({ weights: { ...CFG.rules.weights, ...weights } });
   assert.throws(() => run(recs, { config: withW({ rule_reversal: 50 }) }), /점수 설정 오류.*정답률 역전 점수 50/);
+  assert.throws(() => run(recs, { config: withW({ rule_time_constancy: 50 }) }), /시간 일정함 점수 50/);
   assert.throws(() => run(recs, { config: withW({ rule_floor_time: 60 }) }), /바닥 시간 점수 60/);
-  assert.throws(() => run(recs, { config: withW({ rule_time_reversal: 20, rule_time_constancy: 15, rule_floor_time: 15 }) }), /가점 규칙 점수 합 50/);
+  // 트랙 구성 오류: 규칙이 두 트랙에 / 어느 트랙에도 없음 / 축 규칙 없는 트랙
+  const T = CFG.rules.tracks;
+  assert.throws(() => validateConfig(withRules({ tracks: { ...T, full: { ...T.full, bonus: ['rule_floor_time', 'rule_time_reversal'] } } })), /두 트랙/);
+  assert.throws(() => validateConfig(withRules({ tracks: { ...T, full: { ...T.full, bonus: [] } } })), /바닥 시간이 어느 트랙에도 없음/);
+  assert.throws(() => validateConfig(withRules({ tracks: { ...T, full: { ...T.full, axis: [], bonus: ['rule_time_constancy', 'rule_floor_time'] } } })), /축 규칙이 없음/);
+  // sum 방식이면 모든 가점 합으로 검사 (C 25 + ③ 25 = 50 → 오류), max 방식이면 트랙마다 검사 (25 → 통과)
+  assert.throws(() => validateConfig(withRules({ track_combine: 'sum', weights: { ...CFG.rules.weights, rule_floor_time: 25, rule_time_reversal: 25 } })), /가점 규칙 점수 합 50/);
+  assert.doesNotThrow(() => validateConfig(withRules({ weights: { ...CFG.rules.weights, rule_floor_time: 25, rule_time_reversal: 25 } })));
   assert.throws(() => validateConfig({ rules: { stage_cuts: { observe: 50, check: 50 } } }), /관찰/);
+  assert.throws(() => validateConfig(withRules({ accuracy_gate_min: 60 })), /accuracy_gate_min/);
   assert.doesNotThrow(() => validateConfig(JSON.parse(read('config.json'))));
-  console.log('    점수 50·60, 가점 합 50, 관찰 기준 ≥ 확인 필요 기준 → 모두 오류로 멈춤 / config.json은 통과');
+  console.log('    점수 50·60, 트랙 구성 오류 3가지, sum 방식 가점 합 50, 관찰 ≥ 확인 필요, 합격선 60 → 모두 오류로 멈춤 / config.json은 통과');
 });
 
 test('⑤ 배점 2/3/4로 쉬움/중간/어려움이 나뉜다 (기준 그룹 3등분도 선택 가능)', () => {
@@ -179,6 +241,17 @@ test('⑦ 분위수 기준값이 손으로 계산한 값과 같다 (선형 보�
   // 범위·MAD 방식은 설정으로만 선택
   const tr = buildThresholds(ref, KEY, { ...CFG, rules: { ...CFG.rules, threshold_method: 'range' } }, { items: ITEMS }).by_set.X;
   assert.equal(tr.rules.rule_floor_time.value, 50);
+  // ① 정답률 역전: 쉬움 정답률이 비슷한 기준 세션의 95분위
+  const peers = [[1, 0], [1, 1 / 3], [1, 1 / 3], [1, 2 / 3], [1, 1], [0.5, 0], [0.5, 1 / 3]].map(([easy, hard]) => ({ easy, hard }));
+  const b1 = reversalBoundary(peers, 1, CFG);   // 쉬움 1.0인 세션 5개 → [0, 1/3, 1/3, 2/3, 1], h = 4×0.95 = 3.8 → 2/3 + 0.8×1/3
+  close(b1.value, 2 / 3 + 0.8 / 3);
+  assert.equal(b1.n, 5);
+  assert.equal(b1.band, 0);
+  const b2 = reversalBoundary(peers, 0.5, CFG); // 쉬움 0.5인 세션 2개 < 5 → ±0.5로 넓혀 7개, h = 6×0.95 = 5.7 → 2/3 + 0.7×1/3
+  close(b2.value, 2 / 3 + 0.7 / 3);
+  assert.equal(b2.n, 7);
+  assert.equal(b2.band, 0.5);
+  console.log(`    ① 쉬움 1.0: 기준 세션 5개 95분위 ${b1.value.toFixed(4)} (손 계산 ${(2 / 3 + 0.8 / 3).toFixed(4)}) / 쉬움 0.5: ±0.5로 넓혀 7개, ${b2.value.toFixed(4)} (손 계산 ${(2 / 3 + 0.7 / 3).toFixed(4)})`);
   console.log(`    quantile 0.6 / 0.08 (손 계산 같음) · C 80분위 ${t.rules.rule_floor_time.value} (손 계산 42) · A 20분위 ${t.rules.rule_time_constancy.value.toFixed(4)} (손 계산 ${hand.toFixed(4)}) · 범위 방식 C ${tr.rules.rule_floor_time.value}`);
 });
 
@@ -217,7 +290,8 @@ test('추가: same_round 모드에서 판단 대상 세션은 자기 기준 계�
   assert.equal(t.excluded_session_id, 'P01|X');
   assert.equal(t.n_reference_sessions, 5);
   const direct = buildThresholds(recs, KEY, cfg, { items: ITEMS, excludeSessionId: 'P01|X' });
-  close(direct.by_set.X.rules.rule_reversal.value, t.rules.rule_reversal.value);
+  assert.deepEqual(direct.by_set.X.rules.rule_reversal.peers, t.rules.rule_reversal.peers);
+  close(direct.by_set.X.rules.rule_time_constancy.value, t.rules.rule_time_constancy.value);
   assert.equal(out.sessions.find((s) => s.session_id === 'P01|X').rules.rule_reversal.status, '해당');
 });
 
@@ -235,7 +309,9 @@ test('추가: 규칙 값 손 계산 (①·②·③)', () => {
   const th = buildThresholds(refGroup(12), KEY, CFG, { items: ITEMS, aiLibrary: aiLib() }).by_set.X;
   const [m] = computeMetrics(session('P09', NORMAL_TIMES, AXIS_ANSWERS), KEY, CFG);
   const v = ruleValues(m, th.difficulty, th.ai_wrong_items, CFG);
-  close(v.rule_reversal.value, 2 / 3 - 0);                  // 어려움 2/3 − 쉬움 0/2
+  close(v.rule_reversal.value, 2 / 3);                      // 어려움 정답률 2/3
+  close(v.rule_reversal.easy_rate, 0);                      // 쉬움 정답률 0/2 (비교할 기준 세션을 고르는 데 씀)
+  close(v.rule_reversal.gap, 2 / 3);                        // 어려움 − 쉬움 > 0 → 실제 역전
   close(v.rule_ai_match.value, 2 / 2);                      // X2·X9 둘 다 AI와 같은 오답
   close(v.rule_time_reversal.value, ((106 + 120) / 2) / ((40 + 42 + 45 + 47 + 50) / 5)); // 맞힌 어려움(X8·X10) 평균 ÷ 맞힌 중간 평균
   assert.equal(RULE_INFO.rule_reversal.name, '정답률 역전');

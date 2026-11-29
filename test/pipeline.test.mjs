@@ -33,7 +33,8 @@ test('파이프라인: 10문항 1세션이 기록 → 엔진(확인 우선순위
   assert.ok(Object.keys(aiWrong).length >= 2, 'AI 오답 문항이 2개 이상 있어야 함');
   const wrongOther = (item) => [1, 2, 3, 4, 5].find((v) => v !== correct[item]);
 
-  // 답: AI 오답 문항은 AI와 같은 오답, 쉬운 문항은 틀리고, 나머지는 맞힘 → 축 규칙 ①·②
+  // 답: AI 오답 문항은 AI와 같은 오답, 쉬운 문항은 틀리고, 나머지는 맞힘 (정답률 6/10 = 합격선)
+  // 시간: 문항마다 60초로 일정 → 전체 사용 트랙 A(시간 일정함, 정답률 조건 충족) + 선별 사용 트랙 ②
   const answers = {};
   for (const item of synSets.X) {
     if (aiWrong[item]) answers[item] = aiWrong[item];
@@ -57,9 +58,12 @@ test('파이프라인: 10문항 1세션이 기록 → 엔진(확인 우선순위
   // (2) 엔진: 응시 기록 CSV를 그대로 넣음
   const out = runEngine({ records: responses, referenceRecords: reference, answerKey, aiLibrary, items, config });
   const s = out.sessions[0];
-  assert.equal(s.rules.rule_reversal.status, '해당');
+  assert.equal(s.n_correct, 6);
+  assert.equal(s.rules.rule_time_constancy.status, '해당');
   assert.equal(s.rules.rule_ai_match.status, '해당');
-  assert.ok(s.score >= 80);
+  assert.equal(s.tracks.full.score, s.rules.rule_time_constancy.points + s.rules.rule_floor_time.points);
+  assert.equal(s.score, Math.max(s.tracks.full.score, s.tracks.selective.score)); // 두 트랙 중 높은 쪽
+  assert.ok(s.score >= 50);
   assert.equal(s.stage, '확인 필요');
 
   // (3) 감독관 리플레이 계산: 판단 보류 → 단계 변화, 최종 = 엔진, 알림 없음

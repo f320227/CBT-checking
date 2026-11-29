@@ -110,8 +110,8 @@ export function evaluateAt(timelines, t, input) {
     const done = records.filter((r) => r.examinee_id === tl.examinee_id && r.set_id === tl.set_id).length;
     const res = bySession.get(tl.session_id) || null;
     states[tl.session_id] = res
-      ? { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: res.stage, score: res.score, axis_hits: res.axis_hits, summary: res.summary, n_done: done, result: res }
-      : { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: WAITING, score: 0, axis_hits: 0, summary: `${WAITING} · 끝난 문항 0`, n_done: 0, result: null };
+      ? { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: res.stage, score: res.score, other_score: res.other_score, axis_hits: res.axis_hits, summary: res.summary, n_done: done, result: res }
+      : { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: WAITING, score: 0, other_score: 0, axis_hits: 0, summary: `${WAITING} · 끝난 문항 0`, n_done: 0, result: null };
   }
   return { states, records };
 }
