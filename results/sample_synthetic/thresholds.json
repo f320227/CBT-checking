@@ -7,64 +7,306 @@
     "answer_key": "sample_synthetic_answer_key.csv"
   },
   "baseline_source": "reference_file",
-  "computed_at": "2026-11-26T15:15:37.162Z",
+  "computed_at": "2026-11-29T16:04:54.009Z",
   "config_used": {
     "k": 2,
     "min_items": 6,
-    "mad_switch_n": 20,
-    "mad_multiplier": 2,
-    "mad_scale": 1.4826,
-    "min_reference_per_set": 5
+    "min_reference_per_set": 5,
+    "rules": {
+      "weights": {
+        "accuracy_inversion": 2,
+        "ai_wrong_match": 2,
+        "time_inversion": 1
+      },
+      "display_threshold": 4,
+      "difficulty_split": [
+        0.3,
+        0.4,
+        0.3
+      ],
+      "percentile_switch_n": 20,
+      "percentile": 0.95,
+      "ai_wrong_rate_min": 0.5,
+      "min_accuracy_gap": 0.34,
+      "min_ai_matches": 2,
+      "min_time_inversions": 2
+    }
   },
   "by_set": {
     "X": {
       "set_id": "X",
       "n_reference_sessions": 12,
-      "A": {
-        "value": 0.3251756760287128,
-        "rule": "range",
-        "rule_text": "범위 규칙",
-        "direction": "below",
-        "n": 12
+      "difficulty": {
+        "easy": [
+          "X10",
+          "X07",
+          "X03"
+        ],
+        "mid": [
+          "X05",
+          "X09",
+          "X08",
+          "X01"
+        ],
+        "hard": [
+          "X04",
+          "X02",
+          "X06"
+        ],
+        "table": [
+          {
+            "item_id": "X01",
+            "order": 0,
+            "n": 12,
+            "correct_rate": 0.4166666666666667,
+            "median_time": 75.80000000000001,
+            "level": "mid"
+          },
+          {
+            "item_id": "X02",
+            "order": 1,
+            "n": 12,
+            "correct_rate": 0.3333333333333333,
+            "median_time": 57.650000000000006,
+            "level": "hard"
+          },
+          {
+            "item_id": "X03",
+            "order": 2,
+            "n": 12,
+            "correct_rate": 0.5833333333333334,
+            "median_time": 62.849999999999994,
+            "level": "easy"
+          },
+          {
+            "item_id": "X04",
+            "order": 3,
+            "n": 12,
+            "correct_rate": 0.4166666666666667,
+            "median_time": 93.3,
+            "level": "hard"
+          },
+          {
+            "item_id": "X05",
+            "order": 4,
+            "n": 12,
+            "correct_rate": 0.5833333333333334,
+            "median_time": 74.85,
+            "level": "mid"
+          },
+          {
+            "item_id": "X06",
+            "order": 5,
+            "n": 12,
+            "correct_rate": 0.3333333333333333,
+            "median_time": 83.3,
+            "level": "hard"
+          },
+          {
+            "item_id": "X07",
+            "order": 6,
+            "n": 12,
+            "correct_rate": 0.6666666666666666,
+            "median_time": 30.65,
+            "level": "easy"
+          },
+          {
+            "item_id": "X08",
+            "order": 7,
+            "n": 12,
+            "correct_rate": 0.5,
+            "median_time": 51.05,
+            "level": "mid"
+          },
+          {
+            "item_id": "X09",
+            "order": 8,
+            "n": 12,
+            "correct_rate": 0.5833333333333334,
+            "median_time": 77.85,
+            "level": "mid"
+          },
+          {
+            "item_id": "X10",
+            "order": 9,
+            "n": 12,
+            "correct_rate": 1,
+            "median_time": 47.25,
+            "level": "easy"
+          }
+        ]
       },
-      "B": {
-        "value": 0.7,
-        "rule": "range",
-        "rule_text": "범위 규칙",
-        "direction": "above",
-        "n": 12
-      },
-      "C": {
-        "value": 61.45,
-        "rule": "range",
-        "rule_text": "범위 규칙",
-        "direction": "above",
-        "n": 12
+      "ai_error_items": [
+        {
+          "item_id": "X04",
+          "runs": 5,
+          "wrong_rate": 0.8,
+          "top_wrong": [
+            3
+          ]
+        },
+        {
+          "item_id": "X08",
+          "runs": 5,
+          "wrong_rate": 0.8,
+          "top_wrong": [
+            1
+          ]
+        }
+      ],
+      "rules": {
+        "accuracy_inversion": {
+          "value": 0.3333333333333333,
+          "method": "all",
+          "method_text": "기준 그룹 전원 경계",
+          "n": 12
+        },
+        "ai_wrong_match": {
+          "value": 1,
+          "method": "all",
+          "method_text": "기준 그룹 전원 경계",
+          "n": 12
+        },
+        "time_inversion": {
+          "value": 2,
+          "method": "all",
+          "method_text": "기준 그룹 전원 경계",
+          "n": 12
+        }
       }
     },
     "Y": {
       "set_id": "Y",
       "n_reference_sessions": 12,
-      "A": {
-        "value": 0.33244513375073254,
-        "rule": "range",
-        "rule_text": "범위 규칙",
-        "direction": "below",
-        "n": 12
+      "difficulty": {
+        "easy": [
+          "Y03",
+          "Y04",
+          "Y05"
+        ],
+        "mid": [
+          "Y09",
+          "Y01",
+          "Y02",
+          "Y08"
+        ],
+        "hard": [
+          "Y10",
+          "Y06",
+          "Y07"
+        ],
+        "table": [
+          {
+            "item_id": "Y01",
+            "order": 0,
+            "n": 12,
+            "correct_rate": 0.5833333333333334,
+            "median_time": 93.7,
+            "level": "mid"
+          },
+          {
+            "item_id": "Y02",
+            "order": 1,
+            "n": 12,
+            "correct_rate": 0.5,
+            "median_time": 63.3,
+            "level": "mid"
+          },
+          {
+            "item_id": "Y03",
+            "order": 2,
+            "n": 12,
+            "correct_rate": 0.8333333333333334,
+            "median_time": 33.2,
+            "level": "easy"
+          },
+          {
+            "item_id": "Y04",
+            "order": 3,
+            "n": 12,
+            "correct_rate": 0.75,
+            "median_time": 47.2,
+            "level": "easy"
+          },
+          {
+            "item_id": "Y05",
+            "order": 4,
+            "n": 12,
+            "correct_rate": 0.6666666666666666,
+            "median_time": 61.650000000000006,
+            "level": "easy"
+          },
+          {
+            "item_id": "Y06",
+            "order": 5,
+            "n": 12,
+            "correct_rate": 0.16666666666666666,
+            "median_time": 80.25,
+            "level": "hard"
+          },
+          {
+            "item_id": "Y07",
+            "order": 6,
+            "n": 12,
+            "correct_rate": 0.16666666666666666,
+            "median_time": 95.45,
+            "level": "hard"
+          },
+          {
+            "item_id": "Y08",
+            "order": 7,
+            "n": 12,
+            "correct_rate": 0.4166666666666667,
+            "median_time": 67.9,
+            "level": "mid"
+          },
+          {
+            "item_id": "Y09",
+            "order": 8,
+            "n": 12,
+            "correct_rate": 0.5833333333333334,
+            "median_time": 64.8,
+            "level": "mid"
+          },
+          {
+            "item_id": "Y10",
+            "order": 9,
+            "n": 12,
+            "correct_rate": 0.25,
+            "median_time": 65.5,
+            "level": "hard"
+          }
+        ]
       },
-      "B": {
-        "value": 0.7,
-        "rule": "range",
-        "rule_text": "범위 규칙",
-        "direction": "above",
-        "n": 12
-      },
-      "C": {
-        "value": 58.25,
-        "rule": "range",
-        "rule_text": "범위 규칙",
-        "direction": "above",
-        "n": 12
+      "ai_error_items": [
+        {
+          "item_id": "Y04",
+          "runs": 5,
+          "wrong_rate": 1,
+          "top_wrong": [
+            2
+          ]
+        }
+      ],
+      "rules": {
+        "accuracy_inversion": {
+          "value": 0.3333333333333333,
+          "method": "all",
+          "method_text": "기준 그룹 전원 경계",
+          "n": 12
+        },
+        "ai_wrong_match": {
+          "value": 0,
+          "method": "all",
+          "method_text": "기준 그룹 전원 경계",
+          "n": 12
+        },
+        "time_inversion": {
+          "value": 1,
+          "method": "all",
+          "method_text": "기준 그룹 전원 경계",
+          "n": 12
+        }
       }
     }
   },

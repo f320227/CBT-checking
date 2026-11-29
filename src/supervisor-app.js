@@ -5,7 +5,7 @@
 // - 불러온 파일은 이 기기의 브라우저 안에서만 처리하고 어디에도 보내지 않습니다.
 // - 기준값은 화면에서 바꿀 수 없습니다. 평가용 실험 조건 정보는 이 화면에서 다루지 않습니다.
 // =============================================================================
-import { runEngine, METRIC_INFO, formatMetric } from './engine.js';
+import { runEngine, METRIC_INFO, RULES, formatMetric } from './engine.js';
 import { parseCSV } from './csv.js';
 import { RESPONSE_COLUMNS, EVENT_COLUMNS, isAppCheckId } from './recorder.js';
 import { buildReplay, stateAt, alertsUntil, recordsAt, formatClock } from './replay.js';
@@ -37,7 +37,6 @@ const STAGE_STYLE = {
   '정상 범위': { cls: 'st-normal', icon: '●' },
   '판단 보류': { cls: 'st-hold', icon: '○' },
 };
-const RULE_TEXT = { range: '범위 규칙', mad: 'MAD 규칙', range_mad0: '범위 규칙(MAD=0 대체)', none: '기준 데이터 없음' };
 
 // 파일 종류별 필요한 열
 const REQUIRED = {
@@ -280,7 +279,7 @@ function viewSessions() {
   if (!S.final) return [];
   return S.final.sessions.map((s) => ({
     session_id: s.session_id, seat_id: s.seat_id, examinee_id: s.examinee_id, set_id: s.set_id,
-    stage: s.stage, hit_count: s.hit_count, summary: s.summary, result: s,
+    stage: s.stage, score: s.score, summary: s.summary, result: s,
   }));
 }
 
@@ -398,10 +397,26 @@ function seatCell(seatId, sessions) {
     sessions.map((s) => el('span', { class: `sess ${(STAGE_STYLE[s.stage] || STAGE_STYLE['판단 보류']).cls}` },
       el('span', { class: 'who' }, `${s.examinee_id} · 세트 ${s.set_id}`, isAppCheckId(s.examinee_id) ? el('span', { class: 'check-tag' }, '앱 점검용') : null),
       stageBadge(s.stage),
-      el('span', { class: 'hits' }, s.result ? `해당 ${s.hit_count}/3` : '끝난 문항 0'))));
+      el('span', { class: 'hits' }, s.result ? `점수 ${s.score}` : '끝난 문항 0'))));
+}
+
+/** 확인 순서: 점수 높은 세션부터 (표시 기준 이상은 굵게). 규칙에 걸렸다고 바로 알리지 않고 순서만 보여 줌 */
+function renderRanking() {
+  const box = $('ranking');
+  const list = viewSessions().filter((s) => s.result && (S.setFilter === 'all' || s.set_id === S.setFilter))
+    .sort((a, b) => b.score - a.score || a.seat_id.localeCompare(b.seat_id));
+  const thr = S.config.rules ? S.config.rules.display_threshold : 4;
+  if (!list.length) { box.replaceChildren(el('p', { class: 'muted' }, '아직 표시할 세션이 없습니다.')); return; }
+  box.replaceChildren(el('ol', { class: 'ranking' }, list.slice(0, 10).map((s) => el('li', {},
+    el('button', { type: 'button', class: s.score >= thr ? 'rank-btn over' : 'rank-btn', onclick: () => openDetail(s.seat_id) },
+      el('span', { class: 'rank-score' }, `${s.score}점`),
+      ` 좌석 ${s.seat_id} · ${s.examinee_id} · 세트 ${s.set_id} · `, stageBadge(s.stage),
+      isAppCheckId(s.examinee_id) ? el('span', { class: 'check-tag' }, '앱 점검용') : null)))),
+  el('p', { class: 'hint' }, `점수 = 규칙별 점수의 합 (정답률 역전·AI 오답 일치 각 ${S.config.rules ? S.config.rules.weights.accuracy_inversion : 2}점, 난이도-시간 역전 ${S.config.rules ? S.config.rules.weights.time_inversion : 1}점). ${thr}점 이상이 '확인 필요'입니다. 위에서 10개까지 보여 줍니다.`));
 }
 
 function renderMap() {
+  renderRanking();
   const layout = S.config.seat_layout || { rows: 4, cols: 5, row_labels: 'ABCD' };
   const rows = String(layout.row_labels || '').split('').slice(0, layout.rows);
   const sessions = viewSessions().filter((s) => S.setFilter === 'all' || s.set_id === S.setFilter);
@@ -470,28 +485,24 @@ function renderDetail() {
   if (!r) {
     content.push(el('p', { class: 'muted' }, '아직 끝난 문항이 없습니다.'));
   } else {
-    const th = r.thresholds_used;
-    const row = (m) => {
-      const info = METRIC_INFO[m];
-      const word = info.direction === 'below' ? '미만이면 해당' : '초과면 해당';
-      const flag = r.flags[m];
+    // 규칙별 점수표 (축 2개 + 가점 1개, 점수 합이 표시 기준 이상이면 '확인 필요')
+    const ruleRow = (key) => {
+      const x = r.rules[key];
       return el('tr', {},
-        el('td', {}, `${m} ${info.name}`),
-        el('td', {}, formatMetric(m, r[m])),
-        el('td', {}, th[m] === null || th[m] === undefined ? '기준값 없음' : `${formatMetric(m, th[m])} ${word}`, el('br'), el('small', { class: 'muted' }, RULE_TEXT[th[`rule_${m}`]] || '')),
-        el('td', { class: flag === '해당' ? 'flag-hit' : '' }, flag));
+        el('td', {}, `${x.name}`, el('br'), el('small', { class: 'muted' }, x.role === '축' ? `축 · ${x.weight}점` : `가점 · ${x.weight}점`)),
+        el('td', {}, x.text),
+        el('td', { class: x.status === '해당' ? 'flag-hit' : '' }, x.status, el('br'), el('small', { class: 'muted' }, x.method_text || '')),
+        el('td', { class: x.points ? 'flag-hit' : '' }, `+${x.points}`));
     };
     content.push(el('table', {},
-      el('thead', {}, el('tr', {}, el('th', {}, '지표'), el('th', {}, '값'), el('th', {}, '기준값'), el('th', {}, '판정'))),
-      el('tbody', {}, ['A', 'B', 'C'].map(row))));
+      el('thead', {}, el('tr', {}, el('th', {}, '규칙'), el('th', {}, '내용 (값 · 기준 그룹 경계)'), el('th', {}, '판정'), el('th', {}, '점수'))),
+      el('tbody', {}, RULES.map(ruleRow),
+        el('tr', {}, el('td', {}, el('strong', {}, '합계')), el('td', {}, `표시 기준 ${r.display_threshold}점 이상이면 '확인 필요' (규칙 하나로는 넘지 않음)`), el('td', {}, ''), el('td', {}, el('strong', {}, `${r.score}`))))));
     content.push(el('p', { class: 'muted' },
-      `정답 ${r.n_correct}/${r.n_items_total} · 시간 기록 유효 ${r.n_time_valid}문항 · 기록 이상 ${r.n_record_issues}문항 · 기준 세션 ${th.n_reference_sessions}개`));
+      `정답 ${r.n_correct}/${r.n_items_total} · 시간 기록 유효 ${r.n_time_valid}문항 · 기록 이상 ${r.n_record_issues}문항 · 기준 세션 ${r.n_reference_sessions}개`));
+    content.push(el('p', { class: 'muted' }, `(참고 값, 판정에 쓰지 않음) A 시간 일정함 ${formatMetric('A', r.A)} · B 정답률 ${formatMetric('B', r.B)} · C 바닥 시간 ${formatMetric('C', r.C)}`));
 
-    const reasons = r.reasons.filter((x) => !x.startsWith('(참고)'));
-    content.push(el('h3', {}, '사유'), reasons.length ? el('ul', {}, reasons.map((x) => el('li', {}, x))) : el('p', { class: 'muted' }, '해당한 지표 없음'));
-    content.push(el('h3', {}, '(참고) AI 오답 일치'),
-      el('p', {}, r.ai_match ? r.ai_match.text : 'AI 풀이 라이브러리를 불러오지 않았습니다.'),
-      el('p', { class: 'hint' }, '참고 정보이며 단계 판정에는 쓰지 않습니다.'));
+    content.push(el('h3', {}, '사유'), r.reasons.length ? el('ul', {}, r.reasons.map((x) => el('li', {}, x))) : el('p', { class: 'muted' }, '해당한 규칙 없음'));
     if (r.notes && r.notes.length) content.push(el('ul', { class: 'muted' }, r.notes.map((x) => el('li', {}, x))));
   }
 

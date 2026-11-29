@@ -2,88 +2,42 @@
   "_notices": [
     "합성 데이터(테스트용) - 가정을 넣어 만든 데이터로 엔진 동작만 확인한 결과이며 실제 응시 기록·검증 결과가 아님"
   ],
-  "generated_at": "2026-11-26T15:15:37.169Z",
+  "generated_at": "2026-11-29T16:04:54.015Z",
   "baseline_source": "reference_file",
   "n_sessions": 20,
+  "display_threshold": 4,
   "stage_counts": {
     "확인 필요": 0,
-    "관찰": 7,
-    "정상 범위": 12,
+    "관찰": 6,
+    "정상 범위": 13,
     "판단 보류": 1
   },
   "notices": [],
-  "seats": [
+  "ranking": [
     {
       "seat_id": "A-01",
       "examinee_id": "P01",
       "set_id": "X",
       "session_id": "P01|X",
       "stage": "관찰",
-      "hit_count": 2,
-      "summary": "관찰 · 해당 2/3",
-      "flags": {
-        "A": "해당",
-        "B": "해당",
-        "C": "비해당"
+      "score": 2,
+      "summary": "관찰 · 점수 2 (AI 오답 일치 2)",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "해당",
+          "points": 2
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
       },
       "reasons": [
-        "문항과 무관하게 풀이 시간이 일정함 (0.055, 기준 0.325 미만)",
-        "정답률이 높음 (0.800, 기준 0.700 초과)",
-        "(참고) AI 오답 일치 0/2"
-      ]
-    },
-    {
-      "seat_id": "A-01",
-      "examinee_id": "P01",
-      "set_id": "Y",
-      "session_id": "P01|Y",
-      "stage": "정상 범위",
-      "hit_count": 0,
-      "summary": "정상 범위 · 해당 0/3",
-      "flags": {
-        "A": "비해당",
-        "B": "비해당",
-        "C": "비해당"
-      },
-      "reasons": [
-        "(참고) AI 오답 일치 0/6"
-      ]
-    },
-    {
-      "seat_id": "A-02",
-      "examinee_id": "P02",
-      "set_id": "X",
-      "session_id": "P02|X",
-      "stage": "정상 범위",
-      "hit_count": 0,
-      "summary": "정상 범위 · 해당 0/3",
-      "flags": {
-        "A": "비해당",
-        "B": "비해당",
-        "C": "비해당"
-      },
-      "reasons": [
-        "기록 이상 1문항",
-        "(참고) AI 오답 일치 0/10"
-      ]
-    },
-    {
-      "seat_id": "A-02",
-      "examinee_id": "P02",
-      "set_id": "Y",
-      "session_id": "P02|Y",
-      "stage": "관찰",
-      "hit_count": 2,
-      "summary": "관찰 · 해당 2/3",
-      "flags": {
-        "A": "해당",
-        "B": "해당",
-        "C": "비해당"
-      },
-      "reasons": [
-        "문항과 무관하게 풀이 시간이 일정함 (0.081, 기준 0.332 미만)",
-        "정답률이 높음 (0.800, 기준 0.700 초과)",
-        "(참고) AI 오답 일치 1/2"
+        "AI가 자주 틀리는 문항에서 AI와 같은 오답을 고름 [+2점] — AI가 자주 틀리는 문항 2개 중 2개에서 AI와 같은 오답 (X04, X08, 기준 그룹 경계 1개)"
       ]
     },
     {
@@ -92,73 +46,24 @@
       "set_id": "X",
       "session_id": "P03|X",
       "stage": "관찰",
-      "hit_count": 2,
-      "summary": "관찰 · 해당 2/3",
-      "flags": {
-        "A": "해당",
-        "B": "해당",
-        "C": "비해당"
+      "score": 2,
+      "summary": "관찰 · 점수 2 (AI 오답 일치 2)",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "해당",
+          "points": 2
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
       },
       "reasons": [
-        "문항과 무관하게 풀이 시간이 일정함 (0.053, 기준 0.325 미만)",
-        "정답률이 높음 (1.000, 기준 0.700 초과)",
-        "(참고) AI 오답 일치 판단 불가 (틀린 문항 0개)"
-      ]
-    },
-    {
-      "seat_id": "A-03",
-      "examinee_id": "P03",
-      "set_id": "Y",
-      "session_id": "P03|Y",
-      "stage": "정상 범위",
-      "hit_count": 1,
-      "summary": "정상 범위 · 해당 1/3",
-      "flags": {
-        "A": "비해당",
-        "B": "해당",
-        "C": "비해당"
-      },
-      "reasons": [
-        "정답률이 높음 (1.000, 기준 0.700 초과)",
-        "기록 이상 1문항",
-        "(참고) AI 오답 일치 판단 불가 (틀린 문항 0개)"
-      ]
-    },
-    {
-      "seat_id": "A-04",
-      "examinee_id": "P04",
-      "set_id": "X",
-      "session_id": "P04|X",
-      "stage": "정상 범위",
-      "hit_count": 1,
-      "summary": "정상 범위 · 해당 1/3",
-      "flags": {
-        "A": "비해당",
-        "B": "비해당",
-        "C": "해당"
-      },
-      "reasons": [
-        "빨리 푼 문항이 하나도 없음 (63.7초, 기준 61.5초 초과)",
-        "(참고) AI 오답 일치 0/4"
-      ]
-    },
-    {
-      "seat_id": "A-04",
-      "examinee_id": "P04",
-      "set_id": "Y",
-      "session_id": "P04|Y",
-      "stage": "관찰",
-      "hit_count": 2,
-      "summary": "관찰 · 해당 2/3",
-      "flags": {
-        "A": "해당",
-        "B": "해당",
-        "C": "비해당"
-      },
-      "reasons": [
-        "문항과 무관하게 풀이 시간이 일정함 (0.078, 기준 0.332 미만)",
-        "정답률이 높음 (0.900, 기준 0.700 초과)",
-        "(참고) AI 오답 일치 판단 불가 (틀린 문항 1개)"
+        "AI가 자주 틀리는 문항에서 AI와 같은 오답을 고름 [+2점] — AI가 자주 틀리는 문항 2개 중 2개에서 AI와 같은 오답 (X04, X08, 기준 그룹 경계 1개)"
       ]
     },
     {
@@ -167,72 +72,25 @@
       "set_id": "X",
       "session_id": "P05|X",
       "stage": "관찰",
-      "hit_count": 2,
-      "summary": "관찰 · 해당 2/3",
-      "flags": {
-        "A": "해당",
-        "B": "해당",
-        "C": "비해당"
+      "score": 2,
+      "summary": "관찰 · 점수 2 (AI 오답 일치 2)",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "해당",
+          "points": 2
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
       },
       "reasons": [
-        "문항과 무관하게 풀이 시간이 일정함 (0.079, 기준 0.325 미만)",
-        "정답률이 높음 (0.900, 기준 0.700 초과)",
-        "기록 이상 1문항",
-        "(참고) AI 오답 일치 판단 불가 (틀린 문항 1개)"
-      ]
-    },
-    {
-      "seat_id": "A-05",
-      "examinee_id": "P05",
-      "set_id": "Y",
-      "session_id": "P05|Y",
-      "stage": "정상 범위",
-      "hit_count": 0,
-      "summary": "정상 범위 · 해당 0/3",
-      "flags": {
-        "A": "비해당",
-        "B": "비해당",
-        "C": "비해당"
-      },
-      "reasons": [
-        "(참고) AI 오답 일치 0/4"
-      ]
-    },
-    {
-      "seat_id": "B-01",
-      "examinee_id": "P06",
-      "set_id": "X",
-      "session_id": "P06|X",
-      "stage": "정상 범위",
-      "hit_count": 0,
-      "summary": "정상 범위 · 해당 0/3",
-      "flags": {
-        "A": "비해당",
-        "B": "비해당",
-        "C": "비해당"
-      },
-      "reasons": [
-        "(참고) AI 오답 일치 0/4"
-      ]
-    },
-    {
-      "seat_id": "B-01",
-      "examinee_id": "P06",
-      "set_id": "Y",
-      "session_id": "P06|Y",
-      "stage": "관찰",
-      "hit_count": 2,
-      "summary": "관찰 · 해당 2/3",
-      "flags": {
-        "A": "해당",
-        "B": "해당",
-        "C": "비해당"
-      },
-      "reasons": [
-        "문항과 무관하게 풀이 시간이 일정함 (0.118, 기준 0.332 미만)",
-        "정답률이 높음 (0.800, 기준 0.700 초과)",
-        "기록 이상 1문항",
-        "(참고) AI 오답 일치 판단 불가 (틀린 문항 1개)"
+        "AI가 자주 틀리는 문항에서 AI와 같은 오답을 고름 [+2점] — AI가 자주 틀리는 문항 2개 중 2개에서 AI와 같은 오답 (X04, X08, 기준 그룹 경계 1개)",
+        "기록 이상 1문항"
       ]
     },
     {
@@ -240,17 +98,299 @@
       "examinee_id": "P07",
       "set_id": "X",
       "session_id": "P07|X",
-      "stage": "정상 범위",
-      "hit_count": 1,
-      "summary": "정상 범위 · 해당 1/3",
-      "flags": {
-        "A": "비해당",
-        "B": "해당",
-        "C": "비해당"
+      "stage": "관찰",
+      "score": 2,
+      "summary": "관찰 · 점수 2 (AI 오답 일치 2)",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "해당",
+          "points": 2
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
       },
       "reasons": [
-        "정답률이 높음 (0.900, 기준 0.700 초과)",
-        "(참고) AI 오답 일치 판단 불가 (틀린 문항 1개)"
+        "AI가 자주 틀리는 문항에서 AI와 같은 오답을 고름 [+2점] — AI가 자주 틀리는 문항 2개 중 2개에서 AI와 같은 오답 (X04, X08, 기준 그룹 경계 1개)"
+      ]
+    },
+    {
+      "seat_id": "B-04",
+      "examinee_id": "P09",
+      "set_id": "X",
+      "session_id": "P09|X",
+      "stage": "관찰",
+      "score": 2,
+      "summary": "관찰 · 점수 2 (AI 오답 일치 2)",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "해당",
+          "points": 2
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": [
+        "AI가 자주 틀리는 문항에서 AI와 같은 오답을 고름 [+2점] — AI가 자주 틀리는 문항 2개 중 2개에서 AI와 같은 오답 (X04, X08, 기준 그룹 경계 1개)"
+      ]
+    },
+    {
+      "seat_id": "B-05",
+      "examinee_id": "P10",
+      "set_id": "X",
+      "session_id": "P10|X",
+      "stage": "관찰",
+      "score": 2,
+      "summary": "관찰 · 점수 2 (정답률 역전 2)",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "해당",
+          "points": 2
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": [
+        "쉬운 문항보다 어려운 문항을 유독 잘 맞힘 [+2점] — 쉬운 문항 0/3 맞힘, 어려운 문항 3/3 맞힘 (차이 +1.00, 기준 그룹 경계 +0.33)"
+      ]
+    },
+    {
+      "seat_id": "A-01",
+      "examinee_id": "P01",
+      "set_id": "Y",
+      "session_id": "P01|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "A-02",
+      "examinee_id": "P02",
+      "set_id": "X",
+      "session_id": "P02|X",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": [
+        "기록 이상 1문항"
+      ]
+    },
+    {
+      "seat_id": "A-02",
+      "examinee_id": "P02",
+      "set_id": "Y",
+      "session_id": "P02|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "A-03",
+      "examinee_id": "P03",
+      "set_id": "Y",
+      "session_id": "P03|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": [
+        "기록 이상 1문항"
+      ]
+    },
+    {
+      "seat_id": "A-04",
+      "examinee_id": "P04",
+      "set_id": "X",
+      "session_id": "P04|X",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "A-04",
+      "examinee_id": "P04",
+      "set_id": "Y",
+      "session_id": "P04|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "A-05",
+      "examinee_id": "P05",
+      "set_id": "Y",
+      "session_id": "P05|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "B-01",
+      "examinee_id": "P06",
+      "set_id": "X",
+      "session_id": "P06|X",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "B-01",
+      "examinee_id": "P06",
+      "set_id": "Y",
+      "session_id": "P06|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": [
+        "기록 이상 1문항"
       ]
     },
     {
@@ -259,16 +399,23 @@
       "set_id": "Y",
       "session_id": "P07|Y",
       "stage": "정상 범위",
-      "hit_count": 0,
-      "summary": "정상 범위 · 해당 0/3",
-      "flags": {
-        "A": "비해당",
-        "B": "비해당",
-        "C": "비해당"
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
       },
-      "reasons": [
-        "(참고) AI 오답 일치 0/8"
-      ]
+      "reasons": []
     },
     {
       "seat_id": "B-03",
@@ -276,16 +423,24 @@
       "set_id": "X",
       "session_id": "P08|X",
       "stage": "정상 범위",
-      "hit_count": 0,
-      "summary": "정상 범위 · 해당 0/3",
-      "flags": {
-        "A": "비해당",
-        "B": "비해당",
-        "C": "비해당"
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
       },
       "reasons": [
-        "기록 이상 1문항",
-        "(참고) AI 오답 일치 0/6"
+        "기록 이상 1문항"
       ]
     },
     {
@@ -293,36 +448,503 @@
       "examinee_id": "P08",
       "set_id": "Y",
       "session_id": "P08|Y",
-      "stage": "관찰",
-      "hit_count": 2,
-      "summary": "관찰 · 해당 2/3",
-      "flags": {
-        "A": "해당",
-        "B": "해당",
-        "C": "비해당"
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "B-04",
+      "examinee_id": "P09",
+      "set_id": "Y",
+      "session_id": "P09|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "B-05",
+      "examinee_id": "P10",
+      "set_id": "Y",
+      "session_id": "P10|Y",
+      "stage": "판단 보류",
+      "score": 0,
+      "summary": "판단 보류 · 시간 기록 유효 5문항 (최소 6문항) · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
       },
       "reasons": [
-        "문항과 무관하게 풀이 시간이 일정함 (0.096, 기준 0.332 미만)",
-        "정답률이 높음 (0.800, 기준 0.700 초과)",
-        "(참고) AI 오답 일치 2/2"
+        "시간 기록이 유효한 문항 5개 (최소 6개 필요)",
+        "기록 이상 5문항"
       ]
+    }
+  ],
+  "seats": [
+    {
+      "seat_id": "A-01",
+      "examinee_id": "P01",
+      "set_id": "X",
+      "session_id": "P01|X",
+      "stage": "관찰",
+      "score": 2,
+      "summary": "관찰 · 점수 2 (AI 오답 일치 2)",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "해당",
+          "points": 2
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": [
+        "AI가 자주 틀리는 문항에서 AI와 같은 오답을 고름 [+2점] — AI가 자주 틀리는 문항 2개 중 2개에서 AI와 같은 오답 (X04, X08, 기준 그룹 경계 1개)"
+      ]
+    },
+    {
+      "seat_id": "A-01",
+      "examinee_id": "P01",
+      "set_id": "Y",
+      "session_id": "P01|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "A-02",
+      "examinee_id": "P02",
+      "set_id": "X",
+      "session_id": "P02|X",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": [
+        "기록 이상 1문항"
+      ]
+    },
+    {
+      "seat_id": "A-02",
+      "examinee_id": "P02",
+      "set_id": "Y",
+      "session_id": "P02|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "A-03",
+      "examinee_id": "P03",
+      "set_id": "X",
+      "session_id": "P03|X",
+      "stage": "관찰",
+      "score": 2,
+      "summary": "관찰 · 점수 2 (AI 오답 일치 2)",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "해당",
+          "points": 2
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": [
+        "AI가 자주 틀리는 문항에서 AI와 같은 오답을 고름 [+2점] — AI가 자주 틀리는 문항 2개 중 2개에서 AI와 같은 오답 (X04, X08, 기준 그룹 경계 1개)"
+      ]
+    },
+    {
+      "seat_id": "A-03",
+      "examinee_id": "P03",
+      "set_id": "Y",
+      "session_id": "P03|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": [
+        "기록 이상 1문항"
+      ]
+    },
+    {
+      "seat_id": "A-04",
+      "examinee_id": "P04",
+      "set_id": "X",
+      "session_id": "P04|X",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "A-04",
+      "examinee_id": "P04",
+      "set_id": "Y",
+      "session_id": "P04|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "A-05",
+      "examinee_id": "P05",
+      "set_id": "X",
+      "session_id": "P05|X",
+      "stage": "관찰",
+      "score": 2,
+      "summary": "관찰 · 점수 2 (AI 오답 일치 2)",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "해당",
+          "points": 2
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": [
+        "AI가 자주 틀리는 문항에서 AI와 같은 오답을 고름 [+2점] — AI가 자주 틀리는 문항 2개 중 2개에서 AI와 같은 오답 (X04, X08, 기준 그룹 경계 1개)",
+        "기록 이상 1문항"
+      ]
+    },
+    {
+      "seat_id": "A-05",
+      "examinee_id": "P05",
+      "set_id": "Y",
+      "session_id": "P05|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "B-01",
+      "examinee_id": "P06",
+      "set_id": "X",
+      "session_id": "P06|X",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "B-01",
+      "examinee_id": "P06",
+      "set_id": "Y",
+      "session_id": "P06|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": [
+        "기록 이상 1문항"
+      ]
+    },
+    {
+      "seat_id": "B-02",
+      "examinee_id": "P07",
+      "set_id": "X",
+      "session_id": "P07|X",
+      "stage": "관찰",
+      "score": 2,
+      "summary": "관찰 · 점수 2 (AI 오답 일치 2)",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "해당",
+          "points": 2
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": [
+        "AI가 자주 틀리는 문항에서 AI와 같은 오답을 고름 [+2점] — AI가 자주 틀리는 문항 2개 중 2개에서 AI와 같은 오답 (X04, X08, 기준 그룹 경계 1개)"
+      ]
+    },
+    {
+      "seat_id": "B-02",
+      "examinee_id": "P07",
+      "set_id": "Y",
+      "session_id": "P07|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
+    },
+    {
+      "seat_id": "B-03",
+      "examinee_id": "P08",
+      "set_id": "X",
+      "session_id": "P08|X",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": [
+        "기록 이상 1문항"
+      ]
+    },
+    {
+      "seat_id": "B-03",
+      "examinee_id": "P08",
+      "set_id": "Y",
+      "session_id": "P08|Y",
+      "stage": "정상 범위",
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
+      },
+      "reasons": []
     },
     {
       "seat_id": "B-04",
       "examinee_id": "P09",
       "set_id": "X",
       "session_id": "P09|X",
-      "stage": "정상 범위",
-      "hit_count": 1,
-      "summary": "정상 범위 · 해당 1/3",
-      "flags": {
-        "A": "해당",
-        "B": "비해당",
-        "C": "비해당"
+      "stage": "관찰",
+      "score": 2,
+      "summary": "관찰 · 점수 2 (AI 오답 일치 2)",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "해당",
+          "points": 2
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
       },
       "reasons": [
-        "문항과 무관하게 풀이 시간이 일정함 (0.073, 기준 0.325 미만)",
-        "(참고) AI 오답 일치 2/3"
+        "AI가 자주 틀리는 문항에서 AI와 같은 오답을 고름 [+2점] — AI가 자주 틀리는 문항 2개 중 2개에서 AI와 같은 오답 (X04, X08, 기준 그룹 경계 1개)"
       ]
     },
     {
@@ -331,32 +953,48 @@
       "set_id": "Y",
       "session_id": "P09|Y",
       "stage": "정상 범위",
-      "hit_count": 0,
-      "summary": "정상 범위 · 해당 0/3",
-      "flags": {
-        "A": "비해당",
-        "B": "비해당",
-        "C": "비해당"
+      "score": 0,
+      "summary": "정상 범위 · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
       },
-      "reasons": [
-        "(참고) AI 오답 일치 0/3"
-      ]
+      "reasons": []
     },
     {
       "seat_id": "B-05",
       "examinee_id": "P10",
       "set_id": "X",
       "session_id": "P10|X",
-      "stage": "정상 범위",
-      "hit_count": 0,
-      "summary": "정상 범위 · 해당 0/3",
-      "flags": {
-        "A": "비해당",
-        "B": "비해당",
-        "C": "비해당"
+      "stage": "관찰",
+      "score": 2,
+      "summary": "관찰 · 점수 2 (정답률 역전 2)",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "해당",
+          "points": 2
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
       },
       "reasons": [
-        "(참고) AI 오답 일치 1/6"
+        "쉬운 문항보다 어려운 문항을 유독 잘 맞힘 [+2점] — 쉬운 문항 0/3 맞힘, 어려운 문항 3/3 맞힘 (차이 +1.00, 기준 그룹 경계 +0.33)"
       ]
     },
     {
@@ -365,18 +1003,25 @@
       "set_id": "Y",
       "session_id": "P10|Y",
       "stage": "판단 보류",
-      "hit_count": 1,
-      "summary": "판단 보류 · 시간 기록 유효 5문항 (최소 6문항)",
-      "flags": {
-        "A": "해당",
-        "B": "비해당",
-        "C": "비해당"
+      "score": 0,
+      "summary": "판단 보류 · 시간 기록 유효 5문항 (최소 6문항) · 점수 0",
+      "rules": {
+        "accuracy_inversion": {
+          "status": "비해당",
+          "points": 0
+        },
+        "ai_wrong_match": {
+          "status": "비해당",
+          "points": 0
+        },
+        "time_inversion": {
+          "status": "비해당",
+          "points": 0
+        }
       },
       "reasons": [
         "시간 기록이 유효한 문항 5개 (최소 6개 필요)",
-        "문항과 무관하게 풀이 시간이 일정함 (0.061, 기준 0.332 미만)",
-        "기록 이상 5문항",
-        "(참고) AI 오답 일치 2/3"
+        "기록 이상 5문항"
       ]
     }
   ]

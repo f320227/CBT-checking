@@ -49,7 +49,7 @@ test('⑧ 합성 데이터 리플레이: 판단 보류 → 단계 변화 순서�
   for (let i = 1; i < rp.alerts.length; i += 1) assert.ok(rp.alerts[i].t >= rp.alerts[i - 1].t);
   for (const a of rp.alerts) {
     assert.equal(stateAt(rp, a.t).states[a.session_id].stage, '확인 필요');
-    assert.match(a.text, /^좌석 [A-Z]-\d{2} 확인 필요 · 해당 3\/3$/);
+    assert.match(a.text, /^좌석 [A-Z]-\d{2} 확인 필요 · 점수 \d+$/);
   }
   assert.equal(alertsUntil(rp, 0).length, 0);
 

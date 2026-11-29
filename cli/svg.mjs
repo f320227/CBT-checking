@@ -147,7 +147,7 @@ export function drawScatter({ title, notices = [], panels, groups }) {
     out.push(`</g>`);
   });
 
-  out.push(`<text x="${gap}" y="${height - 12}" font-size="11" fill="${INK_2}">점 옆 숫자 = B(정답률). 점선 = 저장된 기준값. 점 위에 마우스를 올리면 세션 정보가 보입니다.</text>`);
+  out.push(`<text x="${gap}" y="${height - 12}" font-size="11" fill="${INK_2}">점 옆 숫자 = 규칙 점수 합. A·C는 참고 값입니다. 점 위에 마우스를 올리면 세션 정보가 보입니다.</text>`);
   out.push(`</svg>`);
   return out.join('\n');
 }
@@ -169,14 +169,12 @@ export function panelsFromSessions(rows, thresholds, groupOf) {
       name: `세트 ${setId}`,
       points: plotted.map((r) => ({
         x: r.A, y: r.C, group: groupOf(r),
-        text: Number.isFinite(r.B) ? r.B.toFixed(2) : '-',
+        text: Number.isFinite(r.score) ? `${r.score}점` : (Number.isFinite(r.B) ? r.B.toFixed(2) : '-'),
         tooltip: `${r.session_id} (좌석 ${r.seat_id}) · ${r.summary} · A ${r.A.toFixed(3)} / B ${Number.isFinite(r.B) ? r.B.toFixed(3) : '계산 불가'} / C ${r.C.toFixed(1)}초`,
       })),
-      xLine: bySet && bySet.A && bySet.A.value != null ? bySet.A.value : null,
-      yLine: bySet && bySet.C && bySet.C.value != null ? bySet.C.value : null,
-      lineNote: bySet
-        ? `기준 세션 ${bySet.n_reference_sessions}개 · A ${bySet.A.rule_text} / C ${bySet.C.rule_text}`
-        : 'same_round 모드: 세션마다 기준값이 달라 점선 생략',
+      xLine: null,
+      yLine: null,
+      lineNote: bySet ? `기준 세션 ${bySet.n_reference_sessions}개 · A·C는 참고 값(판정은 규칙 점수)` : 'same_round 모드',
       hidden,
     };
   });

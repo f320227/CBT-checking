@@ -11,7 +11,7 @@
 // 읽는 파일: responses, reference_responses, answer_key, ai_library(선택) 네 가지뿐입니다.
 // =============================================================================
 import path from 'node:path';
-import { runEngine, formatMetric } from '../src/engine.js';
+import { runEngine } from '../src/engine.js';
 import { isAppCheckId } from '../src/recorder.js';
 import { ROOT, SYNTHETIC_NOTICE, parseArgs, readCSVFile, writeText, writeCSV, loadConfig, fileHasSyntheticMark } from './io.mjs';
 import { drawScatter, panelsFromSessions } from './svg.mjs';
@@ -50,21 +50,23 @@ function main() {
   const checkNotes = checkIds.length ? [`앱 점검용 기록(${checkIds.join(', ')}) 포함 - 실험 데이터 아님`] : [];
   const notices = [...(isSynthetic ? [SYNTHETIC_NOTICE] : []), ...checkNotes, ...freezeNotes, ...dashboard.notices];
 
-  // 1) session_scores.csv
-  const scoreRows = sessions.map((s) => ({
+  // 1) session_scores.csv (점수 높은 순 = 감독관 확인 순서)
+  const R = ['accuracy_inversion', 'ai_wrong_match', 'time_inversion'];
+  const scoreRows = sessions.map((s, i) => ({
+    rank: i + 1,
     session_id: s.session_id, examinee_id: s.examinee_id, set_id: s.set_id, seat_id: s.seat_id,
-    // 반올림하지 않은 값을 그대로 저장 (evaluate에서 표시가 엔진 사유 문구와 같도록)
+    score: s.score, display_threshold: s.display_threshold, stage: s.stage, summary: s.summary,
+    ...Object.fromEntries(R.flatMap((r) => [
+      [`${r}_status`, s.rules[r].status], [`${r}_points`, s.rules[r].points],
+      [`${r}_value`, s.rules[r].value ?? ''], [`${r}_boundary`, s.rules[r].boundary ?? ''],
+    ])),
+    // 참고 값 (판정에 쓰지 않음, 반올림하지 않은 값)
     A: s.A === null ? '' : String(s.A),
     B: s.B === null ? '' : String(s.B),
     C: s.C === null ? '' : String(s.C),
     n_correct: s.n_correct, n_items_total: s.n_items_total,
     n_rows: s.n_rows, n_time_valid: s.n_time_valid, n_record_issues: s.n_record_issues,
-    flag_A: s.flags.A, flag_B: s.flags.B, flag_C: s.flags.C,
-    hit_count: s.hit_count, stage: s.stage, summary: s.summary,
-    threshold_A: s.thresholds_used.A ?? '', threshold_B: s.thresholds_used.B ?? '', threshold_C: s.thresholds_used.C ?? '',
-    rule_A: s.thresholds_used.rule_A, rule_B: s.thresholds_used.rule_B, rule_C: s.thresholds_used.rule_C,
-    n_reference_sessions: s.thresholds_used.n_reference_sessions,
-    ai_match: s.ai_match ? s.ai_match.text : '',
+    n_reference_sessions: s.n_reference_sessions,
     reasons: s.reasons.join(' / '),
     notes: s.notes.join(' / '),
   }));
@@ -87,7 +89,7 @@ function main() {
   // 5) scatter.svg (단색)
   const plotRows = sessions.map((s) => ({ ...s }));
   const svg = drawScatter({
-    title: '패턴가드 엔진 결과 - A(가로) × C(세로), 점 옆 숫자 = B',
+    title: '패턴가드 엔진 결과 - 참고 값 A(가로) × C(세로), 점 옆 숫자 = 규칙 점수',
     notices,
     panels: panelsFromSessions(plotRows, thresholds, () => 'session'),
     groups: [{ name: 'session', color: '#257de0', shape: 'circle' }],
@@ -100,7 +102,8 @@ function main() {
   console.log(`기준 데이터 출처: ${thresholds.baseline_source}`);
   if (thresholds.by_set) {
     for (const [setId, t] of Object.entries(thresholds.by_set)) {
-      console.log(`  세트 ${setId}: 기준 세션 ${t.n_reference_sessions}개 | A < ${formatMetric('A', t.A.value)} (${t.A.rule_text}) | B > ${formatMetric('B', t.B.value)} (${t.B.rule_text}) | C > ${formatMetric('C', t.C.value)} (${t.C.rule_text})`);
+      const b = (r) => (t.rules[r].value === null ? '계산 불가' : `${Number(t.rules[r].value).toFixed(2)} (${t.rules[r].method_text})`);
+      console.log(`  세트 ${setId}: 기준 세션 ${t.n_reference_sessions}개 | 쉬움 ${t.difficulty.easy.join(',')} / 어려움 ${t.difficulty.hard.join(',')} | 경계: 정답률 역전 ${b('accuracy_inversion')}, AI 오답 일치 ${b('ai_wrong_match')}, 시간 역전 ${b('time_inversion')}`);
     }
   }
   console.log(`판단 대상 ${sessions.length}세션: ` + Object.entries(dashboard.stage_counts).map(([k, v]) => `${k} ${v}/${sessions.length}`).join(', '));

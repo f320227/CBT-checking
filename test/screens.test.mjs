@@ -118,7 +118,9 @@ test('추가: 금지 항목 - 판정 표현, 조건 입력, 라벨 불러오기,
 test('추가: 감독관 화면은 엔진을 그대로 import하고 엔진 파일은 바뀌지 않았다', () => {
   assert.match(read('src/supervisor-app.js'), /from '\.\/engine\.js'/);
   assert.match(read('src/replay.js'), /from '\.\/engine\.js'/);
-  assert.ok(!/threshold.*input|기준값.*입력/i.test(read('supervisor.html')), '기준값 입력칸');
+  // 감독관 화면의 입력칸은 파일 선택과 리플레이 진행 막대뿐 (기준값·가중치를 바꾸는 입력칸 없음)
+  const inputs = [...read('templates/supervisor.html').matchAll(/<input[^>]*>/g)].map((m) => `${(m[0].match(/type="([^"]+)"/) || [])[1]}:${(m[0].match(/id="([^"]+)"/) || [])[1]}`);
+  assert.deepEqual(inputs.sort(), ['file:f-ai', 'file:f-answer-key', 'file:f-events', 'file:f-reference', 'file:f-responses', 'range:replay-range']);
   assert.equal(fs.readFileSync(path.join(ROOT, 'data/answer_key.csv'), 'utf8').trim(), 'set_id,item_id,correct_answer'); // 빈 양식 유지
 });
 

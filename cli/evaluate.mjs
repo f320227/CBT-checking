@@ -33,7 +33,7 @@ function main() {
   // ---- 저장된 결과 그대로 읽기 ----
   const thresholds = readJSON(path.join(resultsDir, 'thresholds.json'));
   const scores = readCSVFile(path.join(resultsDir, 'session_scores.csv')).map((r) => ({
-    ...r, A: num(r.A), B: num(r.B), C: num(r.C), hit_count: num(r.hit_count),
+    ...r, A: num(r.A), B: num(r.B), C: num(r.C), score: num(r.score),
   }));
   const labels = readCSVFile(labelsFile);
 
@@ -84,13 +84,17 @@ function main() {
   L.push('- 이 문서는 숫자와 분모만 적습니다. 비율은 `해당 수/분모 (소수)` 형식입니다.');
   L.push('');
 
-  L.push('## 1. 저장된 기준값');
+  L.push('## 1. 저장된 기준 (규칙 경계)');
   L.push('');
   if (thresholds.by_set) {
-    L.push('| 세트 | 기준 세션 수 | A 기준 (미만이면 해당) | B 기준 (초과면 해당) | C 기준 (초과면 해당) |');
-    L.push('|---|---|---|---|---|');
+    const rc = thresholds.config_used && thresholds.config_used.rules;
+    if (rc) L.push(`- 점수: 정답률 역전 ${rc.weights.accuracy_inversion}점, AI 오답 일치 ${rc.weights.ai_wrong_match}점, 난이도-시간 역전 ${rc.weights.time_inversion}점 · 표시 기준 ${rc.display_threshold}점 이상 = '확인 필요'`);
+    L.push('');
+    L.push('| 세트 | 기준 세션 수 | 쉬운 문항 / 어려운 문항 | 정답률 역전 경계 | AI 오답 일치 경계 (AI가 자주 틀리는 문항 수) | 시간 역전 경계 |');
+    L.push('|---|---|---|---|---|---|');
+    const bd = (b) => (b.value === null ? '계산 불가' : `${Number(b.value).toFixed(2)} (${b.method_text})`);
     for (const [setId, t] of Object.entries(thresholds.by_set)) {
-      L.push(`| ${setId} | ${t.n_reference_sessions} | ${f3(t.A.value)} (${t.A.rule_text}) | ${f3(t.B.value)} (${t.B.rule_text}) | ${f1(t.C.value)} (${t.C.rule_text}) |`);
+      L.push(`| ${setId} | ${t.n_reference_sessions} | ${t.difficulty.easy.join(', ')} / ${t.difficulty.hard.join(', ')} | ${bd(t.rules.accuracy_inversion)} | ${bd(t.rules.ai_wrong_match)} (${t.ai_error_items ? t.ai_error_items.length : '라이브러리 없음'}) | ${bd(t.rules.time_inversion)} |`);
     }
   } else {
     L.push('same_round 모드: 세션마다 기준값이 다르며 `thresholds.json`의 `by_session`에 저장되어 있음.');
@@ -115,25 +119,32 @@ function main() {
   L.push(`| 합계 | ${nNormal} | ${nAi} |`);
   L.push('');
 
-  L.push('## 4. 지표별 해당 세션 수 (참고)');
+  L.push('## 4. 규칙별 해당 세션 수');
   L.push('');
-  L.push('| 지표 | normal 해당 | ai 해당 |');
-  L.push('|---|---|---|');
-  for (const [m, name] of [['A', 'A 시간 일정함'], ['B', 'B 정답률'], ['C', 'C 바닥 시간']]) {
-    const hit = (c) => byCond(c).filter((s) => s[`flag_${m}`] === '해당').length;
-    L.push(`| ${name} | ${hit('normal')}/${nNormal} | ${hit('ai')}/${nAi} |`);
+  L.push('| 규칙 | normal 해당 | ai 해당 | normal 계산 불가 | ai 계산 불가 |');
+  L.push('|---|---|---|---|---|');
+  for (const [r, name] of [['accuracy_inversion', '1 정답률 역전 (축)'], ['ai_wrong_match', '2 AI 오답 일치 (축)'], ['time_inversion', '3 난이도-시간 역전 (가점)']]) {
+    const n = (c, st) => byCond(c).filter((s) => s[`${r}_status`] === st).length;
+    L.push(`| ${name} | ${n('normal', '해당')}/${nNormal} | ${n('ai', '해당')}/${nAi} | ${n('normal', '계산 불가')}/${nNormal} | ${n('ai', '계산 불가')}/${nAi} |`);
   }
+  L.push('');
+  L.push('### 점수 분포');
+  L.push('');
+  L.push('| 점수 | normal | ai |');
+  L.push('|---|---|---|');
+  const scoresSeen = [...new Set(joined.map((s) => s.score))].filter(Number.isFinite).sort((a, b) => b - a);
+  for (const sc of scoresSeen) L.push(`| ${sc} | ${byCond('normal').filter((s) => s.score === sc).length}/${nNormal} | ${byCond('ai').filter((s) => s.score === sc).length}/${nAi} |`);
   L.push('');
 
   L.push('## 5. 응시자별 normal 세션 vs ai 세션');
   L.push('');
-  L.push('| 응시자 | normal 세트 | A | B | C | 단계 | ai 세트 | A | B | C | 단계 |');
-  L.push('|---|---|---|---|---|---|---|---|---|---|---|');
+  L.push('| 응시자 | normal 세트 | 점수 | B | 단계 | ai 세트 | 점수 | B | 단계 |');
+  L.push('|---|---|---|---|---|---|---|---|---|');
   const examinees = [...new Set(joined.map((s) => s.examinee_id))].sort();
   for (const e of examinees) {
     const n = joined.find((s) => s.examinee_id === e && s.condition === 'normal');
     const a = joined.find((s) => s.examinee_id === e && s.condition === 'ai');
-    const cell = (s) => (s ? `${s.set_id} | ${f3(s.A)} | ${f3(s.B)} | ${f1(s.C)} | ${s.stage}` : '- | - | - | - | -');
+    const cell = (s) => (s ? `${s.set_id} | ${s.score} | ${f3(s.B)} | ${s.stage}` : '- | - | - | -');
     L.push(`| ${e} | ${cell(n)} | ${cell(a)} |`);
   }
   L.push('');
@@ -146,9 +157,9 @@ function main() {
   } else {
     L.push(`- ${selfYes.length}/${nNormal} 세션`);
     L.push('');
-    L.push('| 세션 | 좌석 | A | B | C | 단계 | 사유 |');
-    L.push('|---|---|---|---|---|---|---|');
-    for (const s of selfYes) L.push(`| ${s.session_id} | ${s.seat_id} | ${f3(s.A)} | ${f3(s.B)} | ${f1(s.C)} | ${s.stage} | ${s.reasons || '-'} |`);
+    L.push('| 세션 | 좌석 | 점수 | B | 단계 | 사유 |');
+    L.push('|---|---|---|---|---|---|');
+    for (const s of selfYes) L.push(`| ${s.session_id} | ${s.seat_id} | ${s.score} | ${f3(s.B)} | ${s.stage} | ${s.reasons || '-'} |`);
   }
   L.push('');
 
@@ -174,7 +185,7 @@ function main() {
   L.push('');
   L.push('**가설 (이 평가로 검증되지 않음)**');
   L.push('');
-  L.push('- AI 도움 풀이는 문항 난이도와 관계없이 풀이 시간이 일정하고(A 낮음), 정답률이 높고(B 높음), 빨리 푼 문항이 적다(C 높음)는 가정.');
+  L.push('- AI 도움 풀이는 어려운 문항을 쉬운 문항보다 잘 맞히는 정답률 역전, AI가 틀리는 문항에서 같은 오답, 어려운 문항을 빨리 맞히는 시간 역전이 나타난다는 가정.');
   if (isSynthetic) {
     L.push('- 이 데이터는 위 가정을 넣어 만든 합성 데이터이므로, 여기의 탐지율·오탐률은 엔진이 정해진 규칙대로 움직이는지 확인하는 용도이며 실제 시험 환경에서의 성능을 나타내지 않는다.');
   } else {
@@ -186,7 +197,7 @@ function main() {
 
   // ---- 조건별 색 구분 산점도 ----
   const svg = drawScatter({
-    title: '패턴가드 평가 - A(가로) × C(세로), 점 옆 숫자 = B, 조건별 색 구분',
+    title: '패턴가드 평가 - 참고 값 A(가로) × C(세로), 점 옆 숫자 = 규칙 점수, 조건별 색 구분',
     notices,
     panels: panelsFromSessions(joined, thresholds, (s) => s.condition),
     groups: [

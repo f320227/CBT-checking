@@ -90,5 +90,10 @@ button.small { min-height: 44px; font-size: 14px; padding: 0 12px; }
 .detail ul { padding-left: 20px; margin: 6px 0; }
 .detail h3 { font-size: 16px; margin: 18px 0 6px; }
 .chart-wrap { overflow-x: auto; }
+.rank-title { font-size: 15px; margin: 12px 0 6px; }
+ol.ranking { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.rank-btn { min-height: 44px; width: 100%; text-align: left; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rank-btn.over { border: 2px solid #c43c3c; background: #fde8e8; font-weight: 600; }
+.rank-score { display: inline-block; min-width: 44px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .link-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
 .link-table th, .link-table td { padding: 6px; border-bottom: 1px solid var(--line); text-align: left; word-break: break-all; }

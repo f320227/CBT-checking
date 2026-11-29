@@ -91,7 +91,7 @@ export function recordsAt(timelines, t) {
 /**
  * 재생 시각 t의 세션별 상태를 계산합니다 (엔진 호출).
  * @param input { referenceRecords, answerKey, aiLibrary, config }
- * @returns { states: { 세션번호: { stage, hit_count, summary, n_done, result } }, records }
+ * @returns { states: { 세션번호: { stage, score, summary, n_done, result } }, records }
  */
 export function evaluateAt(timelines, t, input) {
   const records = recordsAt(timelines, t);
@@ -109,8 +109,8 @@ export function evaluateAt(timelines, t, input) {
     const done = records.filter((r) => r.examinee_id === tl.examinee_id && r.set_id === tl.set_id).length;
     const res = bySession.get(tl.session_id) || null;
     states[tl.session_id] = res
-      ? { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: res.stage, hit_count: res.hit_count, summary: res.summary, n_done: done, result: res }
-      : { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: WAITING, hit_count: 0, summary: `${WAITING} · 끝난 문항 0`, n_done: 0, result: null };
+      ? { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: res.stage, score: res.score, summary: res.summary, n_done: done, result: res }
+      : { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: WAITING, score: 0, summary: `${WAITING} · 끝난 문항 0`, n_done: 0, result: null };
   }
   return { states, records };
 }
@@ -141,9 +141,9 @@ export function buildReplay({ eventRows, referenceRecords, answerKey, aiLibrary 
     for (const [id, st] of Object.entries(states)) {
       const before = prev ? prev[id].stage : null;
       if (before !== st.stage) {
-        transitions.push({ t, session_id: id, seat_id: st.seat_id, set_id: st.set_id, from: before, to: st.stage, hit_count: st.hit_count });
+        transitions.push({ t, session_id: id, seat_id: st.seat_id, set_id: st.set_id, from: before, to: st.stage, score: st.score });
         if (st.stage === '확인 필요' && before !== null) {
-          alerts.push({ t, session_id: id, seat_id: st.seat_id, set_id: st.set_id, text: `좌석 ${st.seat_id} 확인 필요 · 해당 ${st.hit_count}/3` });
+          alerts.push({ t, session_id: id, seat_id: st.seat_id, set_id: st.set_id, text: `좌석 ${st.seat_id} 확인 필요 · 점수 ${st.score}` });
         }
       }
     }

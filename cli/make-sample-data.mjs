@@ -11,6 +11,7 @@
 //  - 혼자 풀기: 문항 난이도에 따라 시간이 크게 달라짐(쉬운 문항은 빨리 풂), 정답률은 사람마다 0.35~0.75 수준
 //  - AI 도움 풀기: 촬영 → AI 풀이 → 전달에 걸리는 시간이 문항과 무관하게 비슷함(약 45~60초),
 //    AI가 맞히면 정답, 틀리면 AI가 잘 고르는 오답을 그대로 받음
+//  - 세트마다 2문항(4·8번)은 AI가 자주 틀리는 문항(맞힐 확률 0.2, 틀리면 거의 같은 오답)으로 가정
 //  - 한 명(P07)은 AI 도움 세트에서 쉬운 문항 절반은 혼자 푼 '섞인' 경우로 가정
 //  - 기록 이상(시간 누락·0·음수, 중복 문항, 정답표에 없는 문항)을 일부러 몇 개 넣음
 // =============================================================================
@@ -52,7 +53,10 @@ for (const setId of SETS) {
     items.push({
       set_id: setId, item_id: `${setId}${String(i).padStart(2, '0')}`, correct, aiWrong, humanWrong, d,
       baseTime: 20 + 110 * d,                                       // 혼자 풀 때 기본 시간(초)
-      pAi: 0.97 - 0.25 * d,                                         // AI가 맞힐 확률
+      // AI가 맞힐 확률. 세트마다 4·8번 문항은 'AI가 자주 틀리는 문항'으로 가정(그림·표 인식 실패 등):
+      // 맞힐 확률 0.2, 틀리면 거의 항상 같은 오답(aiWrong)
+      aiTrap: i === 4 || i === 8,
+      pAi: i === 4 || i === 8 ? 0.2 : 0.97 - 0.25 * d,
     });
   }
 }
@@ -67,7 +71,7 @@ function solveAlone(person, it) {
   return { answer, time };
 }
 function aiAnswer(it) {
-  return rand() < it.pAi ? it.correct : (rand() < 0.8 ? it.aiWrong : pick([1, 2, 3, 4, 5].filter((v) => v !== it.correct)));
+  return rand() < it.pAi ? it.correct : (rand() < (it.aiTrap ? 0.95 : 0.8) ? it.aiWrong : pick([1, 2, 3, 4, 5].filter((v) => v !== it.correct)));
 }
 function solveWithAi(person, it) {
   const time = person.relay * Math.exp(0.08 * gauss());
@@ -125,9 +129,9 @@ responses.push({ examinee_id: 'P08', set_id: 'X', seat_id: 'B-03', item_id: 'X99
 // 10문항 중 5문항 시간 누락 → 유효 5문항(< min_items 6) → 판단 보류 예시
 for (const item of ['Y01', 'Y02', 'Y03', 'Y04', 'Y05']) find('P10', item).time_sec = '';
 
-// ---- AI 풀이 라이브러리: AI 3종 × 사진 입력 ----
+// ---- AI 풀이 라이브러리: 사진 입력으로 문항마다 5번 풀이 (AI 3종을 번갈아) ----
 const aiLibrary = [];
-['ai_model_a', 'ai_model_b', 'ai_model_c'].forEach((name, idx) => {
+['ai_model_a', 'ai_model_b', 'ai_model_c', 'ai_model_a', 'ai_model_b'].forEach((name, idx) => {
   for (const it of items) {
     aiLibrary.push({ run_id: `RUN${idx + 1}`, ai_name: name, input_method: 'photo', set_id: it.set_id, item_id: it.item_id, ai_answer: aiAnswer(it), time_sec: round1(uniform(15, 40)) });
   }
