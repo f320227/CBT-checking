@@ -19,6 +19,7 @@ import { RESPONSE_COLUMNS, EVENT_COLUMNS, SELFREPORT_COLUMNS, parseOrder } from 
 export const ASSIGNMENT_COLUMNS = ['examinee_id', 'seat_id', 'order', 'ai_set'];
 export const LABEL_COLUMNS = ['examinee_id', 'set_id', 'condition', 'self_report_help'];
 export const SYNTHETIC_MARK = '합성 데이터(테스트용)';
+export const REHEARSAL_MARK = '앱 점검용 기록(리허설) - 실험 데이터 아님';
 
 /** 응시자 번호 → 역할 (P 실험, R 기준 그룹, T 앱 점검용, 그 밖은 unknown) */
 export function roleOf(examineeId) {
@@ -53,8 +54,11 @@ const sessionOf = (r) => `${String(r.examinee_id).trim()}|${String(r.set_id).tri
  * @param config { exam: { sets: ['X','Y'] } } (배정표 확인용)
  * @returns { outputs: { 파일이름: CSV글자 }, summary, warnings: [문장], synthetic }
  */
-export function mergeFiles(files, config = {}) {
+export function mergeFiles(files, config = {}, options = {}) {
   const sets = (config.exam && config.exam.sets) || ['X', 'Y'];
+  // 리허설 모드: 앱 점검용(T) 기록을 실험(P)처럼 정리해 분석 과정을 연습. 출력에 '앱 점검용' 표시가 붙음
+  const rehearsal = Boolean(options.rehearsal);
+  const roleFor = (id) => { const r = roleOf(id); return rehearsal && r === 'app_check' ? 'experiment' : r; };
   const warnings = [];
   const seenText = new Map();       // 같은 내용 파일 두 번 → 하나만
   const bySession = { responses: new Map(), events: new Map(), selfreport: new Map() }; // 세션 → { file, rows }
@@ -89,7 +93,7 @@ export function mergeFiles(files, config = {}) {
   }
 
   // ---- 역할별로 나누기 ----
-  const pick = (kind, role) => [...bySession[kind].values()].flatMap((g) => g.rows).filter((r) => roleOf(r.examinee_id) === role);
+  const pick = (kind, role) => [...bySession[kind].values()].flatMap((g) => g.rows).filter((r) => roleFor(r.examinee_id) === role);
   const unknownIds = new Set();
   for (const kind of ['responses', 'events', 'selfreport']) {
     for (const g of bySession[kind].values()) for (const r of g.rows) if (roleOf(r.examinee_id) === 'unknown') unknownIds.add(r.examinee_id);
@@ -141,7 +145,10 @@ export function mergeFiles(files, config = {}) {
   }
 
   // ---- 출력 파일 ----
-  const notices = synthetic ? [`${SYNTHETIC_MARK} - 합성 데이터가 섞인 입력으로 만든 파일`] : [];
+  const notices = [
+    ...(synthetic ? [`${SYNTHETIC_MARK} - 합성 데이터가 섞인 입력으로 만든 파일`] : []),
+    ...(rehearsal && expIds.some((id) => roleOf(id) === 'app_check') ? [REHEARSAL_MARK] : []),
+  ];
   const out = {};
   const put = (name, rows, cols) => { if (rows.length) out[name] = toCSV(rows, cols, { notices, bom: true }); };
   put('responses.csv', expResp, RESPONSE_COLUMNS);
@@ -171,7 +178,8 @@ export function mergeFiles(files, config = {}) {
   for (const setId of sets) {
     if (refSessions.length && (refBySet[setId] || 0) < 5) warnings.push(`세트 ${setId} 기준 세션 ${refBySet[setId] || 0}개 (5개 미만, 기준 데이터 부족)`);
   }
-  return { outputs: out, summary, warnings, synthetic };
+  if (rehearsal) warnings.unshift('리허설 모드: 앱 점검용(T) 기록을 실험 데이터처럼 정리했습니다. 실제 실험 분석에 쓰지 마세요.');
+  return { outputs: out, summary, warnings, synthetic, rehearsal };
 }
 
 /**

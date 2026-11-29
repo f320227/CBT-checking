@@ -153,3 +153,26 @@ test('추가: 조건표를 다루는 진행자 도구는 응시·감독관 화�
   assert.deepEqual(JSON.parse(tools.match(/포함된 모듈: (\[.*\])/)[1]), ['src/csv.js', 'src/recorder.js', 'src/merge.js', 'src/tools-app.js']);
   for (const f of ['tools.html', 'src/merge.js', 'src/tools-app.js']) assert.ok(!/부정행위자|cheater|적발|확정|부정 확률/i.test(read(f)), f);
 });
+
+test('리허설 모드: T 기록을 실험처럼 정리하고 조건표도 만들되, 앱 점검용 표시를 붙임 → run-engine 결과에도 표시', () => {
+  const files = [...examinee('T11', 'A-01', ['X', 'Y']), ...examinee('T12', 'A-02', ['Y', 'X'], { X: 'yes', Y: 'no' })];
+  files.push({ name: 'assignment.csv', text: 'examinee_id,seat_id,order,ai_set\nT11,A-01,XY,Y\nT12,A-02,YX,X\n' });
+  const normal = mergeFiles(files, config);
+  assert.equal(normal.outputs['responses.csv'], undefined);           // 기본: T는 실험에 안 들어감
+  const r = mergeFiles(files, config, { rehearsal: true });
+  assert.equal(parseCSV(r.outputs['responses.csv']).length, 40);
+  assert.deepEqual(parseCSV(r.outputs['labels.csv']).map((l) => `${l.examinee_id}|${l.set_id}|${l.condition}`), ['T11|X|normal', 'T11|Y|ai', 'T12|Y|normal', 'T12|X|ai']);
+  assert.ok(r.outputs['responses.csv'].includes('앱 점검용 기록(리허설)'));
+  assert.match(r.warnings[0], /리허설 모드/);
+  // run-engine 결과 맨 위에도 앱 점검용 표시
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pg-reh-'));
+  fs.writeFileSync(path.join(tmp, 'responses.csv'), r.outputs['responses.csv']);
+  fs.copyFileSync(path.join(ROOT, 'data/sample_synthetic_reference_responses.csv'), path.join(tmp, 'reference_responses.csv'));
+  fs.copyFileSync(path.join(ROOT, 'data/sample_synthetic_answer_key.csv'), path.join(tmp, 'answer_key.csv'));
+  const run = spawnSync(process.execPath, ['cli/run-engine.mjs', '--data-dir', tmp, '--out-dir', path.join(tmp, 'out')], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  const head = fs.readFileSync(path.join(tmp, 'out', 'session_scores.csv'), 'utf8').split('\n').slice(0, 3).join('\n');
+  assert.match(head, /앱 점검용 기록\(T11, T12\) 포함/);
+  assert.match(head, /합성 데이터\(테스트용\)/);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});

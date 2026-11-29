@@ -132,3 +132,10 @@ test('추가: 더블클릭용 index.html·supervisor.html이 src/·templates/의
   assert.ok(keys.every((k) => k === 'config.json' || k.startsWith('data/sample_synthetic_')), keys.join(', '));
   assert.ok(!keys.some((k) => /labels/.test(k)));
 });
+
+test('추가: 리허설 진행표(rehearsal.html)에는 AI 배정·정답 정보가 없다', () => {
+  const html = read('rehearsal.html');
+  assert.ok(!/ai_set|correct_answer|정답표 내용|AI 도움으로 푸는 세트/.test(html));
+  for (const id of ['T11', 'T12', 'T13', 'T14']) assert.match(html, new RegExp(`id=${id}&`));
+  assert.ok(!/<script[^>]+src=/.test(html));
+});

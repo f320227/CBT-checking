@@ -69,7 +69,7 @@ async function onCollected() {
   if (!list.length) return;
   const files = [];
   for (const f of list) files.push({ name: f.name, text: await f.text() });
-  const { outputs, summary, warnings, synthetic } = mergeFiles(files, config);
+  const { outputs, summary, warnings, synthetic } = mergeFiles(files, config, { rehearsal: $('rehearsal').checked });
   $('synthetic-badge').hidden = !synthetic;
 
   const s = summary;
@@ -77,7 +77,7 @@ async function onCollected() {
     el('h3', {}, '정리 결과'),
     el('ul', {},
       el('li', {}, `읽은 파일 ${s.files.length}개`),
-      el('li', {}, `실험(P) 세션 ${s.experiment_sessions}개 · 조건표 ${s.labels_rows}행`),
+      el('li', {}, `${$('rehearsal').checked ? '실험처럼 정리한 세션(리허설: P+T)' : '실험(P) 세션'} ${s.experiment_sessions}개 · 조건표 ${s.labels_rows}행`),
       el('li', {}, `기준 그룹(R) 세션 ${s.reference_sessions_used}개 ${Object.entries(s.reference_sessions_by_set).map(([k, v]) => `(세트 ${k}: ${v}개)`).join(' ')}${s.reference_sessions_excluded.length ? ` · 제외 ${s.reference_sessions_excluded.length}개` : ''}`),
       el('li', {}, `앱 점검용(T) 세션 ${s.app_check_sessions}개 (실험 데이터와 따로 저장)`)),
     warnings.length
@@ -99,6 +99,7 @@ async function init() {
   $('f-assign').addEventListener('change', onAssignment);
   $('base-url').addEventListener('change', onAssignment);
   $('f-collected').addEventListener('change', onCollected);
+  $('rehearsal').addEventListener('change', onCollected);
   $('btn-template').addEventListener('click', () => download('assignment.csv', toCSV([], ASSIGNMENT_COLUMNS, { bom: true })));
   try {
     const inline = globalThis.__PG_INLINE__;

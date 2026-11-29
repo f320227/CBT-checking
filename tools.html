@@ -39,6 +39,8 @@
     <h2 id="merge-title">2. 응시 후: 응시 파일 정리</h2>
     <p class="hint">응시자별 파일(P01_responses.csv, P01_events.csv, P01_selfreport.csv …)을 한꺼번에 고르세요. 배정표도 함께 고르면 평가용 조건표(labels.csv)를 만듭니다.
       P는 실험, R은 기준 그룹(자기보고 '도움 받음' 세션 제외), T는 앱 점검용으로 따로 나눕니다.</p>
+    <label class="row" style="margin-bottom:8px"><input type="checkbox" id="rehearsal" style="width:24px;height:24px">
+      <span><strong>리허설 모드</strong> — 앱 점검용(T) 기록을 실험처럼 정리해 분석 과정을 연습 (결과 파일에 '앱 점검용 기록(리허설)' 표시)</span></label>
     <label class="file-slot"><span class="slot-name">응시 파일 + 배정표 <small>여러 개 선택</small></span>
       <input type="file" id="f-collected" accept=".csv,text/csv" multiple></label>
     <div id="merge-out"></div>
@@ -588,6 +590,7 @@ const { RESPONSE_COLUMNS, EVENT_COLUMNS, SELFREPORT_COLUMNS, parseOrder } = __pg
 const ASSIGNMENT_COLUMNS = ['examinee_id', 'seat_id', 'order', 'ai_set'];
 const LABEL_COLUMNS = ['examinee_id', 'set_id', 'condition', 'self_report_help'];
 const SYNTHETIC_MARK = '합성 데이터(테스트용)';
+const REHEARSAL_MARK = '앱 점검용 기록(리허설) - 실험 데이터 아님';
 
 /** 응시자 번호 → 역할 (P 실험, R 기준 그룹, T 앱 점검용, 그 밖은 unknown) */
 function roleOf(examineeId) {
@@ -622,8 +625,11 @@ const sessionOf = (r) => `${String(r.examinee_id).trim()}|${String(r.set_id).tri
  * @param config { exam: { sets: ['X','Y'] } } (배정표 확인용)
  * @returns { outputs: { 파일이름: CSV글자 }, summary, warnings: [문장], synthetic }
  */
-function mergeFiles(files, config = {}) {
+function mergeFiles(files, config = {}, options = {}) {
   const sets = (config.exam && config.exam.sets) || ['X', 'Y'];
+  // 리허설 모드: 앱 점검용(T) 기록을 실험(P)처럼 정리해 분석 과정을 연습. 출력에 '앱 점검용' 표시가 붙음
+  const rehearsal = Boolean(options.rehearsal);
+  const roleFor = (id) => { const r = roleOf(id); return rehearsal && r === 'app_check' ? 'experiment' : r; };
   const warnings = [];
   const seenText = new Map();       // 같은 내용 파일 두 번 → 하나만
   const bySession = { responses: new Map(), events: new Map(), selfreport: new Map() }; // 세션 → { file, rows }
@@ -658,7 +664,7 @@ function mergeFiles(files, config = {}) {
   }
 
   // ---- 역할별로 나누기 ----
-  const pick = (kind, role) => [...bySession[kind].values()].flatMap((g) => g.rows).filter((r) => roleOf(r.examinee_id) === role);
+  const pick = (kind, role) => [...bySession[kind].values()].flatMap((g) => g.rows).filter((r) => roleFor(r.examinee_id) === role);
   const unknownIds = new Set();
   for (const kind of ['responses', 'events', 'selfreport']) {
     for (const g of bySession[kind].values()) for (const r of g.rows) if (roleOf(r.examinee_id) === 'unknown') unknownIds.add(r.examinee_id);
@@ -710,7 +716,10 @@ function mergeFiles(files, config = {}) {
   }
 
   // ---- 출력 파일 ----
-  const notices = synthetic ? [`${SYNTHETIC_MARK} - 합성 데이터가 섞인 입력으로 만든 파일`] : [];
+  const notices = [
+    ...(synthetic ? [`${SYNTHETIC_MARK} - 합성 데이터가 섞인 입력으로 만든 파일`] : []),
+    ...(rehearsal && expIds.some((id) => roleOf(id) === 'app_check') ? [REHEARSAL_MARK] : []),
+  ];
   const out = {};
   const put = (name, rows, cols) => { if (rows.length) out[name] = toCSV(rows, cols, { notices, bom: true }); };
   put('responses.csv', expResp, RESPONSE_COLUMNS);
@@ -740,7 +749,8 @@ function mergeFiles(files, config = {}) {
   for (const setId of sets) {
     if (refSessions.length && (refBySet[setId] || 0) < 5) warnings.push(`세트 ${setId} 기준 세션 ${refBySet[setId] || 0}개 (5개 미만, 기준 데이터 부족)`);
   }
-  return { outputs: out, summary, warnings, synthetic };
+  if (rehearsal) warnings.unshift('리허설 모드: 앱 점검용(T) 기록을 실험 데이터처럼 정리했습니다. 실제 실험 분석에 쓰지 마세요.');
+  return { outputs: out, summary, warnings, synthetic, rehearsal };
 }
 
 /**
@@ -757,7 +767,7 @@ function examLinks(assignmentRows, baseUrl) {
   });
 }
 
-return { ASSIGNMENT_COLUMNS, LABEL_COLUMNS, SYNTHETIC_MARK, roleOf, kindOf, headerOf, mergeFiles, examLinks };
+return { ASSIGNMENT_COLUMNS, LABEL_COLUMNS, SYNTHETIC_MARK, REHEARSAL_MARK, roleOf, kindOf, headerOf, mergeFiles, examLinks };
 })();
 
 // ---- src/tools-app.js ----
@@ -833,7 +843,7 @@ async function onCollected() {
   if (!list.length) return;
   const files = [];
   for (const f of list) files.push({ name: f.name, text: await f.text() });
-  const { outputs, summary, warnings, synthetic } = mergeFiles(files, config);
+  const { outputs, summary, warnings, synthetic } = mergeFiles(files, config, { rehearsal: $('rehearsal').checked });
   $('synthetic-badge').hidden = !synthetic;
 
   const s = summary;
@@ -841,7 +851,7 @@ async function onCollected() {
     el('h3', {}, '정리 결과'),
     el('ul', {},
       el('li', {}, `읽은 파일 ${s.files.length}개`),
-      el('li', {}, `실험(P) 세션 ${s.experiment_sessions}개 · 조건표 ${s.labels_rows}행`),
+      el('li', {}, `${$('rehearsal').checked ? '실험처럼 정리한 세션(리허설: P+T)' : '실험(P) 세션'} ${s.experiment_sessions}개 · 조건표 ${s.labels_rows}행`),
       el('li', {}, `기준 그룹(R) 세션 ${s.reference_sessions_used}개 ${Object.entries(s.reference_sessions_by_set).map(([k, v]) => `(세트 ${k}: ${v}개)`).join(' ')}${s.reference_sessions_excluded.length ? ` · 제외 ${s.reference_sessions_excluded.length}개` : ''}`),
       el('li', {}, `앱 점검용(T) 세션 ${s.app_check_sessions}개 (실험 데이터와 따로 저장)`)),
     warnings.length
@@ -863,6 +873,7 @@ async function init() {
   $('f-assign').addEventListener('change', onAssignment);
   $('base-url').addEventListener('change', onAssignment);
   $('f-collected').addEventListener('change', onCollected);
+  $('rehearsal').addEventListener('change', onCollected);
   $('btn-template').addEventListener('click', () => download('assignment.csv', toCSV([], ASSIGNMENT_COLUMNS, { bom: true })));
   try {
     const inline = globalThis.__PG_INLINE__;

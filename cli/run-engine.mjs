@@ -12,6 +12,7 @@
 // =============================================================================
 import path from 'node:path';
 import { runEngine, formatMetric } from '../src/engine.js';
+import { isAppCheckId } from '../src/recorder.js';
 import { ROOT, SYNTHETIC_NOTICE, parseArgs, readCSVFile, writeText, writeCSV, loadConfig, fileHasSyntheticMark } from './io.mjs';
 import { drawScatter, panelsFromSessions } from './svg.mjs';
 import { checkFreeze } from './freeze-lib.mjs';
@@ -44,7 +45,10 @@ function main() {
   const freeze = checkFreeze();
   const freezeNotes = freeze.frozen && (freeze.changed.length || freeze.missing.length)
     ? [`고정(${freeze.created_at}) 이후 바뀐 파일: ${[...freeze.changed, ...freeze.missing].join(', ')}`] : [];
-  const notices = [...(isSynthetic ? [SYNTHETIC_NOTICE] : []), ...freezeNotes, ...dashboard.notices];
+  // 응시자 번호가 T로 시작하는 기록(앱 점검용·리허설)이 있으면 결과 맨 위에 표시
+  const checkIds = [...new Set(records.map((r) => String(r.examinee_id).trim()).filter(isAppCheckId))];
+  const checkNotes = checkIds.length ? [`앱 점검용 기록(${checkIds.join(', ')}) 포함 - 실험 데이터 아님`] : [];
+  const notices = [...(isSynthetic ? [SYNTHETIC_NOTICE] : []), ...checkNotes, ...freezeNotes, ...dashboard.notices];
 
   // 1) session_scores.csv
   const scoreRows = sessions.map((s) => ({

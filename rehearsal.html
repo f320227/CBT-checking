@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>리허설 진행표 - 패턴가드(가칭)</title>
+  <style>
+    :root { --ink: #191919; --ink-2: #555; --line: #cfcfcf; --soft: #f3f5f8; --accent: #1f5fae; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: var(--ink); line-height: 1.55; background: #fff; }
+    main { max-width: 980px; margin: 0 auto; padding: 24px 28px 60px; }
+    h1 { font-size: 26px; margin: 0 0 4px; }
+    h2 { font-size: 19px; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+    h3 { font-size: 16px; margin: 16px 0 6px; }
+    .sub { color: var(--ink-2); margin: 0 0 14px; }
+    .goal { background: var(--soft); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 14.5px; }
+    th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: var(--soft); font-weight: 600; }
+    td.blank { height: 30px; }
+    ul.check { list-style: none; padding-left: 0; margin: 6px 0; }
+    ul.check li { padding: 3px 0 3px 30px; position: relative; }
+    ul.check li::before { content: ''; position: absolute; left: 4px; top: 7px; width: 15px; height: 15px; border: 1.5px solid var(--ink); border-radius: 3px; }
+    .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .card { border: 1.5px solid var(--ink); border-radius: 10px; padding: 10px 14px; }
+    .card .big { font-size: 22px; font-weight: 700; }
+    .card a { word-break: break-all; font-size: 13px; }
+    .warn { color: #8a1f1f; font-weight: 600; }
+    .muted { color: var(--ink-2); font-size: 13.5px; }
+    code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+    .print-btn { float: right; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; font-size: 14px; }
+    @media print {
+      .print-btn { display: none; }
+      main { padding: 0; max-width: none; }
+      h2 { break-after: avoid; }
+      section { break-inside: avoid-page; }
+      .page-break { break-before: page; }
+      a { color: var(--ink); text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <button class="print-btn" onclick="window.print()">인쇄하기</button>
+  <h1>패턴가드 리허설 진행표</h1>
+  <p class="sub">2026년 11월 30일(월) 10:00 · 팀원 4명 · Windows 노트북(Chrome·Edge) · 응시자 번호 T11~T14(앱 점검용, 실험 데이터와 분리)</p>
+
+  <div class="goal">
+    <strong>오늘의 목표 3가지</strong>
+    <ol style="margin:6px 0 0">
+      <li><strong>실제 AI 도움 방식</strong>(카메라 → 휴대폰 AI → 이어폰)으로 풀 때 문항당 시간, 25분 안에 끝나는지, 노트북 화면 전환이 없는지 확인</li>
+      <li><strong>Windows 노트북 기기 검사</strong> (Chrome·Edge, 새로고침·저장·대기 화면)</li>
+      <li><strong>파일 모으기 → 정리 → 분석 → 평가</strong>를 리허설 기록으로 한 번 끝까지 해 보기</li>
+    </ol>
+    <p class="muted" style="margin:6px 0 0">어느 세트를 AI로 풀지는 진행자 전용 배정표에만 있습니다(이 진행표에는 없음).</p>
+  </div>
+
+  <section>
+    <h2>1. 시간표</h2>
+    <table>
+      <tr><th style="width:120px">시간</th><th>할 일</th><th style="width:220px">담당</th></tr>
+      <tr><td>10:00–10:15</td><td>역할 확인, 노트북 세팅 (3장 체크리스트), 응시 링크 열어 두기</td><td>전원</td></tr>
+      <tr><td>10:15–11:10</td><td><strong>라운드 1</strong>: T11·T12 응시 (연습 → 세트 1 → 대기 → 세트 2 → 자기보고 → 저장)</td><td>응시: 조원1·조원2 / 진행: 조원3 / 기록·감독관: 조원4</td></tr>
+      <tr><td>11:10–11:20</td><td>라운드 1 파일 모으기, 기록지 정리, 휴식</td><td>조원3·조원4</td></tr>
+      <tr><td>11:20–12:15</td><td><strong>라운드 2</strong>: T13·T14 응시</td><td>응시: 조원3·조원4 / 진행: 조원1 / 기록·감독관: 조원2</td></tr>
+      <tr><td>12:15–12:45</td><td>분석 연습 (6장): 정리 → 분석 → 평가, 감독관 화면 리플레이</td><td>진행자 노트북 담당 1명 + 전원</td></tr>
+      <tr><td>12:45–13:00</td><td>회고 (7장): 문제 목록, 고칠 것, 실험 전 고정 여부 결정</td><td>전원</td></tr>
+    </table>
+    <p class="muted">한 라운드 최대 시간: 연습 2분 + 세트 25분 × 2 + 대기·자기보고·저장 5분 ≈ 57분. AI 장비(카메라·휴대폰·이어폰)가 4세트 있으면 4명이 한 라운드에 함께 응시하고 진행·기록은 번갈아 맡아도 됩니다.</p>
+  </section>
+
+  <section>
+    <h2>2. 응시자 카드 (링크를 응시 노트북에서 열기)</h2>
+    <div class="card-grid">
+      <div class="card"><div class="big">T11 · 좌석 A-01</div><div>라운드 1 · 조원1 · 세트 순서 X → Y</div>
+        <a href="https://f320227.github.io/CBT-checking/index.html?order=XY&id=T11&seat=A-01">https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=T11&amp;seat=A-01</a></div>
+      <div class="card"><div class="big">T12 · 좌석 A-02</div><div>라운드 1 · 조원2 · 세트 순서 Y → X</div>
+        <a href="https://f320227.github.io/CBT-checking/index.html?order=YX&id=T12&seat=A-02">https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=T12&amp;seat=A-02</a></div>
+      <div class="card"><div class="big">T13 · 좌석 A-03</div><div>라운드 2 · 조원3 · 세트 순서 X → Y</div>
+        <a href="https://f320227.github.io/CBT-checking/index.html?order=XY&id=T13&seat=A-03">https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=T13&amp;seat=A-03</a></div>
+      <div class="card"><div class="big">T14 · 좌석 A-04</div><div>라운드 2 · 조원4 · 세트 순서 Y → X</div>
+        <a href="https://f320227.github.io/CBT-checking/index.html?order=YX&id=T14&seat=A-04">https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=T14&amp;seat=A-04</a></div>
+    </div>
+    <p class="muted">감독관 화면: <a href="https://f320227.github.io/CBT-checking/supervisor.html">https://f320227.github.io/CBT-checking/supervisor.html</a> ·
+      진행자 도구: <a href="https://f320227.github.io/CBT-checking/tools.html">https://f320227.github.io/CBT-checking/tools.html</a></p>
+  </section>
+
+  <section>
+    <h2>3. 노트북 세팅 체크리스트 (응시 노트북마다)</h2>
+    <ul class="check">
+      <li>전원 연결, 전원 설정에서 <strong>절전·화면 꺼짐 '안 함'</strong></li>
+      <li>Windows 알림 끄기 (설정 → 시스템 → 알림, 또는 '집중 지원' 켜기)</li>
+      <li>Chrome 또는 Edge <strong>일반 창</strong>(시크릿·InPrivate 아님), 브라우저 확대 100% (Ctrl+0)</li>
+      <li>'다운로드' 폴더에 예전 T·P 파일이 있으면 다른 폴더로 옮겨 두기 (파일 이름이 겹치지 않게)</li>
+      <li>응시자 카드의 링크 열기 → 응시자 번호·좌석·세트 순서·'제한 시간 세트당 25분' 확인</li>
+      <li>시작 화면 아래 '이 기기에 저장된 기록'이 비어 있는지 확인 (있으면 진행자가 확인 후 삭제)</li>
+      <li>F11(전체 화면) 권장 — 응시 중에는 다른 프로그램으로 바꾸지 않기</li>
+    </ul>
+    <h3>진행자 노트북 (분석 연습용, 1대)</h3>
+    <ul class="check">
+      <li>GitHub에서 Code → Download ZIP → 압축 풀기 (예: <code>문서\CBT-checking</code>)</li>
+      <li>Node.js LTS 설치 (https://nodejs.org) — 설치만 하면 됨</li>
+      <li><code>answer_key.csv</code>(정답표)와 진행자 전용 배정표 <code>assignment.csv</code> 준비 — <span class="warn">응시 노트북·공유 폴더에 두지 않기</span></li>
+      <li>USB 또는 정한 공유 방법 1가지 (응시 파일 모으기용)</li>
+    </ul>
+  </section>
+
+  <section class="page-break">
+    <h2>4. 응시 중 진행자 체크리스트</h2>
+    <ul class="check">
+      <li>응시자가 '연습 문항 시작' → 연습 문항으로 보기 선택·이전/다음 익히기 → '연습 마치기' → '시작'</li>
+      <li>AI 도움 세트 시작 전에 장비 확인 (카메라 각도, 휴대폰 AI 앱, 이어폰 연결) — <strong>노트북에서는 다른 앱을 열지 않음</strong></li>
+      <li>세트 1 제출 → "진행자에게 알려 주세요" 화면에서 <strong>'진행자: 계속'을 2초 누르기</strong></li>
+      <li>시간 체크: 세트 시작 시각 메모 (25분이 지나면 자동 제출됨)</li>
+      <li>자기보고(세트별 예/아니오) → '제출' → 종료 화면에서 <strong>파일 3개 저장</strong> (Chrome이 '여러 파일 다운로드'를 물으면 허용)</li>
+      <li>'다운로드' 폴더에 <code>T1x_responses.csv</code>, <code>T1x_events.csv</code>, <code>T1x_selfreport.csv</code> 3개 확인 → USB로 모으기</li>
+      <li>같은 노트북을 다음 사람이 쓰면 종료 화면 '다음 응시자 준비'를 2초 누르기</li>
+    </ul>
+    <h3>기기 검사 (라운드 중 1번씩 해 보기)</h3>
+    <ul class="check">
+      <li>세트 진행 중 F5(새로고침) → 같은 문항으로 돌아오는가</li>
+      <li>탭을 닫았다가 같은 링크로 다시 열기 → 이어서 진행되는가</li>
+      <li>키보드 1~5로 보기 선택, ←/→로 이동되는가</li>
+      <li>문항 이미지가 잘리지 않고 보이는가 (특히 X09·Y09처럼 긴 문항)</li>
+      <li>Chrome과 Edge 둘 다 한 번씩 써 보기 (라운드 1은 Chrome, 라운드 2는 Edge 권장)</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>5. 기록자 기록지 (AI 도움 세트를 푸는 응시자 옆에서)</h2>
+    <p class="muted">시간은 앱이 자동으로 기록합니다. 기록자는 <strong>AI 경로에서 생긴 일</strong>을 적습니다: 촬영 다시 함, AI가 잘못 읽음, 음성이 늦음, 노트북 화면을 바꿈 등.</p>
+    <table>
+      <tr><th style="width:90px">응시자</th><th style="width:70px">세트</th><th style="width:70px">문항</th><th>AI 경로에서 생긴 일 / 이상한 점</th><th style="width:130px">대략 걸린 시간</th></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <h3>문제 기록표 (앱·진행에서 생긴 문제)</h3>
+    <table>
+      <tr><th style="width:70px">시각</th><th style="width:90px">누구/노트북</th><th style="width:130px">어느 화면</th><th>무엇을 했고 무슨 일이 생겼나 (캡처: Win+Shift+S)</th></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td></tr>
+    </table>
+  </section>
+
+  <section class="page-break">
+    <h2>6. 분석 연습 (12:15, 진행자 노트북)</h2>
+    <ol>
+      <li>모은 파일 12개(T11~T14 × 3)와 진행자 배정표 <code>assignment.csv</code>를 <code>CBT-checking\data\private\collected\</code> 폴더에 넣기</li>
+      <li><code>windows\1r_merge_rehearsal.bat</code> 더블클릭 (리허설용: T 기록을 실험처럼 정리)
+        <br><span class="muted">또는 진행자 도구(tools.html) → '리허설 모드' 체크 → 파일 고르기 → '모두 저장' → <code>data\private\</code>로 옮기기</span></li>
+      <li><code>data\private\merge_report.txt</code>의 경고 확인 (배정표 순서와 실제 순서가 같은지 등)</li>
+      <li>기준 그룹이 아직 없으므로 <code>data\sample_synthetic_reference_responses.csv</code>를 복사해 <code>data\private\reference_responses.csv</code>로 이름 바꾸기
+        <span class="muted">(합성 기준 → 결과는 '앱 동작 확인용', 결과 파일에 표시가 붙음)</span></li>
+      <li><code>answer_key.csv</code>를 <code>data\private\</code>에 넣기</li>
+      <li><code>windows\2_analyze.bat</code> → <code>windows\3_evaluate.bat</code> → <code>results\private\evaluation.md</code> 열어 보기</li>
+      <li>감독관 화면(supervisor.html): 응시 기록 4개·이벤트 4개·정답표 넣고 '합성 기준 데이터 사용' → 좌석 A-01~A-04 확인 → 리플레이 20×</li>
+    </ol>
+    <ul class="check">
+      <li>결과 파일 맨 위에 '앱 점검용 기록(T11…T14) 포함', '합성 데이터(테스트용)' 표시가 있는가</li>
+      <li>각 세션 응시 기록이 10행씩, 미응답은 빈칸인가</li>
+      <li>AI 도움 세트에서 <code>page_hidden</code>(노트북 화면 전환)이 거의 없는가 — 응시 파일을 Claude에게 보내면 세션별로 세어 줌</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>7. 회고와 결정 (12:45)</h2>
+    <table>
+      <tr><th style="width:42%">질문</th><th>답 / 결정</th></tr>
+      <tr><td>AI 도움 방식으로 문항당 몇 초 걸렸나? 25분 안에 10문항이 끝났나?</td><td class="blank"></td></tr>
+      <tr><td>AI 경로에서 자주 생긴 문제는? (촬영, 인식, 음성 전달)</td><td class="blank"></td></tr>
+      <tr><td>노트북 화면 전환 없이 진행됐나?</td><td class="blank"></td></tr>
+      <tr><td>응시 화면 안내 문구·버튼에서 헷갈린 곳은?</td><td class="blank"></td></tr>
+      <tr><td>Chrome·Edge, 새로고침·저장·대기 화면에서 문제는?</td><td class="blank"></td></tr>
+      <tr><td>제한 시간 25분, 세트 순서 배정 방식을 그대로 둘까?</td><td class="blank"></td></tr>
+      <tr><td>기준 그룹(R) 응시: 누구를, 몇 명, 언제?</td><td class="blank"></td></tr>
+      <tr><td>고칠 것이 없으면 <strong>실험 전 고정</strong> 진행? (Claude에게 요청)</td><td class="blank"></td></tr>
+    </table>
+    <ul class="check">
+      <li>응시 노트북 '이 기기에 저장된 기록'에서 T11~T14 삭제</li>
+      <li>T 기록 파일은 실험 데이터 폴더(<code>data\private\collected</code>)에서 빼 두기 (실제 실험 전에 비우기)</li>
+      <li>응시 파일·기록지·문제 기록표를 Claude에게 보내 점검 요청</li>
+    </ul>
+  </section>
+  <p class="muted">이 진행표에는 정답·AI 배정 정보가 없습니다. 자세한 내용은 저장소 README 22장.</p>
+</main>
+</body>
+</html>
