@@ -10,7 +10,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  computeMetrics, buildThresholds, classifySession, aiAnswerMatch, runEngine, ruleValues, DEFAULT_CONFIG,
+  computeMetrics, buildThresholds, classifySession, aiAnswerMatch, DEFAULT_CONFIG,
 } from '../src/engine.js';
 import { parseCSV, toCSV } from '../src/csv.js';
 
@@ -29,36 +29,6 @@ function makeSession(examineeId, setId, times, answers) {
     answer: answers ? answers[i] : 1, time_sec: t,
   }));
 }
-/**
- * 규칙 테스트용 기준 그룹 (10문항, 정답은 모두 1번)
- * - X1~X3: 모두 맞힘, 빨리 풂 (쉬움)
- * - X4~X7: 대부분 맞힘, 중간 시간 (중간)
- * - X8~X10: 셋 중 하나꼴로 맞힘, 오래 걸림 (어려움)
- * - 틀릴 때는 2번을 고름 (AI 오답 4번과 다름)
- */
-function refGroup(n, prefix = 'R') {
-  const out = [];
-  for (let i = 0; i < n; i += 1) {
-    const ans = Array.from({ length: 10 }, (_, j) => (j < 3 ? 1 : j < 7 ? ((i + j) % 4 === 0 ? 2 : 1) : ((i + j) % 3 === 0 ? 1 : 2)));
-    const times = Array.from({ length: 10 }, (_, j) => (j < 3 ? 10 + (i % 5) : j < 7 ? 40 + j + (i % 7) : 80 + j * 3 + (i % 5)));
-    out.push(...makeSession(`${prefix}${String(i + 1).padStart(2, '0')}`, 'X', times, ans));
-  }
-  return out;
-}
-/** AI 풀이 라이브러리: X2(쉬움)와 X9(어려움)에서 AI가 5번 중 4번 같은 오답 4를 고름 */
-const AI_LIB = ['X2', 'X9'].flatMap((item) => [4, 4, 4, 4, 1].map((a, k) => ({ run_id: `A${k}`, set_id: 'X', item_id: item, ai_answer: a })))
-  .concat(['X1', 'X3', 'X4', 'X5', 'X6', 'X7', 'X8', 'X10'].flatMap((item) => [1, 1, 1, 1, 1].map((a, k) => ({ run_id: `A${k}`, set_id: 'X', item_id: item, ai_answer: a }))));
-/**
- * 규칙 3개에 모두 걸리게 만든 세션:
- * 쉬운 X1·X3 틀림(3), X2는 AI 오답 4 → 쉬움 0/3 / 어려운 X8·X10 맞힘, X9는 AI 오답 4 → 어려움 2/3
- * 시간: 중간 문항 50초, 맞힌 어려운 문항 45초(중간보다 빠름)
- */
-function suspect(id = 'P01', timesOverride) {
-  const ans = [3, 4, 3, 1, 1, 1, 1, 1, 4, 1];
-  const times = timesOverride || [50, 50, 50, 50, 50, 50, 50, 45, 50, 45];
-  return makeSession(id, 'X', times, ans);
-}
-
 /** 주석을 지운 소스 코드 (코드 부분만 검사하기 위해) */
 function codeOnly(file) {
   return fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
@@ -92,81 +62,6 @@ test('② C(참고 값)는 가장 빠른 k문항의 평균이고, 유효 문항�
   assert.equal(mb.C, null);
   assert.ok(mb.notes.some((n) => n.startsWith('C 계산 불가')));
   console.log(`    k=2 → C ${m2.C} (손 계산 15), k=3 → C ${m3.C.toFixed(3)} (손 계산 21.667), 유효 1문항 → 계산 불가`);
-});
-
-// -----------------------------------------------------------------------------
-test('③ 규칙 값이 손 계산과 같고, 난이도는 기준 그룹 정답률 순으로 쉬움3·중간4·어려움3', () => {
-  const key = makeKey('X', 10);
-  const t = buildThresholds(refGroup(12), key, DEFAULT_CONFIG, { aiLibrary: AI_LIB }).by_set.X;
-  assert.deepEqual(t.difficulty.easy.slice().sort(), ['X1', 'X2', 'X3']);
-  assert.deepEqual(t.difficulty.hard.slice().sort(), ['X10', 'X8', 'X9']);
-  assert.deepEqual(t.ai_error_items.map((x) => x.item_id), ['X2', 'X9']);
-  const [m] = computeMetrics(suspect(), key, DEFAULT_CONFIG);
-  const v = ruleValues(m, t.difficulty, t.ai_error_items);
-  // 규칙 1: 어려움 2/3 − 쉬움 0/3 = 0.667
-  close(v.accuracy_inversion.value, 2 / 3);
-  // 규칙 2: AI 오답(4)과 같은 문항 X2, X9 → 2개
-  assert.deepEqual(v.ai_wrong_match.matched.sort(), ['X2', 'X9']);
-  // 규칙 3: 중간 문항 시간 중앙값 50초, 맞힌 어려운 문항 X8·X10 45초 → 2개
-  assert.equal(v.time_inversion.mid_median, 50);
-  assert.deepEqual(v.time_inversion.faster.sort(), ['X10', 'X8']);
-  console.log(`    쉬움 ${t.difficulty.easy.join(',')} / 어려움 ${t.difficulty.hard.join(',')} / AI가 자주 틀리는 문항 ${t.ai_error_items.map((x) => x.item_id).join(',')}`);
-  console.log(`    규칙 값: 정답률 역전 ${v.accuracy_inversion.value.toFixed(3)} (손 계산 0.667), AI 오답 일치 ${v.ai_wrong_match.value} (손 계산 2), 시간 역전 ${v.time_inversion.value} (손 계산 2)`);
-});
-
-test('③-2 경계: 기준 19세션은 기준 그룹 전원 경계, 20세션은 95% 백분위 경계 (손 계산)', () => {
-  const key = makeKey('X', 10);
-  // 기준 세션 중 한 명(R01)만 어려운 문항을 모두 맞히고 빨리 풂 → 시간 역전 값 3, 나머지는 0
-  const special = makeSession('R01', 'X', [10, 11, 12, 41, 42, 43, 44, 5, 5, 5], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
-  const others = (n) => refGroup(n, 'S');
-  const t19 = buildThresholds([...special, ...others(18)], key, DEFAULT_CONFIG).by_set.X.rules.time_inversion;
-  assert.equal(t19.method, 'all');
-  assert.equal(t19.value, 3);        // 19명 중 최댓값
-  const t20 = buildThresholds([...special, ...others(19)], key, DEFAULT_CONFIG).by_set.X.rules.time_inversion;
-  assert.equal(t20.method, 'percentile');
-  assert.equal(t20.value, 0);        // 20개 [0×19, 3]의 95% 위치(19번째 = 0)
-  console.log(`    19세션 → ${t19.method_text} ${t19.value} / 20세션 → ${t20.method_text} ${t20.value} (손 계산: 3, 0)`);
-});
-
-test('③-3 점수: 축 2+2, 가점 1, 표시 기준 4 → 규칙 하나로는 못 넘고, 가중치를 잘못 정하면 경고', () => {
-  const key = makeKey('X', 10);
-  const ref = refGroup(12);
-  const out = runEngine({ records: [...suspect('P01'), ...suspect('P02', [50, 50, 50, 50, 50, 50, 50, 60, 50, 60])], referenceRecords: ref, answerKey: key, aiLibrary: AI_LIB, config: DEFAULT_CONFIG });
-  const p1 = out.sessions.find((s) => s.session_id === 'P01|X');
-  const p2 = out.sessions.find((s) => s.session_id === 'P02|X');
-  assert.equal(p1.score, 5);
-  assert.equal(p1.stage, '확인 필요');
-  assert.equal(p1.summary, '확인 필요 · 점수 5 (정답률 역전 2 + AI 오답 일치 2 + 난이도-시간 역전 1)');
-  assert.equal(p2.score, 4);           // 시간 역전 없음 → 축 2개만
-  assert.equal(out.sessions[0].session_id, 'P01|X');   // 점수 높은 순
-  // AI 라이브러리가 없으면 규칙 2는 계산 불가 → 축 하나(2) + 가점(1) = 3 < 4 → 관찰
-  const noAi = runEngine({ records: suspect('P01'), referenceRecords: ref, answerKey: key, config: DEFAULT_CONFIG });
-  assert.equal(noAi.sessions[0].rules.ai_wrong_match.status, '계산 불가');
-  assert.equal(noAi.sessions[0].score, 3);
-  assert.equal(noAi.sessions[0].stage, '관찰');
-  assert.ok(noAi.dashboard.notices.some((n) => n.includes('AI 풀이 라이브러리가 없어')));
-  // 한 규칙의 점수가 표시 기준 이상이면 경고
-  const bad = runEngine({ records: suspect('P01'), referenceRecords: ref, answerKey: key, aiLibrary: AI_LIB, config: { ...DEFAULT_CONFIG, rules: { weights: { ai_wrong_match: 4 } } } });
-  assert.ok(bad.warnings.some((w) => w.type === 'weights_invalid'));
-  console.log(`    P01 ${p1.summary} / P02 ${p2.summary} / AI 라이브러리 없음 → ${noAi.sessions[0].summary}`);
-});
-
-// -----------------------------------------------------------------------------
-test('④ same_round 모드에서 판단 대상 세션은 자기 기준 계산에서 빠진다', () => {
-  const key = makeKey('X', 10);
-  const recs = [...suspect('P01'), ...refGroup(5, 'P').map((r) => (r.examinee_id === 'P01' ? { ...r, examinee_id: 'P99' } : r))];
-  const cfg = { ...DEFAULT_CONFIG, baseline_source: 'same_round' };
-  const out = runEngine({ records: recs, answerKey: key, config: cfg });
-  const t = out.thresholds.by_session['P01|X'];
-  assert.equal(t.excluded_session_id, 'P01|X');
-  assert.equal(t.n_reference_sessions, 5); // 6개 중 자기 자신 제외
-  const p01 = out.sessions.find((s) => s.session_id === 'P01|X');
-  assert.equal(p01.rules.accuracy_inversion.status, '해당');
-  // 자기 값(0.667)이 기준에 들어갔다면 경계가 0.667이 되어 '비해당'이었을 것 → 경계는 다른 5명의 최댓값
-  assert.ok(p01.rules.accuracy_inversion.boundary < 2 / 3);
-  const direct = buildThresholds(recs, key, cfg, { excludeSessionId: 'P01|X' });
-  assert.equal(direct.by_set.X.rules.accuracy_inversion.value, t.rules.accuracy_inversion.value);
-  console.log(`    P01 기준 세션 ${t.n_reference_sessions}개 (자기 제외), 정답률 역전 경계 ${t.rules.accuracy_inversion.value.toFixed(2)} vs P01 0.67 → ${p01.rules.accuracy_inversion.status}`);
 });
 
 // -----------------------------------------------------------------------------
@@ -215,24 +110,13 @@ test('⑥ time_sec 누락·0·음수(및 중복·정답표에 없는 문항)가 
   assert.equal(m.n_rows, before);
   assert.equal(m.n_record_issues, 5);         // X1, X2, X3, X4, X99
   assert.equal(m.n_time_valid, 6);            // X5~X10
-  const t = buildThresholds(refGroup(12), makeKey('X', 10), DEFAULT_CONFIG);
+  const items = makeKey('X', 10).map((k, i) => ({ set_id: 'X', item_id: k.item_id, points: i < 2 ? 2 : i < 7 ? 3 : 4 }));
+  const ref = [];
+  for (let i = 0; i < 6; i += 1) ref.push(...makeSession(`R0${i}`, 'X', [10, 11, 40, 41, 42, 43, 44, 80 + i, 81, 82]));
+  const t = buildThresholds(ref, makeKey('X', 10), DEFAULT_CONFIG, { items });
   const c = classifySession(m, t, DEFAULT_CONFIG);
   assert.ok(c.reasons.includes('기록 이상 5문항'));
   console.log(`    경고: ${types.join(', ')} / 사유: '기록 이상 ${m.n_record_issues}문항'`);
-});
-
-// -----------------------------------------------------------------------------
-test('⑦ 시간 기록이 유효한 문항이 min_items보다 적으면 판단 보류', () => {
-  // 규칙 3개에 모두 걸리는 답이지만 10문항 중 5문항 시간 누락 → 유효 5 < 6
-  const recs = suspect('P01', ['', '', '', '', '', 50, 50, 45, 50, 45]);
-  const [m] = computeMetrics(recs, makeKey('X', 10), DEFAULT_CONFIG);
-  const th = buildThresholds(refGroup(12), makeKey('X', 10), DEFAULT_CONFIG, { aiLibrary: AI_LIB });
-  const c6 = classifySession(m, th, DEFAULT_CONFIG);
-  assert.equal(m.n_time_valid, 5);
-  assert.equal(c6.stage, '판단 보류');
-  const c5 = classifySession(m, th, { ...DEFAULT_CONFIG, min_items: 5 });
-  assert.equal(c5.stage, '확인 필요');
-  console.log(`    유효 5문항, min_items=6 → '${c6.summary}' / min_items=5 → '${c5.summary}'`);
 });
 
 // -----------------------------------------------------------------------------

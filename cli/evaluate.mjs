@@ -33,7 +33,7 @@ function main() {
   // ---- 저장된 결과 그대로 읽기 ----
   const thresholds = readJSON(path.join(resultsDir, 'thresholds.json'));
   const scores = readCSVFile(path.join(resultsDir, 'session_scores.csv')).map((r) => ({
-    ...r, A: num(r.A), B: num(r.B), C: num(r.C), score: num(r.score),
+    ...r, A: num(r.A), B: num(r.B), C: num(r.C), score: num(r.score), axis_hits: num(r.axis_hits),
   }));
   const labels = readCSVFile(labelsFile);
 
@@ -84,20 +84,23 @@ function main() {
   L.push('- 이 문서는 숫자와 분모만 적습니다. 비율은 `해당 수/분모 (소수)` 형식입니다.');
   L.push('');
 
-  L.push('## 1. 저장된 기준 (규칙 경계)');
+  L.push('## 1. 저장된 기준과 점수 설정 (thresholds.json 그대로)');
+  L.push('');
+  const rc = thresholds.config_used && thresholds.config_used.rules;
+  if (rc) {
+    L.push(`- 규칙 점수: 정답률 역전 ${rc.weights.rule_reversal}, AI 응답 일치 ${rc.weights.rule_ai_match}, 난이도-시간 역전 ${rc.weights.rule_time_reversal}, 시간 일정함 ${rc.weights.rule_time_constancy}, 바닥 시간 ${rc.weights.rule_floor_time}`);
+    L.push(`- 단계: ${rc.stage_cuts.observe}점 이상 관찰, ${rc.stage_cuts.check}점 이상 확인 필요 · 기준값 방식 ${rc.threshold_method} (${rc.quantile_high * 100}분위 / ${rc.quantile_low * 100}분위) · 난이도 ${rc.difficulty_source}`);
+  }
   L.push('');
   if (thresholds.by_set) {
-    const rc = thresholds.config_used && thresholds.config_used.rules;
-    if (rc) L.push(`- 점수: 정답률 역전 ${rc.weights.accuracy_inversion}점, AI 오답 일치 ${rc.weights.ai_wrong_match}점, 난이도-시간 역전 ${rc.weights.time_inversion}점 · 표시 기준 ${rc.display_threshold}점 이상 = '확인 필요'`);
-    L.push('');
-    L.push('| 세트 | 기준 세션 수 | 쉬운 문항 / 어려운 문항 | 정답률 역전 경계 | AI 오답 일치 경계 (AI가 자주 틀리는 문항 수) | 시간 역전 경계 |');
-    L.push('|---|---|---|---|---|---|');
-    const bd = (b) => (b.value === null ? '계산 불가' : `${Number(b.value).toFixed(2)} (${b.method_text})`);
+    L.push('| 세트 | 기준 세션 | 쉬움 / 어려움 | AI 오답 문항 | ① 경계 | ② 경계 | ③ 경계 | A 경계 | C 경계 |');
+    L.push('|---|---|---|---|---|---|---|---|---|');
+    const bd = (b) => (b.value === null ? '계산 불가' : Number(b.value).toFixed(2));
     for (const [setId, t] of Object.entries(thresholds.by_set)) {
-      L.push(`| ${setId} | ${t.n_reference_sessions} | ${t.difficulty.easy.join(', ')} / ${t.difficulty.hard.join(', ')} | ${bd(t.rules.accuracy_inversion)} | ${bd(t.rules.ai_wrong_match)} (${t.ai_error_items ? t.ai_error_items.length : '라이브러리 없음'}) | ${bd(t.rules.time_inversion)} |`);
+      L.push(`| ${setId} | ${t.n_reference_sessions} | ${t.difficulty.easy.join(', ') || '-'} / ${t.difficulty.hard.join(', ') || '-'} | ${t.ai_wrong_items ? (t.ai_wrong_items.map((x) => x.item_id).join(', ') || '없음') : '라이브러리 없음'} | ${bd(t.rules.rule_reversal)} | ${bd(t.rules.rule_ai_match)} | ${bd(t.rules.rule_time_reversal)} | ${bd(t.rules.rule_time_constancy)} | ${bd(t.rules.rule_floor_time)} |`);
     }
   } else {
-    L.push('same_round 모드: 세션마다 기준값이 다르며 `thresholds.json`의 `by_session`에 저장되어 있음.');
+    L.push('same_round 모드: 세션마다 기준이 다르며 `thresholds.json`의 `by_session`에 저장되어 있음.');
   }
   L.push('');
 
@@ -105,8 +108,8 @@ function main() {
   L.push('');
   L.push('| 항목 | 정의 | 값 |');
   L.push('|---|---|---|');
-  L.push(`| 탐지율 | '확인 필요'인 ai 세션 수 / 전체 ai 세션 수 | ${ratio(count('ai', '확인 필요'), nAi)} |`);
-  L.push(`| 오탐률 | '확인 필요'인 normal 세션 수 / 전체 normal 세션 수 | ${ratio(count('normal', '확인 필요'), nNormal)} |`);
+  L.push(`| 탐지율 | '확인 필요'(${rc ? rc.stage_cuts.check : 50}점 이상)인 ai 세션 수 / 전체 ai 세션 수 | ${ratio(count('ai', '확인 필요'), nAi)} |`);
+  L.push(`| 오탐률 | '확인 필요'(${rc ? rc.stage_cuts.check : 50}점 이상)인 normal 세션 수 / 전체 normal 세션 수 | ${ratio(count('normal', '확인 필요'), nNormal)} |`);
   L.push('');
   L.push(`- 분모에는 '판단 보류' 세션도 포함됨 (ai ${count('ai', '판단 보류')}개, normal ${count('normal', '판단 보류')}개).`);
   L.push('');
@@ -119,21 +122,30 @@ function main() {
   L.push(`| 합계 | ${nNormal} | ${nAi} |`);
   L.push('');
 
-  L.push('## 4. 규칙별 해당 세션 수');
+  L.push('## 4. 규칙별 해당 횟수');
   L.push('');
-  L.push('| 규칙 | normal 해당 | ai 해당 | normal 계산 불가 | ai 계산 불가 |');
-  L.push('|---|---|---|---|---|');
-  for (const [r, name] of [['accuracy_inversion', '1 정답률 역전 (축)'], ['ai_wrong_match', '2 AI 오답 일치 (축)'], ['time_inversion', '3 난이도-시간 역전 (가점)']]) {
+  L.push('| 규칙 | 점수 | normal 해당 | ai 해당 | normal 계산 불가 | ai 계산 불가 |');
+  L.push('|---|---|---|---|---|---|');
+  const RN = [['rule_reversal', '① 정답률 역전 (축)'], ['rule_ai_match', '② AI 응답 일치 (축)'], ['rule_time_reversal', '③ 난이도-시간 역전 (가점)'], ['rule_time_constancy', 'A 시간 일정함 (가점)'], ['rule_floor_time', 'C 바닥 시간 (가점)']];
+  for (const [r, name] of RN) {
     const n = (c, st) => byCond(c).filter((s) => s[`${r}_status`] === st).length;
-    L.push(`| ${name} | ${n('normal', '해당')}/${nNormal} | ${n('ai', '해당')}/${nAi} | ${n('normal', '계산 불가')}/${nNormal} | ${n('ai', '계산 불가')}/${nAi} |`);
+    L.push(`| ${name} | ${rc ? rc.weights[r] : '-'} | ${n('normal', '해당')}/${nNormal} | ${n('ai', '해당')}/${nAi} | ${n('normal', '계산 불가')}/${nNormal} | ${n('ai', '계산 불가')}/${nAi} |`);
   }
   L.push('');
-  L.push('### 점수 분포');
+  L.push('### 조건별 확인 우선순위 점수 분포');
+  L.push('');
+  const cuts = rc ? rc.stage_cuts : { observe: 30, check: 50 };
+  L.push('| 점수 구간 | normal | ai |');
+  L.push('|---|---|---|');
+  const bins = [[`0~${cuts.observe - 1}점 (정상 범위 구간)`, (x) => x < cuts.observe], [`${cuts.observe}~${cuts.check - 1}점 (관찰 구간)`, (x) => x >= cuts.observe && x < cuts.check], [`${cuts.check}점 이상 (확인 필요 구간)`, (x) => x >= cuts.check]];
+  for (const [label, f] of bins) L.push(`| ${label} | ${byCond('normal').filter((s) => f(s.score)).length}/${nNormal} | ${byCond('ai').filter((s) => f(s.score)).length}/${nAi} |`);
   L.push('');
   L.push('| 점수 | normal | ai |');
   L.push('|---|---|---|');
   const scoresSeen = [...new Set(joined.map((s) => s.score))].filter(Number.isFinite).sort((a, b) => b - a);
   for (const sc of scoresSeen) L.push(`| ${sc} | ${byCond('normal').filter((s) => s.score === sc).length}/${nNormal} | ${byCond('ai').filter((s) => s.score === sc).length}/${nAi} |`);
+  L.push('');
+  L.push('- 판단 보류 세션도 점수는 계산되어 위 표에 들어갑니다 (단계는 판단 보류).');
   L.push('');
 
   L.push('## 5. 응시자별 normal 세션 vs ai 세션');
@@ -185,7 +197,7 @@ function main() {
   L.push('');
   L.push('**가설 (이 평가로 검증되지 않음)**');
   L.push('');
-  L.push('- AI 도움 풀이는 어려운 문항을 쉬운 문항보다 잘 맞히는 정답률 역전, AI가 틀리는 문항에서 같은 오답, 어려운 문항을 빨리 맞히는 시간 역전이 나타난다는 가정.');
+  L.push('- AI 도움 풀이에서는 정답률 역전, AI와 같은 오답, 어려운 문항을 빨리 맞히는 시간 역전, 일정한 풀이 시간, 짧은 문항이 없는 바닥 시간이 나타난다는 가정.');
   if (isSynthetic) {
     L.push('- 이 데이터는 위 가정을 넣어 만든 합성 데이터이므로, 여기의 탐지율·오탐률은 엔진이 정해진 규칙대로 움직이는지 확인하는 용도이며 실제 시험 환경에서의 성능을 나타내지 않는다.');
   } else {

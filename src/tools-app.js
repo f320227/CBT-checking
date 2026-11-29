@@ -62,14 +62,34 @@ async function onAssignment() {
 }
 
 // ---- 2. 응시 파일 정리 ----
+let collected = []; // 고른 파일 [{ name, text }]
+
+/** 지금 입력칸 값(리허설 모드, AI 이름·입력 방식)으로 정리 결과 계산 */
+function currentMerge() {
+  return mergeFiles(collected, config, {
+    rehearsal: $('rehearsal').checked,
+    aiName: $('ai-name').value, inputMethod: $('input-method').value, // AI01… 기록 → ai_library.csv
+  });
+}
+
+/** 파일을 고르면 읽어 두고 결과 표시 */
 async function onCollected() {
   const list = [...$('f-collected').files];
+  collected = [];
+  for (const f of list) collected.push({ name: f.name, text: await f.text() });
+  renderMerge();
+}
+
+/**
+ * 정리 결과 표시. 저장 버튼은 누르는 순간의 입력칸 값으로 다시 계산해서 저장합니다.
+ * (AI 이름을 입력한 뒤 바로 저장 버튼을 눌러도 화면이 다시 그려져 클릭이 사라지지 않도록)
+ */
+function renderMerge() {
   const box = $('merge-out');
   box.replaceChildren();
-  if (!list.length) return;
-  const files = [];
-  for (const f of list) files.push({ name: f.name, text: await f.text() });
-  const { outputs, summary, warnings, synthetic } = mergeFiles(files, config, { rehearsal: $('rehearsal').checked });
+  if (!collected.length) return;
+  const { outputs, summary, warnings, synthetic } = currentMerge();
+  const save = (name) => { const now = currentMerge().outputs; if (now[name]) download(name, now[name]); };
   $('synthetic-badge').hidden = !synthetic;
 
   const s = summary;
@@ -79,14 +99,15 @@ async function onCollected() {
       el('li', {}, `읽은 파일 ${s.files.length}개`),
       el('li', {}, `${$('rehearsal').checked ? '실험처럼 정리한 세션(리허설: P+T)' : '실험(P) 세션'} ${s.experiment_sessions}개 · 조건표 ${s.labels_rows}행`),
       el('li', {}, `기준 그룹(R) 세션 ${s.reference_sessions_used}개 ${Object.entries(s.reference_sessions_by_set).map(([k, v]) => `(세트 ${k}: ${v}개)`).join(' ')}${s.reference_sessions_excluded.length ? ` · 제외 ${s.reference_sessions_excluded.length}개` : ''}`),
-      el('li', {}, `앱 점검용(T) 세션 ${s.app_check_sessions}개 (실험 데이터와 따로 저장)`)),
+      el('li', {}, `앱 점검용(T) 세션 ${s.app_check_sessions}개 (실험 데이터와 따로 저장)`),
+      el('li', {}, `AI 풀이 라이브러리(AI01…) 실행 ${Object.entries(s.ai_library_runs).map(([k, v]) => `세트 ${k} ${v}회`).join(', ') || '없음'} → ai_library.csv`)),
     warnings.length
       ? el('div', { class: 'notices' }, el('strong', {}, `확인할 점 ${warnings.length}건`), el('ul', {}, warnings.map((w) => el('li', {}, w))))
       : el('p', { class: 'muted' }, '확인할 점 없음'),
     el('h3', {}, '만든 파일 (저장 후 data\\private 폴더에 넣으세요)'),
-    el('div', { class: 'row' }, Object.entries(outputs).map(([name, text]) => el('button', { type: 'button', onclick: () => download(name, text) }, name))),
+    el('div', { class: 'row' }, Object.keys(outputs).map((name) => el('button', { type: 'button', onclick: () => save(name) }, name))),
     el('div', { class: 'row', style: 'margin-top:8px' },
-      el('button', { type: 'button', class: 'primary', onclick: () => Object.entries(outputs).forEach(([n, t], i) => setTimeout(() => download(n, t), i * 400)) }, '모두 저장'),
+      el('button', { type: 'button', class: 'primary', onclick: () => Object.keys(currentMerge().outputs).forEach((n, i) => setTimeout(() => save(n), i * 400)) }, '모두 저장'),
       el('span', { class: 'hint' }, '브라우저가 "여러 파일 다운로드"를 물으면 허용을 누르세요.')),
     el('details', {}, el('summary', {}, '읽은 파일 목록'),
       el('ul', {}, s.files.map((f) => el('li', {}, `${f.name} — ${f.kind}, ${f.rows}행`)))),
@@ -99,7 +120,8 @@ async function init() {
   $('f-assign').addEventListener('change', onAssignment);
   $('base-url').addEventListener('change', onAssignment);
   $('f-collected').addEventListener('change', onCollected);
-  $('rehearsal').addEventListener('change', onCollected);
+  $('rehearsal').addEventListener('change', renderMerge);
+  // AI 이름·입력 방식은 화면을 다시 그리지 않음 (저장할 때 그 값을 씀)
   $('btn-template').addEventListener('click', () => download('assignment.csv', toCSV([], ASSIGNMENT_COLUMNS, { bom: true })));
   try {
     const inline = globalThis.__PG_INLINE__;

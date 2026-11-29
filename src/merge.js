@@ -7,6 +7,8 @@
 //   R → 기준 그룹          : reference_responses.csv (+ reference_events.csv, reference_selfreport.csv)
 //                            자기보고가 '도움 받음(yes)'인 R 세션은 기준에서 뺍니다(혼자 푼 세션만 기준).
 //   T → 앱 점검용          : app_check_*.csv (실험 데이터와 섞지 않고 따로)
+//   AI → AI 풀이 라이브러리 : ai_library.csv (팀원이 '카메라 → 휴대폰 AI → 이어폰' 방식으로만 푼 기록,
+//                            실험 데이터·기준 그룹에 섞지 않음, ai_name·input_method는 진행자가 입력)
 //   그 밖의 번호           : 어디에도 넣지 않고 경고
 // 진행자 배정표(assignment.csv: examinee_id, seat_id, order, ai_set)를 함께 넣으면
 // 평가용 조건표 labels.csv(examinee_id, set_id, condition, self_report_help)를 만듭니다.
@@ -17,13 +19,15 @@ import { parseCSV, toCSV } from './csv.js';
 import { RESPONSE_COLUMNS, EVENT_COLUMNS, SELFREPORT_COLUMNS, parseOrder } from './recorder.js';
 
 export const ASSIGNMENT_COLUMNS = ['examinee_id', 'seat_id', 'order', 'ai_set'];
+export const AI_LIBRARY_COLUMNS = ['run_id', 'ai_name', 'input_method', 'set_id', 'item_id', 'ai_answer', 'time_sec'];
 export const LABEL_COLUMNS = ['examinee_id', 'set_id', 'condition', 'self_report_help'];
 export const SYNTHETIC_MARK = '합성 데이터(테스트용)';
 export const REHEARSAL_MARK = '앱 점검용 기록(리허설) - 실험 데이터 아님';
 
-/** 응시자 번호 → 역할 (P 실험, R 기준 그룹, T 앱 점검용, 그 밖은 unknown) */
+/** 응시자 번호 → 역할 (P 실험, R 기준 그룹, T 앱 점검용, AI 라이브러리용, 그 밖은 unknown) */
 export function roleOf(examineeId) {
   const id = String(examineeId || '').trim().toUpperCase();
+  if (/^AI\d+$/.test(id)) return 'ai_library';
   if (/^P\d+$/.test(id)) return 'experiment';
   if (/^R\d+$/.test(id)) return 'reference';
   if (/^T\d+$/.test(id)) return 'app_check';
@@ -98,7 +102,24 @@ export function mergeFiles(files, config = {}, options = {}) {
   for (const kind of ['responses', 'events', 'selfreport']) {
     for (const g of bySession[kind].values()) for (const r of g.rows) if (roleOf(r.examinee_id) === 'unknown') unknownIds.add(r.examinee_id);
   }
-  if (unknownIds.size) warnings.push(`P·R·T로 시작하지 않는 응시자 번호는 어디에도 넣지 않음: ${[...unknownIds].join(', ')}`);
+  if (unknownIds.size) warnings.push(`P·R·T·AI로 시작하지 않는 응시자 번호는 어디에도 넣지 않음: ${[...unknownIds].join(', ')}`);
+
+  // ---- AI 풀이 라이브러리 (AI01, AI02…의 응시 기록 → ai_library.csv) ----
+  //   세션(AI01의 세트 X) 하나 = 실행 1회, run_id = AI01-X, 답이 빈칸인 문항은 뺌
+  const aiName = String(options.aiName || '').trim();
+  const inputMethod = String(options.inputMethod || '').trim();
+  const aiRows = pick('responses', 'ai_library')
+    .filter((r) => String(r.answer).trim() !== '')
+    .map((r) => ({
+      run_id: `${String(r.examinee_id).trim()}-${String(r.set_id).trim()}`, ai_name: aiName, input_method: inputMethod,
+      set_id: r.set_id, item_id: r.item_id, ai_answer: r.answer, time_sec: r.time_sec,
+    }));
+  if (aiRows.length && (!aiName || !inputMethod)) warnings.push('AI 풀이 라이브러리: ai_name 또는 input_method를 입력하지 않아 빈칸으로 저장함');
+  const aiRunsBySet = {};
+  for (const r of aiRows) (aiRunsBySet[r.set_id] = aiRunsBySet[r.set_id] || new Set()).add(r.run_id);
+  for (const [setId, runs] of Object.entries(aiRunsBySet)) {
+    if (runs.size < 3) warnings.push(`AI 풀이 라이브러리 세트 ${setId}: 실행 ${runs.size}회 (세트당 3회 미만)`);
+  }
 
   // 기준 그룹: 자기보고 yes인 세션은 빼고, 자기보고가 없는 세션은 넣되 경고
   const refSelf = new Map(pick('selfreport', 'reference').map((r) => [sessionOf(r), String(r.external_help).trim()]));
@@ -161,6 +182,7 @@ export function mergeFiles(files, config = {}, options = {}) {
   put('app_check_responses.csv', pick('responses', 'app_check'), RESPONSE_COLUMNS);
   put('app_check_events.csv', pick('events', 'app_check'), EVENT_COLUMNS);
   put('app_check_selfreport.csv', pick('selfreport', 'app_check'), SELFREPORT_COLUMNS);
+  put('ai_library.csv', aiRows, AI_LIBRARY_COLUMNS);
 
   // ---- 요약 ----
   const countSessions = (role) => new Set(pick('responses', role).map(sessionOf)).size;
@@ -173,6 +195,7 @@ export function mergeFiles(files, config = {}, options = {}) {
     reference_sessions_by_set: refBySet,
     reference_sessions_excluded: refExcluded,
     app_check_sessions: countSessions('app_check'),
+    ai_library_runs: Object.fromEntries(Object.entries(aiRunsBySet).map(([k, v]) => [k, v.size])),
     labels_rows: labels.length,
   };
   for (const setId of sets) {

@@ -1,55 +1,63 @@
 // =============================================================================
-// 패턴가드(가칭) 이상 탐지 엔진 - 핵심 파일
+// 패턴가드(가칭) 이상 탐지 엔진 - 핵심 파일 (판단 기준 3판)
 // -----------------------------------------------------------------------------
 // - ES 모듈입니다. 브라우저(<script type="module">)와 Node.js 양쪽에서 그대로 동작합니다.
 // - 파일 읽기/쓰기, 경로 처리, 화면(DOM) 조작 기능은 일부러 쓰지 않습니다.
-//   (그런 일은 cli/ 폴더의 스크립트나 CBT 웹 화면 쪽에서 맡습니다.)
-// - 판단은 규칙 3개의 점수 합으로 합니다 (가중치 방식, 규칙 하나만으로는 표시 기준을 넘지 못함).
-//     규칙 1 정답률 역전      (축)   : 쉬운 문항보다 어려운 문항을 유독 잘 맞힘
-//     규칙 2 AI 오답 일치     (축)   : AI가 자주 틀리는 문항에서 AI와 같은 오답을 고름
-//     규칙 3 난이도-시간 역전 (가점) : 어려운 문항을 중간 난이도 문항보다 빨리 맞힘
-// - A(시간 일정함)·B(정답률)·C(바닥 시간)는 참고 값으로만 계산합니다.
-// - 결과 단계는 '확인 필요', '관찰', '정상 범위', '판단 보류' 네 가지뿐이며,
-//   점수는 판정이 아니라 감독관이 다시 확인할 순서를 정하는 데 씁니다.
+// - 판단은 '확인 우선순위 점수' = 해당한 규칙 점수의 합으로 합니다 (가중치 방식).
+//     축   ① 정답률 역전      : 쉬운 문항에 비해 어려운 문항 정답률이 높음
+//     축   ② AI 응답 일치     : AI가 틀리는 문항에서 AI와 같은 오답을 고름
+//     가점 ③ 난이도-시간 역전 : 어려운 문항을 중간 문항보다 빨리 맞힘
+//     가점 A 시간 일정함      : 문항과 무관하게 풀이 시간이 일정함
+//     가점 C 바닥 시간        : 빨리 푼 문항이 하나도 없음
+//     B 정답률은 계산·표시만 하고 점수에 넣지 않습니다.
+// - 점수는 판정이 아니라 감독관이 다시 확인할 순서를 정하는 데 씁니다.
+//   단계는 '확인 필요', '관찰', '정상 범위', '판단 보류' 네 가지뿐입니다.
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-// 1. 기본 설정값
-//    config.json에 값이 없을 때 이 값을 씁니다.
+// 1. 기본 설정값 (config.json에 값이 없을 때 씀)
 // -----------------------------------------------------------------------------
 export const DEFAULT_CONFIG = Object.freeze({
-  k: 2,                          // C(바닥 시간, 참고 값)에 쓰는 '가장 빠른 문항' 개수
+  k: 2,                          // C(바닥 시간)에 쓰는 '가장 빠른 문항' 개수
   min_items: 6,                  // 시간 기록이 유효한 문항이 이보다 적으면 '판단 보류'
   baseline_source: 'reference_file', // 기준 데이터 출처: reference_file | same_round
   min_reference_per_set: 5,      // 세트당 기준 세션이 이보다 적으면 '기준 데이터 부족' 경고
   min_sample_sessions: 8,        // 판단 대상 세션이 이보다 적으면 '표본 부족' 경고
   rules: {
-    weights: { accuracy_inversion: 2, ai_wrong_match: 2, time_inversion: 1 }, // 규칙별 점수
-    display_threshold: 4,        // 점수 합이 이 이상이면 '확인 필요' (규칙 하나의 점수는 이보다 작아야 함)
-    difficulty_split: [0.3, 0.4, 0.3], // 쉬움·중간·어려움 문항 비율 (기준 그룹 정답률 순)
-    percentile_switch_n: 20,     // 기준 세션이 이 수 이상이면 백분위 경계, 미만이면 '기준 그룹 전원' 경계
-    percentile: 0.95,            // 백분위 경계 (상위 5% 바깥이면 해당)
-    ai_wrong_rate_min: 0.5,      // AI 풀이에서 이 비율 이상 틀린 문항을 'AI가 자주 틀리는 문항'으로 봄
-    min_accuracy_gap: 0.34,      // 규칙 1: 어려운 문항 정답률 − 쉬운 문항 정답률이 최소 이만큼은 돼야 해당
-    min_ai_matches: 2,           // 규칙 2: 최소 이 문항 수 이상 같은 오답이어야 해당
-    min_time_inversions: 2,      // 규칙 3: 최소 이 문항 수 이상 역전이어야 해당
+    difficulty_source: 'points', // 난이도: points(배점 2=쉬움·3=중간·4=어려움) | reference(기준 그룹 정답률 3등분)
+    weights: { rule_reversal: 40, rule_ai_match: 40, rule_time_reversal: 15, rule_time_constancy: 15, rule_floor_time: 15 },
+    axis_rules: ['rule_reversal', 'rule_ai_match'], // 축 규칙 (나머지는 가점 규칙)
+    stage_cuts: { observe: 30, check: 50 },          // 30점 이상 '관찰', 50점 이상 '확인 필요'
+    threshold_method: 'quantile', // 기준값 방식: quantile(분위수, 기본) | range(최댓값·최솟값) | mad(중앙값 ∓ 배수×MAD)
+    quantile_high: 0.8,          // 높을수록 의심하는 규칙의 경계 (80분위)
+    quantile_low: 0.2,           // 낮을수록 의심하는 규칙의 경계 (20분위)
+    mad_multiplier: 2,           // threshold_method가 mad일 때만 사용
+    mad_scale: 1.4826,
+    reversal_min_value: 0,       // ① 정답률 역전: 값이 이보다 커야(실제 역전) 해당
+    ai_min_wrong_items: 2,       // ② AI 오답 문항이 이보다 적으면 '계산 불가'
+    ai_min_matches: 2,           // ② 일치 문항 수가 이 이상이어야 해당
+    ai_min_runs_per_set: 3,      // ② 라이브러리 실행 횟수가 세트당 이보다 적으면 경고
   },
 });
 
-/** 규칙 정보: 이름, 역할(축/가점), 사유 문구 */
+/**
+ * 규칙 정보
+ * - direction: high(값이 클수록 의심, 높은 분위 경계) / low(값이 작을수록 의심, 낮은 분위 경계)
+ */
 export const RULE_INFO = Object.freeze({
-  accuracy_inversion: { name: '정답률 역전', role: '축', reason: '쉬운 문항보다 어려운 문항을 유독 잘 맞힘' },
-  ai_wrong_match: { name: 'AI 오답 일치', role: '축', reason: 'AI가 자주 틀리는 문항에서 AI와 같은 오답을 고름' },
-  time_inversion: { name: '난이도-시간 역전', role: '가점', reason: '어려운 문항을 중간 난이도 문항보다 빨리 맞힘' },
+  rule_reversal: { name: '정답률 역전', short: '①', direction: 'high', reason: '쉬운 문항에 비해 어려운 문항 정답률이 높음' },
+  rule_ai_match: { name: 'AI 응답 일치', short: '②', direction: 'high', reason: 'AI가 틀리는 문항에서 AI와 같은 오답을 고름' },
+  rule_time_reversal: { name: '난이도-시간 역전', short: '③', direction: 'low', reason: '어려운 문항을 중간 문항보다 빨리 맞힘' },
+  rule_time_constancy: { name: '시간 일정함', short: 'A', direction: 'low', reason: '문항과 무관하게 풀이 시간이 일정함' },
+  rule_floor_time: { name: '바닥 시간', short: 'C', direction: 'high', reason: '빨리 푼 문항이 하나도 없음' },
 });
-export const RULES = ['accuracy_inversion', 'ai_wrong_match', 'time_inversion'];
+export const RULES = ['rule_reversal', 'rule_ai_match', 'rule_time_reversal', 'rule_time_constancy', 'rule_floor_time'];
 
-// 지표별 정보: 이름, 의심 방향, 사유 문구, 표시할 소수 자릿수, 단위
-// A·B·C는 참고 값 (판정에 쓰지 않음)
+// A·B·C 표시 정보 (A·C는 규칙으로도 쓰고, B는 표시만)
 export const METRIC_INFO = Object.freeze({
-  A: { name: '시간 일정함', direction: 'below', reason: '문항과 무관하게 풀이 시간이 일정함', digits: 3, unit: '' },
-  B: { name: '정답률', direction: 'above', reason: '정답률이 높음', digits: 3, unit: '' },
-  C: { name: '바닥 시간', direction: 'above', reason: '빨리 푼 문항이 하나도 없음', digits: 1, unit: '초' },
+  A: { name: '시간 일정함', digits: 3, unit: '' },
+  B: { name: '정답률', digits: 3, unit: '' },
+  C: { name: '바닥 시간', digits: 1, unit: '초' },
 });
 
 export const METRICS = ['A', 'B', 'C'];
@@ -59,29 +67,55 @@ export const FLAG_HIT = '해당';
 export const FLAG_NO_HIT = '비해당';
 export const FLAG_UNAVAILABLE = '계산 불가';
 
-// 기준값 정하는 방식(영문 코드 → 한국어 표시)
+// 기준값 방식(영문 코드 → 한국어 표시)
 const METHOD_TEXT = {
-  all: '기준 그룹 전원 경계',
-  percentile: '기준 그룹 백분위 경계',
+  quantile: '기준 그룹 분위수',
+  range: '기준 그룹 최댓값·최솟값',
+  mad: '기준 그룹 중앙값 ∓ MAD',
   none: '기준 데이터 없음',
 };
 
 // 상단 공지(notices)로 올릴 경고 종류
 const NOTICE_TYPES = new Set([
   'reference_insufficient', 'reference_missing_set', 'sample_insufficient',
-  'ai_library_missing', 'ai_error_items_none', 'weights_invalid',
+  'ai_library_missing', 'ai_wrong_items_few', 'ai_runs_few', 'difficulty_missing',
 ]);
 
 // -----------------------------------------------------------------------------
 // 2. 작은 도우미 함수들
 // -----------------------------------------------------------------------------
 
-/** 설정값 합치기: 사용자가 준 값이 없으면 기본값을 씁니다. (rules·weights는 한 단계 안쪽까지 합침) */
+/** 설정값 합치기: 사용자가 준 값이 없으면 기본값을 씁니다. (rules 안의 weights·stage_cuts까지 합침) */
 export function resolveConfig(config) {
   const c = config || {};
-  const rules = { ...DEFAULT_CONFIG.rules, ...(c.rules || {}) };
-  rules.weights = { ...DEFAULT_CONFIG.rules.weights, ...((c.rules && c.rules.weights) || {}) };
+  const cr = c.rules || {};
+  const rules = { ...DEFAULT_CONFIG.rules, ...cr };
+  rules.weights = { ...DEFAULT_CONFIG.rules.weights, ...(cr.weights || {}) };
+  rules.stage_cuts = { ...DEFAULT_CONFIG.rules.stage_cuts, ...(cr.stage_cuts || {}) };
   return { ...DEFAULT_CONFIG, ...c, rules };
+}
+
+/**
+ * [내보내는 함수] 점수 설정 검사 — 어기면 오류를 던져 엔진 실행을 멈춥니다.
+ * - 어떤 규칙 점수도 '확인 필요' 기준 미만이어야 함 (규칙 하나로 확인 필요 불가)
+ * - 가점 규칙 점수의 합도 '확인 필요' 기준 미만이어야 함 (축 규칙 없이 확인 필요 불가)
+ */
+export function validateConfig(config) {
+  const cfg = resolveConfig(config);
+  const { weights, stage_cuts: cuts, axis_rules: axis } = cfg.rules;
+  const errors = [];
+  for (const r of RULES) {
+    const w = weights[r];
+    if (!(typeof w === 'number' && Number.isFinite(w) && w >= 0)) errors.push(`${RULE_INFO[r].name} 점수가 0 이상의 숫자가 아님 (${w})`);
+    else if (w >= cuts.check) errors.push(`${RULE_INFO[r].name} 점수 ${w}가 '확인 필요' 기준 ${cuts.check} 이상 (규칙 하나로 확인 필요가 됨)`);
+  }
+  const bonusSum = RULES.filter((r) => !axis.includes(r)).reduce((sum, r) => sum + (weights[r] || 0), 0);
+  if (bonusSum >= cuts.check) errors.push(`가점 규칙 점수 합 ${bonusSum}이 '확인 필요' 기준 ${cuts.check} 이상 (축 규칙 없이 확인 필요가 됨)`);
+  if (!(cuts.observe < cuts.check)) errors.push(`'관찰' 기준 ${cuts.observe}가 '확인 필요' 기준 ${cuts.check}보다 작아야 함`);
+  if (!['points', 'reference'].includes(cfg.rules.difficulty_source)) errors.push(`difficulty_source는 points 또는 reference (${cfg.rules.difficulty_source})`);
+  if (!['quantile', 'range', 'mad'].includes(cfg.rules.threshold_method)) errors.push(`threshold_method는 quantile, range, mad 중 하나 (${cfg.rules.threshold_method})`);
+  if (errors.length) throw new Error(`점수 설정 오류로 엔진을 멈춥니다: ${errors.join(' / ')}`);
+  return cfg;
 }
 
 /** 값 → 앞뒤 공백을 지운 문자열 (null/undefined는 빈 문자열) */
@@ -308,79 +342,83 @@ export function computeMetrics(records, answerKey, config) {
 }
 
 // -----------------------------------------------------------------------------
-// 5. 문항 난이도와 AI 풀이 정보 (기준 그룹·AI 풀이 라이브러리로만 정함)
+// 5. 문항 난이도와 AI 오답 문항
 // -----------------------------------------------------------------------------
 
-/** 분위수(가장 가까운 순위 방식). p=0.95 → 작은 쪽부터 95% 위치의 값 */
-function quantile(values, p) {
-  const s = values.slice().sort((a, b) => a - b);
-  const idx = Math.min(s.length - 1, Math.max(0, Math.ceil(p * s.length) - 1));
-  return s[idx];
+/**
+ * [내보내는 함수] 분위수 (선형 보간, 엑셀 PERCENTILE.INC·R 기본값과 같은 방식)
+ * 값을 작은 순서로 x[0..n-1] 정렬, 위치 h = (n−1)×p, 아래 칸 j = h의 정수 부분
+ * 분위수 = x[j] + (h − j) × (x[j+1] − x[j])
+ * 예) [0, 0.1, 0.2, 0.5, 1.0], p=0.8 → h=3.2 → 0.5 + 0.2×(1.0−0.5) = 0.6
+ */
+export function quantile(values, p) {
+  const x = values.slice().sort((a, b) => a - b);
+  if (x.length === 0) return null;
+  const h = (x.length - 1) * p;
+  const j = Math.floor(h);
+  return j + 1 < x.length ? x[j] + (h - j) * (x[j + 1] - x[j]) : x[j];
 }
 
 /**
- * 문항 난이도: 기준 그룹(혼자 푼 사람)의 문항별 정답률이 높을수록 쉬움.
- * 정답률이 같으면 기준 그룹 풀이 시간 중앙값이 짧을수록 쉬움, 그래도 같으면 정답표 순서.
- * 쉬움·중간·어려움 개수는 config.rules.difficulty_split 비율로 나눔 (10문항 → 3·4·3).
+ * 난이도 나누기
+ * - points: 문항 배점 2점 = 쉬움, 3점 = 중간, 4점 = 어려움 (items.json의 points)
+ * - reference: 기준 그룹 문항별 정답률이 높은 순으로 3등분 (같으면 기준 그룹 풀이 시간이 짧은 순)
  */
-function itemDifficulty(refMetrics, keyItemIds, cfg) {
+function itemDifficulty(refMetrics, keyItemIds, cfg, pointsOf) {
   const table = keyItemIds.map((itemId, order) => {
     const rows = refMetrics.map((m) => m.items.find((it) => it.item_id === itemId)).filter(Boolean);
     const times = rows.map((it) => it.time).filter((t) => t !== null);
     return {
-      item_id: itemId,
-      order,
-      n: rows.length,
-      correct_rate: rows.length ? rows.filter((it) => it.correct).length / rows.length : null,
-      median_time: times.length ? median(times) : null,
+      item_id: itemId, order, points: pointsOf[itemId] ?? null,
+      ref_correct_rate: rows.length ? rows.filter((it) => it.correct).length / rows.length : null,
+      ref_median_time: times.length ? median(times) : null,
     };
   });
-  const sorted = table.slice().sort((a, b) =>
-    (b.correct_rate ?? -1) - (a.correct_rate ?? -1)
-    || (a.median_time ?? Infinity) - (b.median_time ?? Infinity)
-    || a.order - b.order);
-  const [pe, , ph] = cfg.rules.difficulty_split;
-  const n = sorted.length;
-  const nEasy = Math.max(1, Math.round(n * pe));
-  const nHard = Math.max(1, Math.round(n * ph));
   const level = {};
-  sorted.forEach((row, i) => { level[row.item_id] = i < nEasy ? 'easy' : (i >= n - nHard ? 'hard' : 'mid'); });
-  return {
-    easy: sorted.filter((r) => level[r.item_id] === 'easy').map((r) => r.item_id),
-    mid: sorted.filter((r) => level[r.item_id] === 'mid').map((r) => r.item_id),
-    hard: sorted.filter((r) => level[r.item_id] === 'hard').map((r) => r.item_id),
-    table: table.map((r) => ({ ...r, level: level[r.item_id] })),
-  };
+  if (cfg.rules.difficulty_source === 'points') {
+    for (const r of table) level[r.item_id] = r.points === 2 ? 'easy' : r.points === 3 ? 'mid' : r.points === 4 ? 'hard' : null;
+  } else {
+    const sorted = table.slice().sort((a, b) => (b.ref_correct_rate ?? -1) - (a.ref_correct_rate ?? -1)
+      || (a.ref_median_time ?? Infinity) - (b.ref_median_time ?? Infinity) || a.order - b.order);
+    const n = sorted.length;
+    const nEasy = Math.round(n / 3);
+    const nHard = Math.round(n / 3);
+    sorted.forEach((r, i) => { level[r.item_id] = i < nEasy ? 'easy' : (i >= n - nHard ? 'hard' : 'mid'); });
+  }
+  const ids = (lv) => table.filter((r) => level[r.item_id] === lv).map((r) => r.item_id);
+  return { source: cfg.rules.difficulty_source, easy: ids('easy'), mid: ids('mid'), hard: ids('hard'), table: table.map((r) => ({ ...r, level: level[r.item_id] })) };
 }
 
 /**
- * AI 풀이 라이브러리 → 세트별 문항 정보 { 세트: { 문항: { runs, wrong_rate, top_wrong:[답] } } }
- * top_wrong: AI가 가장 많이 고른 오답 (공동 1위면 모두)
+ * AI 풀이 라이브러리 요약 → 세트별 { runs: 실행 횟수, items: { 문항: { n, mode:[답], correct, ai_wrong } } }
+ * - 최빈값(가장 많이 나온 답)이 오답이면 'AI 오답 문항'
+ * - 최빈값이 정답과 동점이면 AI 오답 문항으로 보지 않음 (보수적)
+ * - 오답끼리 동점이면 그 오답들을 모두 'AI 오답'으로 인정
  */
 function summarizeAiLibrary(aiLibrary, keyMap) {
   const out = {};
   if (!Array.isArray(aiLibrary)) return out;
   const acc = new Map();
+  const runs = {};
   for (const raw of aiLibrary) {
     const setId = toText(raw.set_id);
     const itemId = toText(raw.item_id);
     const ans = toNumberOrNull(raw.ai_answer);
     const key = keyMap.get(setId);
     if (!key || !key.has(itemId) || ans === null) continue;
+    (runs[setId] = runs[setId] || new Set()).add(toText(raw.run_id) || `행${acc.size}`);
     const k = `${setId}|${itemId}`;
-    if (!acc.has(k)) acc.set(k, { setId, itemId, runs: 0, wrong: new Map() });
+    if (!acc.has(k)) acc.set(k, { setId, itemId, n: 0, counts: new Map() });
     const a = acc.get(k);
-    a.runs += 1;
-    if (ans !== key.get(itemId)) a.wrong.set(ans, (a.wrong.get(ans) || 0) + 1);
+    a.n += 1;
+    a.counts.set(ans, (a.counts.get(ans) || 0) + 1);
   }
   for (const a of acc.values()) {
-    const nWrong = [...a.wrong.values()].reduce((x, y) => x + y, 0);
-    const max = nWrong ? Math.max(...a.wrong.values()) : 0;
-    (out[a.setId] = out[a.setId] || {})[a.itemId] = {
-      runs: a.runs,
-      wrong_rate: nWrong / a.runs,
-      top_wrong: nWrong ? [...a.wrong.entries()].filter(([, c]) => c === max).map(([ans]) => ans) : [],
-    };
+    const correct = keyMap.get(a.setId).get(a.itemId);
+    const max = Math.max(...a.counts.values());
+    const mode = [...a.counts.entries()].filter(([, c]) => c === max).map(([ans]) => ans);
+    const set = (out[a.setId] = out[a.setId] || { runs: runs[a.setId].size, items: {} });
+    set.items[a.itemId] = { n: a.n, mode, correct, ai_wrong: !mode.includes(correct), ai_answers: mode.filter((x) => x !== correct) };
   }
   return out;
 }
@@ -389,143 +427,152 @@ function summarizeAiLibrary(aiLibrary, keyMap) {
 // 6. 규칙 값 계산 (세션 하나)
 // -----------------------------------------------------------------------------
 
+const avg = (arr) => (arr.length ? arr.reduce((x, y) => x + y, 0) / arr.length : null);
+
 /**
- * 규칙 3개의 값을 계산합니다. 값을 계산할 수 없으면 value = null과 이유(note).
+ * [내보내는 함수] 규칙 5개의 값. 계산할 수 없으면 value = null과 이유(note)
  * @param m          computeMetrics의 세션 결과
- * @param difficulty itemDifficulty 결과
- * @param aiErrorItems [{ item_id, top_wrong:[답], wrong_rate }]  AI가 자주 틀리는 문항
+ * @param difficulty 난이도 (easy·mid·hard 문항 목록)
+ * @param aiItems    AI 오답 문항 [{ item_id, ai_answers:[답] }] 또는 null(라이브러리 없음)
  */
-export function ruleValues(m, difficulty, aiErrorItems) {
+export function ruleValues(m, difficulty, aiItems, cfg = DEFAULT_CONFIG) {
+  const c = resolveConfig(cfg);
   const byId = new Map((m.items || []).map((it) => [it.item_id, it]));
   const pick = (ids) => ids.map((id) => byId.get(id)).filter(Boolean);
-
-  // 규칙 1: 정답률 역전 = 어려운 문항 정답률 − 쉬운 문항 정답률
   const easy = pick(difficulty.easy);
+  const mid = pick(difficulty.mid);
   const hard = pick(difficulty.hard);
-  const r1 = { value: null, easy: { correct: easy.filter((x) => x.correct).length, total: easy.length }, hard: { correct: hard.filter((x) => x.correct).length, total: hard.length } };
-  if (easy.length >= 2 && hard.length >= 2) r1.value = r1.hard.correct / r1.hard.total - r1.easy.correct / r1.easy.total;
-  else r1.note = '쉬운·어려운 문항 기록이 각각 2개 이상 필요';
 
-  // 규칙 2: AI 오답 일치 = AI가 자주 틀리는 문항 중 AI와 같은 오답을 고른 문항 수
-  const r2 = { value: null, candidates: aiErrorItems ? aiErrorItems.length : 0, matched: [] };
-  if (!aiErrorItems) r2.note = 'AI 풀이 라이브러리 없음';
-  else if (aiErrorItems.length === 0) r2.note = 'AI가 자주 틀리는 문항 없음';
+  // ① 정답률 역전 = 어려운 문항 정답률 − 쉬운 문항 정답률
+  const r1 = { value: null, easy: { correct: easy.filter((x) => x.correct).length, total: easy.length }, hard: { correct: hard.filter((x) => x.correct).length, total: hard.length } };
+  if (easy.length && hard.length) r1.value = r1.hard.correct / r1.hard.total - r1.easy.correct / r1.easy.total;
+  else r1.note = easy.length ? '어려운 문항 기록 없음' : '쉬운 문항 기록 없음';
+
+  // ② AI 응답 일치 = AI 오답 문항 중 AI와 같은 오답을 고른 문항 수 ÷ AI 오답 문항 수
+  const r2 = { value: null, matched: [], total: aiItems ? aiItems.length : 0 };
+  if (!aiItems) r2.note = '라이브러리 없음(0점 처리)';
+  else if (aiItems.length < c.rules.ai_min_wrong_items) r2.note = `AI 오답 문항 ${aiItems.length}개 (${c.rules.ai_min_wrong_items}개 미만, 0점 처리)`;
   else {
-    for (const ai of aiErrorItems) {
+    for (const ai of aiItems) {
       const it = byId.get(ai.item_id);
-      if (it && it.answer !== null && !it.correct && ai.top_wrong.includes(it.answer)) r2.matched.push(ai.item_id);
+      if (it && it.answer !== null && !it.correct && ai.ai_answers.includes(it.answer)) r2.matched.push(ai.item_id);
     }
-    r2.value = r2.matched.length;
+    r2.value = r2.matched.length / aiItems.length;
   }
 
-  // 규칙 3: 난이도-시간 역전 = 맞힌 어려운 문항 중 '내 중간 난이도 문항 시간 중앙값'보다 빨리 푼 문항 수
-  const midTimes = pick(difficulty.mid).map((x) => x.time).filter((t) => t !== null);
-  const hardCorrect = hard.filter((x) => x.correct && x.time !== null);
-  const r3 = { value: null, hard_correct: hardCorrect.length, mid_median: midTimes.length ? median(midTimes) : null, faster: [] };
-  if (midTimes.length >= 2) {
-    r3.faster = hardCorrect.filter((x) => x.time < r3.mid_median).map((x) => x.item_id);
-    r3.value = r3.faster.length;
-  } else r3.note = '시간 기록이 유효한 중간 난이도 문항이 2개 이상 필요';
+  // ③ 난이도-시간 역전 = 맞힌 어려운 문항의 평균 시간 ÷ 맞힌 중간 문항의 평균 시간
+  const hardT = hard.filter((x) => x.correct && x.time !== null).map((x) => x.time);
+  const midT = mid.filter((x) => x.correct && x.time !== null).map((x) => x.time);
+  const r3 = { value: null, hard_mean: avg(hardT), mid_mean: avg(midT), hard_n: hardT.length, mid_n: midT.length };
+  if (hardT.length && midT.length) r3.value = r3.hard_mean / r3.mid_mean;
+  else r3.note = hardT.length ? '맞힌 중간 문항(시간 유효) 없음' : '맞힌 어려운 문항(시간 유효) 없음';
 
-  return { accuracy_inversion: r1, ai_wrong_match: r2, time_inversion: r3 };
+  // A 시간 일정함, C 바닥 시간 (기존 계산 그대로)
+  const rA = { value: m.A, note: m.A === null ? '시간 기록이 유효한 문항 2개 미만' : undefined };
+  const rC = { value: m.C, note: m.C === null ? `시간 기록이 유효한 문항 ${c.k}개 미만` : undefined };
+
+  return { rule_reversal: r1, rule_ai_match: r2, rule_time_reversal: r3, rule_time_constancy: rA, rule_floor_time: rC };
 }
 
 // -----------------------------------------------------------------------------
-// 7. 기준값 (규칙별 경계) 계산
+// 7. 기준값 (규칙별 경계) — 기준 그룹(R)의 같은 세트 세션으로만 계산
 // -----------------------------------------------------------------------------
 
-/**
- * 기준 그룹 값으로 규칙 경계 정하기 (값이 클수록 의심 방향)
- * - 기준 세션 < percentile_switch_n(20): 기준 그룹 전원 경계 (최댓값보다 커야 해당)
- * - 기준 세션 ≥ 20: 백분위 경계 (95% 위치 값보다 커야 해당)
- */
-function boundaryOf(values, cfg) {
+/** 기준 그룹 값 → 경계. high 규칙은 위쪽, low 규칙은 아래쪽 경계 */
+function boundaryOf(values, direction, cfg) {
   const v = values.filter((x) => x !== null && Number.isFinite(x));
+  const method = cfg.rules.threshold_method;
   if (v.length === 0) return { value: null, method: 'none', method_text: METHOD_TEXT.none, n: 0 };
-  if (v.length < cfg.rules.percentile_switch_n) return { value: Math.max(...v), method: 'all', method_text: METHOD_TEXT.all, n: v.length };
-  return { value: quantile(v, cfg.rules.percentile), method: 'percentile', method_text: `${METHOD_TEXT.percentile}(${Math.round(cfg.rules.percentile * 100)}%)`, n: v.length };
+  let value;
+  let text;
+  if (method === 'range') {
+    value = direction === 'high' ? Math.max(...v) : Math.min(...v);
+    text = `${METHOD_TEXT.range} (${direction === 'high' ? '최댓값' : '최솟값'})`;
+  } else if (method === 'mad') {
+    const med = median(v);
+    const mad = median(v.map((x) => Math.abs(x - med)));
+    const w = cfg.rules.mad_multiplier * cfg.rules.mad_scale * mad;
+    value = direction === 'high' ? med + w : med - w;
+    text = METHOD_TEXT.mad;
+  } else {
+    const p = direction === 'high' ? cfg.rules.quantile_high : cfg.rules.quantile_low;
+    value = quantile(v, p);
+    text = `${METHOD_TEXT.quantile} ${Math.round(p * 100)}분위`;
+  }
+  return { value, method, method_text: text, n: v.length };
 }
 
-/**
- * 같은 세트의 기준 세션들로 난이도·AI 문항·규칙 경계를 만듭니다.
- * (reference_file 모드와 same_round 모드가 함께 쓰는 공통 함수)
- */
-function thresholdsForGroup(refMetrics, setId, keyItemIds, aiSet, cfg, extra = {}) {
+/** 같은 세트의 기준 세션으로 난이도·AI 오답 문항·규칙 경계 만들기 (reference_file·same_round 공통) */
+function thresholdsForGroup(refMetrics, setId, keyItemIds, pointsOf, aiSet, cfg, extra = {}) {
   const warnings = [];
   const warn = (type, metric, message) => warnings.push({
     source: 'thresholds', type, session_id: extra.session_id || '', examinee_id: '',
     set_id: setId, item_id: '', metric: metric || '', message: `세트 ${setId}: ${message}`,
   });
 
-  const difficulty = itemDifficulty(refMetrics, keyItemIds, cfg);
-  const aiItems = aiSet === undefined ? null : Object.entries(aiSet || {}).map(([item_id, v]) => ({ item_id, ...v }));
-  const aiErrorItems = aiItems === null ? null : aiItems.filter((x) => x.wrong_rate >= cfg.rules.ai_wrong_rate_min && x.top_wrong.length > 0);
-  if (aiItems === null) warn('ai_library_missing', 'ai_wrong_match', 'AI 풀이 라이브러리가 없어 규칙 2(AI 오답 일치)를 계산할 수 없음');
-  else if (aiErrorItems.length === 0) warn('ai_error_items_none', 'ai_wrong_match', `AI가 자주 틀리는 문항(오답률 ${Math.round(cfg.rules.ai_wrong_rate_min * 100)}% 이상)이 없어 규칙 2를 계산할 수 없음`);
+  const difficulty = itemDifficulty(refMetrics, keyItemIds, cfg, pointsOf);
+  if (!difficulty.easy.length || !difficulty.hard.length) {
+    warn('difficulty_missing', 'rule_reversal', `${difficulty.easy.length ? '어려운' : '쉬운'} 문항이 없어 정답률 역전·난이도-시간 역전을 계산할 수 없음 (난이도 기준: ${cfg.rules.difficulty_source === 'points' ? '배점 2·3·4점' : '기준 그룹 정답률'})`);
+  }
 
-  const refValues = refMetrics.map((m) => ruleValues(m, difficulty, aiErrorItems));
+  let aiItems = null;
+  if (aiSet === undefined) warn('ai_library_missing', 'rule_ai_match', 'AI 풀이 라이브러리 없음 → AI 응답 일치 0점 처리');
+  else {
+    aiItems = Object.entries(aiSet.items || {}).filter(([, v]) => v.ai_wrong).map(([item_id, v]) => ({ item_id, ai_answers: v.ai_answers, mode: v.mode, n: v.n }));
+    if ((aiSet.runs || 0) < cfg.rules.ai_min_runs_per_set) warn('ai_runs_few', 'rule_ai_match', `AI 풀이 라이브러리 실행 횟수 ${aiSet.runs || 0}회 (세트당 ${cfg.rules.ai_min_runs_per_set}회 미만)`);
+    if (aiItems.length < cfg.rules.ai_min_wrong_items) warn('ai_wrong_items_few', 'rule_ai_match', `AI 오답 문항 ${aiItems.length}개 (${cfg.rules.ai_min_wrong_items}개 미만) → AI 응답 일치 0점 처리`);
+  }
+
+  const refValues = refMetrics.map((m) => ruleValues(m, difficulty, aiItems, cfg));
   const rules = {};
-  for (const r of RULES) rules[r] = boundaryOf(refValues.map((v) => v[r].value), cfg);
+  for (const r of RULES) rules[r] = boundaryOf(refValues.map((v) => v[r].value), RULE_INFO[r].direction, cfg);
 
   if (refMetrics.length < cfg.min_reference_per_set) {
     warn('reference_insufficient', '', `기준 데이터 부족 (기준 세션 ${refMetrics.length}개 < ${cfg.min_reference_per_set}개)`);
   }
-  const entry = {
-    set_id: setId,
-    n_reference_sessions: refMetrics.length,
-    difficulty,
-    ai_error_items: aiErrorItems,
-    rules,
-  };
+  const entry = { set_id: setId, n_reference_sessions: refMetrics.length, difficulty, ai_wrong_items: aiItems, ai_runs: aiSet ? aiSet.runs : 0, rules };
   if (extra.session_id) entry.excluded_session_id = extra.session_id;
   return { entry, warnings };
 }
 
-/** 계산에 쓴 설정값 (thresholds 객체에 함께 기록) */
+/** 계산에 쓴 설정값 (thresholds 객체에 함께 기록, evaluate가 그대로 사용) */
 function configUsed(cfg) {
   return { k: cfg.k, min_items: cfg.min_items, min_reference_per_set: cfg.min_reference_per_set, rules: cfg.rules };
 }
 
-/** 가중치 확인: 어느 규칙도 혼자서는 표시 기준을 넘지 못해야 함 */
-function checkWeights(cfg) {
-  const bad = RULES.filter((r) => cfg.rules.weights[r] >= cfg.rules.display_threshold);
-  return bad.length ? [{
-    source: 'thresholds', type: 'weights_invalid', session_id: '', examinee_id: '', set_id: '', item_id: '', metric: '',
-    message: `가중치 설정 확인 필요: ${bad.map((r) => RULE_INFO[r].name).join(', ')}의 점수가 표시 기준(${cfg.rules.display_threshold}) 이상이라 혼자서도 표시 기준을 넘음`,
-  }] : [];
+/** 문항 배점표: items.json 행 → { 문항: 배점 } */
+function pointsMap(items) {
+  const out = {};
+  for (const it of items || []) out[toText(it.item_id)] = toNumberOrNull(it.points);
+  return out;
 }
 
 /**
- * [내보내는 함수] 기준 데이터로 세트별 기준(난이도·AI 문항·규칙 경계)을 만듭니다.
- * @param referenceRecords 기준 데이터 (reference_file: 기준 그룹 기록 / same_round: 이번 회차 기록)
- * @param answerKey 정답표
- * @param config 설정값
- * @param options { excludeSessionId, aiLibrary }
+ * [내보내는 함수] 기준 그룹 기록으로 세트별 기준(난이도·AI 오답 문항·규칙 경계)을 만듭니다.
+ * @param options { excludeSessionId, aiLibrary, items(문항 배점) }
  */
 export function buildThresholds(referenceRecords, answerKey, config, options = {}) {
-  const cfg = resolveConfig(config);
+  const cfg = validateConfig(config);
   const keyMap = buildKeyMap(answerKey);
   let refMetrics = computeMetrics(referenceRecords, answerKey, cfg);
   if (options.excludeSessionId) refMetrics = refMetrics.filter((m) => m.session_id !== options.excludeSessionId);
   const aiInfo = Array.isArray(options.aiLibrary) && options.aiLibrary.length ? summarizeAiLibrary(options.aiLibrary, keyMap) : null;
+  const pointsOf = pointsMap(options.items);
 
   const warnings = [];
   for (const m of refMetrics) for (const w of m.warnings) warnings.push({ ...w, source: 'reference' });
-
   const bySet = {};
   for (const setId of [...new Set(refMetrics.map((m) => m.set_id))].sort()) {
     const keyIds = [...(keyMap.get(setId) || new Map()).keys()];
-    const { entry, warnings: w } = thresholdsForGroup(refMetrics.filter((m) => m.set_id === setId), setId, keyIds,
-      aiInfo === null ? undefined : (aiInfo[setId] || {}), cfg,
+    const { entry, warnings: w } = thresholdsForGroup(refMetrics.filter((m) => m.set_id === setId), setId, keyIds, pointsOf,
+      aiInfo === null ? undefined : (aiInfo[setId] || { runs: 0, items: {} }), cfg,
       options.excludeSessionId ? { session_id: options.excludeSessionId } : {});
     bySet[setId] = entry;
     warnings.push(...w);
   }
-  warnings.push(...checkWeights(cfg));
   return { baseline_source: cfg.baseline_source, computed_at: new Date().toISOString(), config_used: configUsed(cfg), by_set: bySet, warnings };
 }
 
-/** 세션 하나에 적용할 기준 찾기: same_round는 세션별, reference_file은 세트별 */
 function pickThreshold(thresholds, metrics) {
   if (!thresholds) return null;
   if (thresholds.by_session && thresholds.by_session[metrics.session_id]) return thresholds.by_session[metrics.session_id];
@@ -534,37 +581,52 @@ function pickThreshold(thresholds, metrics) {
 }
 
 // -----------------------------------------------------------------------------
-// 8. 판정 (점수 합)과 사유
+// 8. 판정: 규칙별 해당 여부 → 확인 우선순위 점수 → 단계
 // -----------------------------------------------------------------------------
 
-const pct = (x) => `${Math.round(x * 100)}%`;
-const signed = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(2)}`;
-
-/** 규칙마다 '해당' 조건 (경계보다 크고, 최소값 이상) */
-function ruleHit(rule, value, boundary, cfg) {
-  if (value === null || boundary === null) return null;
-  if (rule === 'accuracy_inversion') return value > boundary && value >= cfg.rules.min_accuracy_gap;
-  if (rule === 'ai_wrong_match') return value > boundary && value >= cfg.rules.min_ai_matches;
-  return value > boundary && value >= cfg.rules.min_time_inversions;
+/**
+ * 규칙 '해당' 조건 (분위수 기본 기준)
+ * ① 값 ≥ 80분위 그리고 값 > reversal_min_value(0)   ② 일치 2문항 이상 그리고 값 > 80분위
+ * ③·A 값 ≤ 20분위                                    C 값 ≥ 80분위
+ * range·mad 방식을 고르면 경계를 넘어야(초과·미만) 해당
+ */
+function ruleHit(rule, v, b, cfg) {
+  if (v.value === null || v.value === undefined || b.value === null) return null;
+  const strict = cfg.rules.threshold_method !== 'quantile';
+  const above = (x, t) => (strict ? x > t : x >= t);
+  const below = (x, t) => (strict ? x < t : x <= t);
+  if (rule === 'rule_reversal') return above(v.value, b.value) && v.value > cfg.rules.reversal_min_value;
+  if (rule === 'rule_ai_match') return v.matched.length >= cfg.rules.ai_min_matches && v.value > b.value;
+  if (RULE_INFO[rule].direction === 'low') return below(v.value, b.value);
+  return above(v.value, b.value);
 }
 
-/** 규칙 값 → 사람이 읽는 문장 */
+const f2 = (x) => (x === null || x === undefined ? '-' : Number(x).toFixed(2));
+
+/** 규칙 값 → 사람이 읽는 문장 (값, 기준) */
 function ruleText(rule, v, b) {
-  if (rule === 'accuracy_inversion') {
-    return `쉬운 문항 ${v.easy.correct}/${v.easy.total} 맞힘, 어려운 문항 ${v.hard.correct}/${v.hard.total} 맞힘 (차이 ${signed(v.value)}, 기준 그룹 경계 ${signed(b.value)})`;
-  }
-  if (rule === 'ai_wrong_match') {
-    return `AI가 자주 틀리는 문항 ${v.candidates}개 중 ${v.value}개에서 AI와 같은 오답 (${v.matched.join(', ') || '-'}, 기준 그룹 경계 ${b.value}개)`;
-  }
-  return `맞힌 어려운 문항 ${v.hard_correct}개 중 ${v.value}개를 중간 난이도 문항(중앙 ${v.mid_median.toFixed(1)}초)보다 빨리 풂 (${v.faster.join(', ') || '-'}, 기준 그룹 경계 ${b.value}개)`;
+  if (v.value === null || v.value === undefined) return v.note || '계산 불가';
+  const bt = b.value === null ? '기준 없음' : `기준 ${f2(b.value)}`;
+  if (rule === 'rule_reversal') return `쉬운 문항 ${v.easy.correct}/${v.easy.total}, 어려운 문항 ${v.hard.correct}/${v.hard.total} 맞힘 (값 ${f2(v.value)}, ${bt})`;
+  if (rule === 'rule_ai_match') return `AI 오답 문항 ${v.total}개 중 ${v.matched.length}개에서 AI와 같은 오답 (${v.matched.length}/${v.total} 문항, ${bt})`;
+  if (rule === 'rule_time_reversal') return `맞힌 어려운 문항 평균 ${v.hard_mean.toFixed(1)}초 ÷ 맞힌 중간 문항 평균 ${v.mid_mean.toFixed(1)}초 (값 ${f2(v.value)}, ${bt})`;
+  if (rule === 'rule_time_constancy') return `시간 변동계수 (값 ${f2(v.value)}, ${bt})`;
+  return `가장 빠른 문항 평균 (값 ${Number(v.value).toFixed(1)}초, ${b.value === null ? '기준 없음' : `기준 ${Number(b.value).toFixed(1)}초`})`;
+}
+
+/** [내보내는 함수] 점수 → 단계 (유효 문항이 min_items 미만이면 판단 보류) */
+export function stageOf(score, nTimeValid, config) {
+  const cfg = resolveConfig(config);
+  if (nTimeValid < cfg.min_items) return '판단 보류';
+  if (score >= cfg.rules.stage_cuts.check) return '확인 필요';
+  if (score >= cfg.rules.stage_cuts.observe) return '관찰';
+  return '정상 범위';
 }
 
 /**
  * [내보내는 함수] 세션 하나를 판정합니다.
- * - 규칙마다 '해당 / 비해당 / 계산 불가', 해당하면 가중치만큼 점수
- * - 점수 합 ≥ 표시 기준 → '확인 필요', 0보다 크면 → '관찰', 0 → '정상 범위'
- * - 시간 기록이 유효한 문항이 min_items보다 적으면 → '판단 보류'
- * - 규칙에 걸려도 바로 알리지 않고, 점수 높은 순으로 감독관 화면에 보여 줌
+ * - 규칙마다 '해당 / 비해당 / 계산 불가', 해당하면 규칙 점수, 계산 불가는 0점
+ * - 확인 우선순위 점수 = 해당한 규칙 점수의 합
  */
 export function classifySession(metrics, thresholds, config) {
   const cfg = resolveConfig(config);
@@ -573,62 +635,53 @@ export function classifySession(metrics, thresholds, config) {
   const rules = {};
   const reasons = [];
   let score = 0;
-
   if (!t) notes.push(`세트 ${metrics.set_id}의 기준이 없어 규칙을 계산할 수 없음`);
-  const values = t ? ruleValues(metrics, t.difficulty, t.ai_error_items) : null;
+  const values = t ? ruleValues(metrics, t.difficulty, t.ai_wrong_items, cfg) : null;
 
   for (const r of RULES) {
     const info = RULE_INFO[r];
-    const weight = cfg.rules.weights[r];
     const v = values ? values[r] : { value: null, note: '기준 없음' };
     const b = t ? t.rules[r] : { value: null, method: 'none', method_text: METHOD_TEXT.none, n: 0 };
-    const hit = ruleHit(r, v.value, b.value, cfg);
+    const hit = ruleHit(r, v, b, cfg);
     const status = hit === null ? FLAG_UNAVAILABLE : (hit ? FLAG_HIT : FLAG_NO_HIT);
+    const weight = cfg.rules.weights[r];
     const points = hit ? weight : 0;
     score += points;
-    const text = v.value !== null && b.value !== null ? ruleText(r, v, b) : `계산 불가: ${v.note || '기준 데이터 없음'}`;
-    rules[r] = { name: info.name, role: info.role, status, points, weight, value: v.value, boundary: b.value, method_text: b.method_text, n_reference: b.n, detail: v, text };
-    if (hit) reasons.push(`${info.reason} [+${points}점] — ${text}`);
-    if (hit === null) notes.push(`${info.name} 계산 불가: ${v.note || '기준 데이터 없음'}`);
+    rules[r] = {
+      name: info.name, short: info.short, axis: cfg.rules.axis_rules.includes(r), status, points, weight,
+      value: v.value ?? null, boundary: b.value, direction: info.direction, method_text: b.method_text, n_reference: b.n,
+      detail: v, text: ruleText(r, v, b),
+    };
+    if (hit) reasons.push(`${info.reason} (${rules[r].text}) +${points}`);
   }
-
   const hits = RULES.filter((r) => rules[r].status === FLAG_HIT);
+  const axisHits = hits.filter((r) => rules[r].axis).length;
+  const stage = stageOf(score, metrics.n_time_valid, cfg);
   const breakdown = hits.map((r) => `${RULE_INFO[r].name} ${rules[r].points}`).join(' + ');
-  let stage;
-  if (metrics.n_time_valid < cfg.min_items) stage = '판단 보류';
-  else if (score >= cfg.rules.display_threshold) stage = '확인 필요';
-  else if (score > 0) stage = '관찰';
-  else stage = '정상 범위';
-
-  let summary = `${stage} · 점수 ${score}${breakdown ? ` (${breakdown})` : ''}`;
+  let summary = `${stage} · ${score}점${breakdown ? ` (${breakdown})` : ''}`;
   if (stage === '판단 보류') {
-    summary = `판단 보류 · 시간 기록 유효 ${metrics.n_time_valid}문항 (최소 ${cfg.min_items}문항) · 점수 ${score}`;
+    summary = `판단 보류 · 시간 기록 유효 ${metrics.n_time_valid}문항 (최소 ${cfg.min_items}문항) · ${score}점`;
     reasons.unshift(`시간 기록이 유효한 문항 ${metrics.n_time_valid}개 (최소 ${cfg.min_items}개 필요)`);
   }
   if (metrics.n_record_issues > 0) reasons.push(`기록 이상 ${metrics.n_record_issues}문항`);
-
   return {
-    session_id: metrics.session_id,
-    rules,
-    score,
-    display_threshold: cfg.rules.display_threshold,
-    n_rule_hits: hits.length,
-    stage,
-    summary,
-    reasons,
-    notes,
+    session_id: metrics.session_id, rules, score, axis_hits: axisHits, n_rule_hits: hits.length,
+    stage_cuts: cfg.rules.stage_cuts, stage, summary, reasons, notes,
     n_reference_sessions: t ? t.n_reference_sessions : 0,
   };
 }
 
+/** [내보내는 함수] 확인 우선순위 정렬: 점수 높은 순 → 해당한 축 규칙 수 많은 순 → 좌석·세트 순 */
+export function priorityCompare(a, b) {
+  return (b.score - a.score) || ((b.axis_hits || 0) - (a.axis_hits || 0))
+    || String(a.seat_id + a.set_id).localeCompare(String(b.seat_id + b.set_id)) || String(a.session_id).localeCompare(String(b.session_id));
+}
+
 // -----------------------------------------------------------------------------
-// 9. 참고: AI 오답 일치 비율 (예전 참고 정보, 판정은 규칙 2가 함)
+// 9. 참고: AI 오답 일치 비율 (예전 참고 정보, 판정은 규칙 ②가 함)
 // -----------------------------------------------------------------------------
 
-/**
- * [내보내는 함수] 세션별 AI 오답 일치 비율 (참고용)
- * 응시자가 틀린 문항 중 AI가 가장 많이 고른 오답과 같은 답을 고른 문항 수 / 틀린 문항 수
- */
+/** [내보내는 함수] 세션별: 틀린 문항 중 AI 최빈 오답과 같은 답을 고른 문항 수 / 틀린 문항 수 (참고용) */
 export function aiAnswerMatch(records, answerKey, aiLibrary) {
   const result = {};
   if (!Array.isArray(aiLibrary) || aiLibrary.length === 0) return result;
@@ -648,7 +701,7 @@ export function aiAnswerMatch(records, answerKey, aiLibrary) {
       const r = firstRow.get(itemId);
       if (!r || r.answer === null || r.answer === correct) continue;
       wrong += 1;
-      if (((ai[s.set_id][itemId] || {}).top_wrong || []).includes(r.answer)) matched += 1;
+      if (((ai[s.set_id].items[itemId] || {}).ai_answers || []).includes(r.answer)) matched += 1;
     }
     result[s.session_id] = wrong < 2
       ? { matched, wrong, status: '판단 불가', text: `(참고) AI 오답 일치 판단 불가 (틀린 문항 ${wrong}개)` }
@@ -662,42 +715,39 @@ export function aiAnswerMatch(records, answerKey, aiLibrary) {
 // -----------------------------------------------------------------------------
 
 /**
- * [내보내는 함수] 엔진 전체를 실행합니다.
- * 순서: 지표(참고) 계산 → 기준(난이도·AI 문항·규칙 경계) → 규칙 점수 → 단계·사유
- * @param {object} input
- *   records          판단 대상 응시 기록 (필수)
- *   referenceRecords 기준 그룹 기록 (reference_file 모드에서 필수)
- *   answerKey        정답표 (필수)
- *   aiLibrary        AI 풀이 라이브러리 (규칙 2에 필요, 없으면 규칙 2는 계산 불가)
- *   config           설정값
- * @returns { sessions(점수 높은 순), thresholds, warnings, dashboard }
+ * [내보내는 함수] 엔진 전체 실행
+ * 순서: 점수 설정 검사(어기면 멈춤) → 지표 계산 → 기준(난이도·AI 오답 문항·경계) → 규칙 점수 → 단계·사유
+ * @param input { records, referenceRecords, answerKey, aiLibrary(선택), items(문항 배점, points 방식에 필요), config }
+ * @returns { sessions(확인 우선순위 순), thresholds, warnings, dashboard }
  */
-export function runEngine({ records, referenceRecords = [], answerKey, aiLibrary = null, config } = {}) {
-  const cfg = resolveConfig(config);
+export function runEngine({ records, referenceRecords = [], answerKey, aiLibrary = null, items = null, config } = {}) {
+  const cfg = validateConfig(config);
   if (!Array.isArray(records) || records.length === 0) throw new Error('응시 기록(records)이 비어 있습니다.');
   if (!Array.isArray(answerKey) || answerKey.length === 0) throw new Error('정답표(answerKey)가 비어 있습니다.');
+  if (cfg.rules.difficulty_source === 'points' && (!Array.isArray(items) || items.length === 0)) {
+    throw new Error('difficulty_source가 points이면 문항 배점(items, items.json)이 필요합니다.');
+  }
 
   const metricsList = computeMetrics(records, answerKey, cfg);
   const keyMap = buildKeyMap(answerKey);
-
   let thresholds;
   if (cfg.baseline_source === 'reference_file') {
     if (!Array.isArray(referenceRecords) || referenceRecords.length === 0) {
       throw new Error('baseline_source가 reference_file이면 기준 그룹 기록(referenceRecords)이 필요합니다.');
     }
-    thresholds = buildThresholds(referenceRecords, answerKey, cfg, { aiLibrary });
+    thresholds = buildThresholds(referenceRecords, answerKey, cfg, { aiLibrary, items });
   } else if (cfg.baseline_source === 'same_round') {
     // 같은 세트의 다른 응시자들로 기준 계산, 판단 대상 세션 자신은 제외
     const aiInfo = Array.isArray(aiLibrary) && aiLibrary.length ? summarizeAiLibrary(aiLibrary, keyMap) : null;
+    const pointsOf = pointsMap(items);
     thresholds = { baseline_source: 'same_round', computed_at: new Date().toISOString(), config_used: configUsed(cfg), by_session: {}, warnings: [] };
     for (const m of metricsList) {
       const others = metricsList.filter((o) => o.set_id === m.set_id && o.session_id !== m.session_id);
       const keyIds = [...(keyMap.get(m.set_id) || new Map()).keys()];
-      const { entry, warnings } = thresholdsForGroup(others, m.set_id, keyIds, aiInfo === null ? undefined : (aiInfo[m.set_id] || {}), cfg, { session_id: m.session_id });
+      const { entry, warnings } = thresholdsForGroup(others, m.set_id, keyIds, pointsOf, aiInfo === null ? undefined : (aiInfo[m.set_id] || { runs: 0, items: {} }), cfg, { session_id: m.session_id });
       thresholds.by_session[m.session_id] = entry;
       thresholds.warnings.push(...warnings);
     }
-    thresholds.warnings.push(...checkWeights(cfg));
   } else if (cfg.baseline_source === 'past_rounds') {
     throw new Error('baseline_source "past_rounds"는 아직 구현되지 않았습니다 (README의 후속 개발 참고).');
   } else {
@@ -720,23 +770,25 @@ export function runEngine({ records, referenceRecords = [], answerKey, aiLibrary
     const c = classifySession(m, thresholds, cfg);
     const { warnings: _w, notes: _n, ...rest } = m;
     return { ...rest, ...c, n_warnings: m.warnings.length };
-  });
-  // 점수 높은 순 (같으면 좌석·세트 순)
-  sessions.sort((a, b) => b.score - a.score || (a.seat_id + a.set_id).localeCompare(b.seat_id + b.set_id) || a.session_id.localeCompare(b.session_id));
+  }).sort(priorityCompare);
 
   const notices = [...new Set(warnings.filter((w) => NOTICE_TYPES.has(w.type)).map((w) => w.message))];
   const stageCounts = {};
   for (const st of STAGES) stageCounts[st] = sessions.filter((s) => s.stage === st).length;
-  const seatOf = (s) => ({ seat_id: s.seat_id, examinee_id: s.examinee_id, set_id: s.set_id, session_id: s.session_id, stage: s.stage, score: s.score, summary: s.summary, rules: Object.fromEntries(RULES.map((r) => [r, { status: s.rules[r].status, points: s.rules[r].points }])), reasons: s.reasons });
+  const seatOf = (s) => ({
+    seat_id: s.seat_id, examinee_id: s.examinee_id, set_id: s.set_id, session_id: s.session_id, stage: s.stage,
+    score: s.score, axis_hits: s.axis_hits, summary: s.summary,
+    rules: Object.fromEntries(RULES.map((r) => [r, { status: s.rules[r].status, points: s.rules[r].points }])), reasons: s.reasons,
+  });
   const dashboard = {
     generated_at: new Date().toISOString(),
     baseline_source: thresholds.baseline_source,
     n_sessions: sessions.length,
-    display_threshold: cfg.rules.display_threshold,
+    stage_cuts: cfg.rules.stage_cuts,
     stage_counts: stageCounts,
     notices,
-    ranking: sessions.map(seatOf),                                                         // 점수 높은 순 (감독관 확인 순서)
-    seats: sessions.map(seatOf).sort((a, b) => (a.seat_id + '|' + a.set_id).localeCompare(b.seat_id + '|' + b.set_id)), // 좌석 순
+    priority: sessions.map(seatOf),                         // 확인 우선순위 (점수 → 축 규칙 수)
+    seats: sessions.map(seatOf).sort((a, b) => (a.seat_id + '|' + a.set_id).localeCompare(b.seat_id + '|' + b.set_id)),
   };
   return { sessions, thresholds, warnings, dashboard };
 }

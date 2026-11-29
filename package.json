@@ -13,7 +13,7 @@
     "run-engine": "node cli/run-engine.mjs",
     "evaluate": "node cli/evaluate.mjs",
     "demo": "node cli/make-sample-data.mjs && node cli/make-sample-events.mjs && node cli/run-engine.mjs --sample && node cli/evaluate.mjs --sample && node cli/build-html.mjs",
-    "test": "node --test test/engine.test.mjs test/recorder.test.mjs test/replay.test.mjs test/screens.test.mjs test/items.test.mjs test/pipeline.test.mjs test/merge.test.mjs test/freeze.test.mjs",
+    "test": "node --test test/engine.test.mjs test/recorder.test.mjs test/replay.test.mjs test/screens.test.mjs test/items.test.mjs test/pipeline.test.mjs test/merge.test.mjs test/freeze.test.mjs test/rules.test.mjs",
     "build": "node cli/build-html.mjs",
     "merge": "node cli/merge-results.mjs",
     "freeze-check": "node cli/freeze-check.mjs"

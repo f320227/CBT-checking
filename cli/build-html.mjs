@@ -36,7 +36,7 @@ export const PAGES = [
     out: 'supervisor.html',
     template: 'templates/supervisor.html',
     entry: 'src/supervisor-app.js',
-    json: ['config.json'],
+    json: ['config.json', 'items/items.json', 'data/sample_synthetic_items.json'],
     // 합성 데이터(테스트용)만 넣습니다. 실제 응시 기록·정답표는 절대 넣지 않습니다.
     text: [
       'data/sample_synthetic_responses.csv', 'data/sample_synthetic_events.csv',

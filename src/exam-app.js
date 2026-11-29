@@ -171,14 +171,15 @@ function renderStart(message = '') {
   for (const r of String(layout.row_labels || '').split('')) {
     for (let c = 1; c <= (layout.cols || 0); c += 1) seatOptions.push(`${r}-${String(c).padStart(2, '0')}`);
   }
-  const idInput = el('input', { type: 'text', id: 'examinee', placeholder: '예: P01', autocomplete: 'off', autocapitalize: 'characters', inputmode: 'text', maxlength: '5' });
+  const idInput = el('input', { type: 'text', id: 'examinee', placeholder: '예: P01', autocomplete: 'off', autocapitalize: 'characters', inputmode: 'text', maxlength: '6' });
   // 링크에 ?id=T01 처럼 응시자 번호가 있으면 미리 채움 (진행자가 확인 후 시작)
   const presetId = new URLSearchParams(location.search).get('id');
-  if (presetId) idInput.value = presetId.trim().toUpperCase().slice(0, 5);
+  if (presetId) idInput.value = presetId.trim().toUpperCase().slice(0, 6);
   const checkNote = el('p', { class: 'hint' });
   const updateCheckNote = () => {
-    checkNote.textContent = isAppCheckId(idInput.value)
-      ? 'T로 시작하는 번호는 앱 점검용 기록으로 취급됩니다 (실험 데이터에 넣지 않음).' : '';
+    const v = idInput.value.trim().toUpperCase();
+    checkNote.textContent = isAppCheckId(v) ? 'T로 시작하는 번호는 앱 점검용 기록으로 취급됩니다 (실험 데이터에 넣지 않음).'
+      : /^AI\d+$/.test(v) ? 'AI로 시작하는 번호는 AI 풀이 라이브러리용 기록입니다 (카메라 → 휴대폰 AI → 이어폰 방식으로만 풀기, 실험 데이터에 넣지 않음).' : '';
   };
   idInput.addEventListener('input', updateCheckNote);
   updateCheckNote();
@@ -191,7 +192,8 @@ function renderStart(message = '') {
   const start = () => {
     const id = idInput.value.trim().toUpperCase();
     const seat = seatInput.value.trim().toUpperCase();
-    if (!/^[A-Z][0-9]{1,4}$/.test(id)) { msg.textContent = '응시자 번호는 가명 형식(영문 1자 + 숫자, 예: P01)으로 입력해 주세요.'; return; }
+    // 가명 형식: 영문 1자 + 숫자(P01, R01, T01) 또는 AI + 숫자(AI01: AI 풀이 라이브러리용)
+    if (!/^(AI|[A-Z])[0-9]{1,4}$/.test(id)) { msg.textContent = '응시자 번호는 가명 형식(예: P01, R01, T01, AI01)으로 입력해 주세요.'; return; }
     if (!/^[A-Z]-[0-9]{2}$/.test(seat)) { msg.textContent = '좌석 번호는 예: A-03 형식으로 입력해 주세요.'; return; }
     if (loadBackup(id)) { msg.textContent = `${id}의 기록이 이미 이 기기에 있습니다. 아래 '이 기기에 저장된 기록'에서 확인해 주세요.`; return; }
     rec = new Recorder({

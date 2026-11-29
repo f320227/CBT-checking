@@ -39,7 +39,7 @@ const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI 
 const pick = (arr) => arr[Math.floor(rand() * arr.length)];
 const round1 = (v) => Math.round(v * 10) / 10;
 
-// ---- 문항 만들기: 세트 X, Y 각 10문항 (번호 형식은 실제 문항과 같은 X01~X10, 정답은 무작위) ----
+// ---- 문항 만들기: 세트 X, Y 각 10문항 (번호 형식은 실제 문항과 같은 X01~X10, 정답은 무작위, 배점 2·3·4) ----
 const ITEMS_PER_SET = 10;
 const SETS = ['X', 'Y'];
 const items = [];
@@ -49,9 +49,11 @@ for (const setId of SETS) {
     const others = [1, 2, 3, 4, 5].filter((v) => v !== correct);
     const aiWrong = pick(others);                                   // AI가 잘 고르는 오답
     const humanWrong = pick(others.filter((v) => v !== aiWrong));   // 사람이 잘 고르는 오답
-    const d = uniform(0.15, 0.85);                                  // 난이도 (클수록 어려움)
+    // 배점: 01~02 = 2점(쉬움), 03~07 = 3점(중간), 08~10 = 4점(어려움) — 새 문항 구성과 같은 형태
+    const points = i <= 2 ? 2 : i <= 7 ? 3 : 4;
+    const d = points === 2 ? uniform(0.15, 0.3) : points === 3 ? uniform(0.35, 0.6) : uniform(0.65, 0.85); // 난이도 (클수록 어려움)
     items.push({
-      set_id: setId, item_id: `${setId}${String(i).padStart(2, '0')}`, correct, aiWrong, humanWrong, d,
+      set_id: setId, item_id: `${setId}${String(i).padStart(2, '0')}`, points, correct, aiWrong, humanWrong, d,
       baseTime: 20 + 110 * d,                                       // 혼자 풀 때 기본 시간(초)
       // AI가 맞힐 확률. 세트마다 4·8번 문항은 'AI가 자주 틀리는 문항'으로 가정(그림·표 인식 실패 등):
       // 맞힐 확률 0.2, 틀리면 거의 항상 같은 오답(aiWrong)
@@ -142,10 +144,12 @@ const save = (name, rows, cols) => writeText(path.join(DATA_DIR, name), toCSV(ro
 const recCols = ['examinee_id', 'set_id', 'seat_id', 'item_id', 'answer', 'time_sec'];
 save('sample_synthetic_responses.csv', responses, recCols);
 save('sample_synthetic_reference_responses.csv', reference, recCols);
+// 합성 문항 배점표 (items.json과 같은 형식, 이미지는 없음)
+writeText(path.join(DATA_DIR, 'sample_synthetic_items.json'), JSON.stringify(items.map((it) => ({ set_id: it.set_id, item_id: it.item_id, points: it.points, image: '' })), null, 2) + '\n');
 save('sample_synthetic_answer_key.csv', items.map((it) => ({ set_id: it.set_id, item_id: it.item_id, correct_answer: it.correct })), ['set_id', 'item_id', 'correct_answer']);
 save('sample_synthetic_labels.csv', labels, ['examinee_id', 'set_id', 'condition', 'self_report_help']);
 save('sample_synthetic_ai_library.csv', aiLibrary, ['run_id', 'ai_name', 'input_method', 'set_id', 'item_id', 'ai_answer', 'time_sec']);
 
 console.log(`[${NOTICE}]`);
 console.log(`응시 기록 ${responses.length}행 (응시자 10명 × 세트 2개), 기준 그룹 ${reference.length}행 (세트당 12세션), AI 풀이 ${aiLibrary.length}행`);
-console.log('저장: data/sample_synthetic_{responses,reference_responses,answer_key,labels,ai_library}.csv');
+console.log('저장: data/sample_synthetic_{responses,reference_responses,answer_key,labels,ai_library}.csv, sample_synthetic_items.json');

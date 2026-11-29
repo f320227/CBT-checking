@@ -38,9 +38,15 @@
   <section class="panel" aria-labelledby="merge-title">
     <h2 id="merge-title">2. 응시 후: 응시 파일 정리</h2>
     <p class="hint">응시자별 파일(P01_responses.csv, P01_events.csv, P01_selfreport.csv …)을 한꺼번에 고르세요. 배정표도 함께 고르면 평가용 조건표(labels.csv)를 만듭니다.
-      P는 실험, R은 기준 그룹(자기보고 '도움 받음' 세션 제외), T는 앱 점검용으로 따로 나눕니다.</p>
+      P는 실험, R은 기준 그룹(자기보고 '도움 받음' 세션 제외), T는 앱 점검용, AI는 AI 풀이 라이브러리(ai_library.csv)로 따로 나눕니다.</p>
     <label class="row" style="margin-bottom:8px"><input type="checkbox" id="rehearsal" style="width:24px;height:24px">
       <span><strong>리허설 모드</strong> — 앱 점검용(T) 기록을 실험처럼 정리해 분석 과정을 연습 (결과 파일에 '앱 점검용 기록(리허설)' 표시)</span></label>
+    <div class="row" style="margin-bottom:8px">
+      <label class="file-slot"><span class="slot-name">AI 풀이 라이브러리: AI 이름 <small>AI01… 기록용, 예: ChatGPT-4o</small></span>
+        <input type="text" id="ai-name"></label>
+      <label class="file-slot"><span class="slot-name">AI 풀이 라이브러리: 입력 방식 <small>예: camera_phone_earphone</small></span>
+        <input type="text" id="input-method" value="camera_phone_earphone"></label>
+    </div>
     <label class="file-slot"><span class="slot-name">응시 파일 + 배정표 <small>여러 개 선택</small></span>
       <input type="file" id="f-collected" accept=".csv,text/csv" multiple></label>
     <div id="merge-out"></div>
@@ -49,7 +55,7 @@
   <script type="module">
 // 자동 생성: node cli/build-html.mjs (원본: src/csv.js, src/recorder.js, src/merge.js, src/tools-app.js)
 // 포함된 모듈: ["src/csv.js","src/recorder.js","src/merge.js","src/tools-app.js"]
-globalThis.__PG_INLINE__ = {"config.json":{"k":2,"min_items":6,"baseline_source":"reference_file","min_reference_per_set":5,"min_sample_sessions":8,"exam":{"sets":["X","Y"],"time_limit_min":25,"options":5},"seat_layout":{"rows":4,"cols":5,"row_labels":"ABCD"},"rules":{"weights":{"accuracy_inversion":2,"ai_wrong_match":2,"time_inversion":1},"display_threshold":4,"difficulty_split":[0.3,0.4,0.3],"percentile_switch_n":20,"percentile":0.95,"ai_wrong_rate_min":0.5,"min_accuracy_gap":0.34,"min_ai_matches":2,"min_time_inversions":2}}};
+globalThis.__PG_INLINE__ = {"config.json":{"k":2,"min_items":6,"baseline_source":"reference_file","min_reference_per_set":5,"min_sample_sessions":8,"exam":{"sets":["X","Y"],"time_limit_min":25,"options":5},"seat_layout":{"rows":4,"cols":5,"row_labels":"ABCD"},"rules":{"difficulty_source":"points","weights":{"rule_reversal":40,"rule_ai_match":40,"rule_time_reversal":15,"rule_time_constancy":15,"rule_floor_time":15},"axis_rules":["rule_reversal","rule_ai_match"],"stage_cuts":{"observe":30,"check":50},"threshold_method":"quantile","quantile_high":0.8,"quantile_low":0.2,"mad_multiplier":2,"mad_scale":1.4826,"reversal_min_value":0,"ai_min_wrong_items":2,"ai_min_matches":2,"ai_min_runs_per_set":3}}};
 const __pg_modules = {};
 // ---- src/csv.js ----
 __pg_modules["src/csv.js"] = (() => {
@@ -578,6 +584,8 @@ __pg_modules["src/merge.js"] = (() => {
 //   R → 기준 그룹          : reference_responses.csv (+ reference_events.csv, reference_selfreport.csv)
 //                            자기보고가 '도움 받음(yes)'인 R 세션은 기준에서 뺍니다(혼자 푼 세션만 기준).
 //   T → 앱 점검용          : app_check_*.csv (실험 데이터와 섞지 않고 따로)
+//   AI → AI 풀이 라이브러리 : ai_library.csv (팀원이 '카메라 → 휴대폰 AI → 이어폰' 방식으로만 푼 기록,
+//                            실험 데이터·기준 그룹에 섞지 않음, ai_name·input_method는 진행자가 입력)
 //   그 밖의 번호           : 어디에도 넣지 않고 경고
 // 진행자 배정표(assignment.csv: examinee_id, seat_id, order, ai_set)를 함께 넣으면
 // 평가용 조건표 labels.csv(examinee_id, set_id, condition, self_report_help)를 만듭니다.
@@ -588,13 +596,15 @@ const { parseCSV, toCSV } = __pg_modules["src/csv.js"];
 const { RESPONSE_COLUMNS, EVENT_COLUMNS, SELFREPORT_COLUMNS, parseOrder } = __pg_modules["src/recorder.js"];
 
 const ASSIGNMENT_COLUMNS = ['examinee_id', 'seat_id', 'order', 'ai_set'];
+const AI_LIBRARY_COLUMNS = ['run_id', 'ai_name', 'input_method', 'set_id', 'item_id', 'ai_answer', 'time_sec'];
 const LABEL_COLUMNS = ['examinee_id', 'set_id', 'condition', 'self_report_help'];
 const SYNTHETIC_MARK = '합성 데이터(테스트용)';
 const REHEARSAL_MARK = '앱 점검용 기록(리허설) - 실험 데이터 아님';
 
-/** 응시자 번호 → 역할 (P 실험, R 기준 그룹, T 앱 점검용, 그 밖은 unknown) */
+/** 응시자 번호 → 역할 (P 실험, R 기준 그룹, T 앱 점검용, AI 라이브러리용, 그 밖은 unknown) */
 function roleOf(examineeId) {
   const id = String(examineeId || '').trim().toUpperCase();
+  if (/^AI\d+$/.test(id)) return 'ai_library';
   if (/^P\d+$/.test(id)) return 'experiment';
   if (/^R\d+$/.test(id)) return 'reference';
   if (/^T\d+$/.test(id)) return 'app_check';
@@ -669,7 +679,24 @@ function mergeFiles(files, config = {}, options = {}) {
   for (const kind of ['responses', 'events', 'selfreport']) {
     for (const g of bySession[kind].values()) for (const r of g.rows) if (roleOf(r.examinee_id) === 'unknown') unknownIds.add(r.examinee_id);
   }
-  if (unknownIds.size) warnings.push(`P·R·T로 시작하지 않는 응시자 번호는 어디에도 넣지 않음: ${[...unknownIds].join(', ')}`);
+  if (unknownIds.size) warnings.push(`P·R·T·AI로 시작하지 않는 응시자 번호는 어디에도 넣지 않음: ${[...unknownIds].join(', ')}`);
+
+  // ---- AI 풀이 라이브러리 (AI01, AI02…의 응시 기록 → ai_library.csv) ----
+  //   세션(AI01의 세트 X) 하나 = 실행 1회, run_id = AI01-X, 답이 빈칸인 문항은 뺌
+  const aiName = String(options.aiName || '').trim();
+  const inputMethod = String(options.inputMethod || '').trim();
+  const aiRows = pick('responses', 'ai_library')
+    .filter((r) => String(r.answer).trim() !== '')
+    .map((r) => ({
+      run_id: `${String(r.examinee_id).trim()}-${String(r.set_id).trim()}`, ai_name: aiName, input_method: inputMethod,
+      set_id: r.set_id, item_id: r.item_id, ai_answer: r.answer, time_sec: r.time_sec,
+    }));
+  if (aiRows.length && (!aiName || !inputMethod)) warnings.push('AI 풀이 라이브러리: ai_name 또는 input_method를 입력하지 않아 빈칸으로 저장함');
+  const aiRunsBySet = {};
+  for (const r of aiRows) (aiRunsBySet[r.set_id] = aiRunsBySet[r.set_id] || new Set()).add(r.run_id);
+  for (const [setId, runs] of Object.entries(aiRunsBySet)) {
+    if (runs.size < 3) warnings.push(`AI 풀이 라이브러리 세트 ${setId}: 실행 ${runs.size}회 (세트당 3회 미만)`);
+  }
 
   // 기준 그룹: 자기보고 yes인 세션은 빼고, 자기보고가 없는 세션은 넣되 경고
   const refSelf = new Map(pick('selfreport', 'reference').map((r) => [sessionOf(r), String(r.external_help).trim()]));
@@ -732,6 +759,7 @@ function mergeFiles(files, config = {}, options = {}) {
   put('app_check_responses.csv', pick('responses', 'app_check'), RESPONSE_COLUMNS);
   put('app_check_events.csv', pick('events', 'app_check'), EVENT_COLUMNS);
   put('app_check_selfreport.csv', pick('selfreport', 'app_check'), SELFREPORT_COLUMNS);
+  put('ai_library.csv', aiRows, AI_LIBRARY_COLUMNS);
 
   // ---- 요약 ----
   const countSessions = (role) => new Set(pick('responses', role).map(sessionOf)).size;
@@ -744,6 +772,7 @@ function mergeFiles(files, config = {}, options = {}) {
     reference_sessions_by_set: refBySet,
     reference_sessions_excluded: refExcluded,
     app_check_sessions: countSessions('app_check'),
+    ai_library_runs: Object.fromEntries(Object.entries(aiRunsBySet).map(([k, v]) => [k, v.size])),
     labels_rows: labels.length,
   };
   for (const setId of sets) {
@@ -767,7 +796,7 @@ function examLinks(assignmentRows, baseUrl) {
   });
 }
 
-return { ASSIGNMENT_COLUMNS, LABEL_COLUMNS, SYNTHETIC_MARK, REHEARSAL_MARK, roleOf, kindOf, headerOf, mergeFiles, examLinks };
+return { ASSIGNMENT_COLUMNS, AI_LIBRARY_COLUMNS, LABEL_COLUMNS, SYNTHETIC_MARK, REHEARSAL_MARK, roleOf, kindOf, headerOf, mergeFiles, examLinks };
 })();
 
 // ---- src/tools-app.js ----
@@ -836,14 +865,34 @@ async function onAssignment() {
 }
 
 // ---- 2. 응시 파일 정리 ----
+let collected = []; // 고른 파일 [{ name, text }]
+
+/** 지금 입력칸 값(리허설 모드, AI 이름·입력 방식)으로 정리 결과 계산 */
+function currentMerge() {
+  return mergeFiles(collected, config, {
+    rehearsal: $('rehearsal').checked,
+    aiName: $('ai-name').value, inputMethod: $('input-method').value, // AI01… 기록 → ai_library.csv
+  });
+}
+
+/** 파일을 고르면 읽어 두고 결과 표시 */
 async function onCollected() {
   const list = [...$('f-collected').files];
+  collected = [];
+  for (const f of list) collected.push({ name: f.name, text: await f.text() });
+  renderMerge();
+}
+
+/**
+ * 정리 결과 표시. 저장 버튼은 누르는 순간의 입력칸 값으로 다시 계산해서 저장합니다.
+ * (AI 이름을 입력한 뒤 바로 저장 버튼을 눌러도 화면이 다시 그려져 클릭이 사라지지 않도록)
+ */
+function renderMerge() {
   const box = $('merge-out');
   box.replaceChildren();
-  if (!list.length) return;
-  const files = [];
-  for (const f of list) files.push({ name: f.name, text: await f.text() });
-  const { outputs, summary, warnings, synthetic } = mergeFiles(files, config, { rehearsal: $('rehearsal').checked });
+  if (!collected.length) return;
+  const { outputs, summary, warnings, synthetic } = currentMerge();
+  const save = (name) => { const now = currentMerge().outputs; if (now[name]) download(name, now[name]); };
   $('synthetic-badge').hidden = !synthetic;
 
   const s = summary;
@@ -853,14 +902,15 @@ async function onCollected() {
       el('li', {}, `읽은 파일 ${s.files.length}개`),
       el('li', {}, `${$('rehearsal').checked ? '실험처럼 정리한 세션(리허설: P+T)' : '실험(P) 세션'} ${s.experiment_sessions}개 · 조건표 ${s.labels_rows}행`),
       el('li', {}, `기준 그룹(R) 세션 ${s.reference_sessions_used}개 ${Object.entries(s.reference_sessions_by_set).map(([k, v]) => `(세트 ${k}: ${v}개)`).join(' ')}${s.reference_sessions_excluded.length ? ` · 제외 ${s.reference_sessions_excluded.length}개` : ''}`),
-      el('li', {}, `앱 점검용(T) 세션 ${s.app_check_sessions}개 (실험 데이터와 따로 저장)`)),
+      el('li', {}, `앱 점검용(T) 세션 ${s.app_check_sessions}개 (실험 데이터와 따로 저장)`),
+      el('li', {}, `AI 풀이 라이브러리(AI01…) 실행 ${Object.entries(s.ai_library_runs).map(([k, v]) => `세트 ${k} ${v}회`).join(', ') || '없음'} → ai_library.csv`)),
     warnings.length
       ? el('div', { class: 'notices' }, el('strong', {}, `확인할 점 ${warnings.length}건`), el('ul', {}, warnings.map((w) => el('li', {}, w))))
       : el('p', { class: 'muted' }, '확인할 점 없음'),
     el('h3', {}, '만든 파일 (저장 후 data\\private 폴더에 넣으세요)'),
-    el('div', { class: 'row' }, Object.entries(outputs).map(([name, text]) => el('button', { type: 'button', onclick: () => download(name, text) }, name))),
+    el('div', { class: 'row' }, Object.keys(outputs).map((name) => el('button', { type: 'button', onclick: () => save(name) }, name))),
     el('div', { class: 'row', style: 'margin-top:8px' },
-      el('button', { type: 'button', class: 'primary', onclick: () => Object.entries(outputs).forEach(([n, t], i) => setTimeout(() => download(n, t), i * 400)) }, '모두 저장'),
+      el('button', { type: 'button', class: 'primary', onclick: () => Object.keys(currentMerge().outputs).forEach((n, i) => setTimeout(() => save(n), i * 400)) }, '모두 저장'),
       el('span', { class: 'hint' }, '브라우저가 "여러 파일 다운로드"를 물으면 허용을 누르세요.')),
     el('details', {}, el('summary', {}, '읽은 파일 목록'),
       el('ul', {}, s.files.map((f) => el('li', {}, `${f.name} — ${f.kind}, ${f.rows}행`)))),
@@ -873,7 +923,8 @@ async function init() {
   $('f-assign').addEventListener('change', onAssignment);
   $('base-url').addEventListener('change', onAssignment);
   $('f-collected').addEventListener('change', onCollected);
-  $('rehearsal').addEventListener('change', onCollected);
+  $('rehearsal').addEventListener('change', renderMerge);
+  // AI 이름·입력 방식은 화면을 다시 그리지 않음 (저장할 때 그 값을 씀)
   $('btn-template').addEventListener('click', () => download('assignment.csv', toCSV([], ASSIGNMENT_COLUMNS, { bom: true })));
   try {
     const inline = globalThis.__PG_INLINE__;

@@ -127,7 +127,7 @@ test('끝까지: 응시자별 파일 → merge-results → run-engine → evalua
   const e = node(['cli/evaluate.mjs', '--results-dir', path.join(tmp, 'results'), '--labels', path.join(dataDir, 'labels.csv')]);
   assert.equal(e.status, 0, e.stderr);
   const md = fs.readFileSync(path.join(tmp, 'results', 'evaluation.md'), 'utf8');
-  assert.match(md, /탐지율 \| '확인 필요'인 ai 세션 수 \/ 전체 ai 세션 수 \| \d+\/4/);
+  assert.match(md, /탐지율 \| '확인 필요'\(50점 이상\)인 ai 세션 수 \/ 전체 ai 세션 수 \| \d+\/4/);
   assert.ok(!md.includes('합성 데이터(테스트용)'));     // 실제 형식 입력에는 합성 표시가 붙지 않음
   console.log(`    merge → run-engine(${scores.length}세션, 기준 ${scores[0].n_reference_sessions}세션) → evaluate 완료`);
   fs.rmSync(tmp, { recursive: true, force: true });
@@ -175,4 +175,24 @@ test('리허설 모드: T 기록을 실험처럼 정리하고 조건표도 만�
   assert.match(head, /앱 점검용 기록\(T11, T12\) 포함/);
   assert.match(head, /합성 데이터\(테스트용\)/);
   fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('AI 풀이 라이브러리: AI01… 기록은 ai_library.csv로만 저장되고 실험·기준 그룹에 섞이지 않음', () => {
+  const files = [
+    ...examinee('P01', 'A-01', ['X', 'Y']), ...examinee('R01', 'B-01', ['X', 'Y']),
+    ...examinee('AI01', 'C-01', ['X', 'Y']), ...examinee('AI02', 'C-02', ['Y', 'X']),
+  ];
+  assert.equal(roleOf('AI01'), 'ai_library');
+  const { outputs, summary, warnings } = mergeFiles(files, config, { aiName: 'ChatGPT', inputMethod: 'camera_phone_earphone' });
+  const lib = parseCSV(outputs['ai_library.csv']);
+  assert.deepEqual(Object.keys(lib[0]), ['run_id', 'ai_name', 'input_method', 'set_id', 'item_id', 'ai_answer', 'time_sec']);
+  assert.equal(lib.length, 40);                                     // 2명 × 2세트 × 10문항
+  assert.deepEqual([...new Set(lib.map((r) => r.run_id))].sort(), ['AI01-X', 'AI01-Y', 'AI02-X', 'AI02-Y']);
+  assert.ok(lib.every((r) => r.ai_name === 'ChatGPT' && r.input_method === 'camera_phone_earphone'));
+  for (const f of ['responses.csv', 'reference_responses.csv', 'events.csv', 'selfreport.csv']) assert.ok(!outputs[f].includes('AI0'), `${f}에 AI 기록이 섞임`);
+  assert.deepEqual(summary.ai_library_runs, { X: 2, Y: 2 });
+  assert.ok(warnings.some((w) => /AI 풀이 라이브러리 세트 X: 실행 2회/.test(w)));
+  // 이름·입력 방식을 비우면 경고
+  assert.ok(mergeFiles(files, config).warnings.some((w) => /ai_name 또는 input_method/.test(w)));
+  console.log(`    ai_library.csv ${lib.length}행, 실행 ${JSON.stringify(summary.ai_library_runs)}, 실험·기준 그룹 파일에 AI 기록 없음`);
 });

@@ -8,9 +8,10 @@
 //   응시 기록을 다시 만들고, 이상 탐지 엔진(runEngine)을 그대로 호출합니다.
 //   · time_sec = t까지 닫힌 방문 시간의 합 (지금 보고 있는 방문은 아직 넣지 않음)
 //   · answer   = t까지 마지막으로 고른 보기
+// - 단계가 바뀌어도 팝업·알림음·알림 목록은 만들지 않습니다. 확인 우선순위 순서만 바뀝니다.
 // - 엔진 파일은 고치지 않고 import만 합니다.
 // =============================================================================
-import { runEngine } from './engine.js';
+import { runEngine, priorityCompare } from './engine.js';
 
 const WAITING = '판단 보류';
 
@@ -90,7 +91,7 @@ export function recordsAt(timelines, t) {
 
 /**
  * 재생 시각 t의 세션별 상태를 계산합니다 (엔진 호출).
- * @param input { referenceRecords, answerKey, aiLibrary, config }
+ * @param input { referenceRecords, answerKey, aiLibrary, items(문항 배점), config }
  * @returns { states: { 세션번호: { stage, score, summary, n_done, result } }, records }
  */
 export function evaluateAt(timelines, t, input) {
@@ -100,7 +101,7 @@ export function evaluateAt(timelines, t, input) {
   if (records.length > 0) {
     const out = runEngine({
       records, referenceRecords: input.referenceRecords, answerKey: input.answerKey,
-      aiLibrary: input.aiLibrary || null, config: input.config,
+      aiLibrary: input.aiLibrary || null, items: input.items || null, config: input.config,
     });
     engineSessions = out.sessions;
   }
@@ -109,22 +110,22 @@ export function evaluateAt(timelines, t, input) {
     const done = records.filter((r) => r.examinee_id === tl.examinee_id && r.set_id === tl.set_id).length;
     const res = bySession.get(tl.session_id) || null;
     states[tl.session_id] = res
-      ? { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: res.stage, score: res.score, summary: res.summary, n_done: done, result: res }
-      : { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: WAITING, score: 0, summary: `${WAITING} · 끝난 문항 0`, n_done: 0, result: null };
+      ? { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: res.stage, score: res.score, axis_hits: res.axis_hits, summary: res.summary, n_done: done, result: res }
+      : { session_id: tl.session_id, examinee_id: tl.examinee_id, set_id: tl.set_id, seat_id: tl.seat_id, stage: WAITING, score: 0, axis_hits: 0, summary: `${WAITING} · 끝난 문항 0`, n_done: 0, result: null };
   }
   return { states, records };
 }
 
 /**
  * 리플레이 전체를 미리 계산합니다.
- * 기록이 바뀌는 시각(item_left, option_selected)마다 엔진을 호출해 상태를 저장하고,
- * 단계가 '확인 필요'로 바뀐 순간을 알림 목록으로 만듭니다.
- * @returns { timelines, durationMs, checkpoints:[{ t, states }], transitions:[...], alerts:[...] }
+ * 기록이 바뀌는 시각(item_left, option_selected)마다 엔진을 호출해 상태를 저장합니다.
+ * 단계 변화(transitions)는 기록만 하고, 알림은 만들지 않습니다.
+ * @returns { timelines, durationMs, checkpoints:[{ t, states }], transitions:[...] }
  */
-export function buildReplay({ eventRows, referenceRecords, answerKey, aiLibrary = null, config }) {
+export function buildReplay({ eventRows, referenceRecords, answerKey, aiLibrary = null, items = null, config }) {
   const timelines = buildTimelines(eventRows);
   if (timelines.length === 0) throw new Error('이벤트 기록이 없습니다.');
-  const input = { referenceRecords, answerKey, aiLibrary, config };
+  const input = { referenceRecords, answerKey, aiLibrary, items, config };
 
   const times = new Set([0]);
   for (const tl of timelines) {
@@ -134,7 +135,6 @@ export function buildReplay({ eventRows, referenceRecords, answerKey, aiLibrary 
 
   const checkpoints = [];
   const transitions = [];
-  const alerts = [];
   let prev = null;
   for (const t of sortedTimes) {
     const { states } = evaluateAt(timelines, t, input);
@@ -142,16 +142,13 @@ export function buildReplay({ eventRows, referenceRecords, answerKey, aiLibrary 
       const before = prev ? prev[id].stage : null;
       if (before !== st.stage) {
         transitions.push({ t, session_id: id, seat_id: st.seat_id, set_id: st.set_id, from: before, to: st.stage, score: st.score });
-        if (st.stage === '확인 필요' && before !== null) {
-          alerts.push({ t, session_id: id, seat_id: st.seat_id, set_id: st.set_id, text: `좌석 ${st.seat_id} 확인 필요 · 점수 ${st.score}` });
-        }
       }
     }
     checkpoints.push({ t, states });
     prev = states;
   }
   const durationMs = Math.max(...timelines.map((tl) => tl.end), 0);
-  return { timelines, durationMs, checkpoints, transitions, alerts };
+  return { timelines, durationMs, checkpoints, transitions };
 }
 
 /** 재생 시각 t에 해당하는 상태 (t 이전의 마지막 계산 결과) */
@@ -167,9 +164,12 @@ export function stateAt(replay, t) {
   return { index: ans, ...cps[ans] };
 }
 
-/** 재생 시각 t까지 나온 알림 (시간순) */
-export function alertsUntil(replay, t) {
-  return replay.alerts.filter((a) => a.t <= t);
+/**
+ * 재생 시각 t의 확인 우선순위 (점수 높은 순 → 해당한 축 규칙 수 많은 순)
+ * 끝난 문항이 없는 세션도 0점으로 목록 끝에 둡니다.
+ */
+export function priorityAt(replay, t) {
+  return Object.values(stateAt(replay, t).states).slice().sort(priorityCompare);
 }
 
 /** 밀리초 → "mm:ss" (화면 표시용) */

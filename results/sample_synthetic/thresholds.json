@@ -7,29 +7,37 @@
     "answer_key": "sample_synthetic_answer_key.csv"
   },
   "baseline_source": "reference_file",
-  "computed_at": "2026-11-29T16:04:54.009Z",
+  "computed_at": "2026-11-29T17:04:37.762Z",
   "config_used": {
     "k": 2,
     "min_items": 6,
     "min_reference_per_set": 5,
     "rules": {
+      "difficulty_source": "points",
       "weights": {
-        "accuracy_inversion": 2,
-        "ai_wrong_match": 2,
-        "time_inversion": 1
+        "rule_reversal": 40,
+        "rule_ai_match": 40,
+        "rule_time_reversal": 15,
+        "rule_time_constancy": 15,
+        "rule_floor_time": 15
       },
-      "display_threshold": 4,
-      "difficulty_split": [
-        0.3,
-        0.4,
-        0.3
+      "axis_rules": [
+        "rule_reversal",
+        "rule_ai_match"
       ],
-      "percentile_switch_n": 20,
-      "percentile": 0.95,
-      "ai_wrong_rate_min": 0.5,
-      "min_accuracy_gap": 0.34,
-      "min_ai_matches": 2,
-      "min_time_inversions": 2
+      "stage_cuts": {
+        "observe": 30,
+        "check": 50
+      },
+      "threshold_method": "quantile",
+      "quantile_high": 0.8,
+      "quantile_low": 0.2,
+      "mad_multiplier": 2,
+      "mad_scale": 1.4826,
+      "reversal_min_value": 0,
+      "ai_min_wrong_items": 2,
+      "ai_min_matches": 2,
+      "ai_min_runs_per_set": 3
     }
   },
   "by_set": {
@@ -37,140 +45,158 @@
       "set_id": "X",
       "n_reference_sessions": 12,
       "difficulty": {
+        "source": "points",
         "easy": [
-          "X10",
-          "X07",
-          "X03"
+          "X01",
+          "X02"
         ],
         "mid": [
+          "X03",
+          "X04",
           "X05",
-          "X09",
-          "X08",
-          "X01"
+          "X06",
+          "X07"
         ],
         "hard": [
-          "X04",
-          "X02",
-          "X06"
+          "X08",
+          "X09",
+          "X10"
         ],
         "table": [
           {
             "item_id": "X01",
             "order": 0,
-            "n": 12,
-            "correct_rate": 0.4166666666666667,
-            "median_time": 75.80000000000001,
-            "level": "mid"
+            "points": 2,
+            "ref_correct_rate": 0.8333333333333334,
+            "ref_median_time": 53.95,
+            "level": "easy"
           },
           {
             "item_id": "X02",
             "order": 1,
-            "n": 12,
-            "correct_rate": 0.3333333333333333,
-            "median_time": 57.650000000000006,
-            "level": "hard"
+            "points": 2,
+            "ref_correct_rate": 0.6666666666666666,
+            "ref_median_time": 37.150000000000006,
+            "level": "easy"
           },
           {
             "item_id": "X03",
             "order": 2,
-            "n": 12,
-            "correct_rate": 0.5833333333333334,
-            "median_time": 62.849999999999994,
-            "level": "easy"
+            "points": 3,
+            "ref_correct_rate": 0.5,
+            "ref_median_time": 61.2,
+            "level": "mid"
           },
           {
             "item_id": "X04",
             "order": 3,
-            "n": 12,
-            "correct_rate": 0.4166666666666667,
-            "median_time": 93.3,
-            "level": "hard"
+            "points": 3,
+            "ref_correct_rate": 0.25,
+            "ref_median_time": 79,
+            "level": "mid"
           },
           {
             "item_id": "X05",
             "order": 4,
-            "n": 12,
-            "correct_rate": 0.5833333333333334,
-            "median_time": 74.85,
+            "points": 3,
+            "ref_correct_rate": 0.5833333333333334,
+            "ref_median_time": 94.15,
             "level": "mid"
           },
           {
             "item_id": "X06",
             "order": 5,
-            "n": 12,
-            "correct_rate": 0.3333333333333333,
-            "median_time": 83.3,
-            "level": "hard"
+            "points": 3,
+            "ref_correct_rate": 0.5,
+            "ref_median_time": 72.80000000000001,
+            "level": "mid"
           },
           {
             "item_id": "X07",
             "order": 6,
-            "n": 12,
-            "correct_rate": 0.6666666666666666,
-            "median_time": 30.65,
-            "level": "easy"
+            "points": 3,
+            "ref_correct_rate": 0.8333333333333334,
+            "ref_median_time": 41.1,
+            "level": "mid"
           },
           {
             "item_id": "X08",
             "order": 7,
-            "n": 12,
-            "correct_rate": 0.5,
-            "median_time": 51.05,
-            "level": "mid"
+            "points": 4,
+            "ref_correct_rate": 0.3333333333333333,
+            "ref_median_time": 83.85,
+            "level": "hard"
           },
           {
             "item_id": "X09",
             "order": 8,
-            "n": 12,
-            "correct_rate": 0.5833333333333334,
-            "median_time": 77.85,
-            "level": "mid"
+            "points": 4,
+            "ref_correct_rate": 0.5,
+            "ref_median_time": 91.9,
+            "level": "hard"
           },
           {
             "item_id": "X10",
             "order": 9,
-            "n": 12,
-            "correct_rate": 1,
-            "median_time": 47.25,
-            "level": "easy"
+            "points": 4,
+            "ref_correct_rate": 0.4166666666666667,
+            "ref_median_time": 89.65,
+            "level": "hard"
           }
         ]
       },
-      "ai_error_items": [
+      "ai_wrong_items": [
         {
           "item_id": "X04",
-          "runs": 5,
-          "wrong_rate": 0.8,
-          "top_wrong": [
+          "ai_answers": [
             3
-          ]
+          ],
+          "mode": [
+            3
+          ],
+          "n": 5
         },
         {
           "item_id": "X08",
-          "runs": 5,
-          "wrong_rate": 0.8,
-          "top_wrong": [
+          "ai_answers": [
             1
-          ]
+          ],
+          "mode": [
+            1
+          ],
+          "n": 5
         }
       ],
+      "ai_runs": 5,
       "rules": {
-        "accuracy_inversion": {
-          "value": 0.3333333333333333,
-          "method": "all",
-          "method_text": "기준 그룹 전원 경계",
+        "rule_reversal": {
+          "value": 0,
+          "method": "quantile",
+          "method_text": "기준 그룹 분위수 80분위",
           "n": 12
         },
-        "ai_wrong_match": {
-          "value": 1,
-          "method": "all",
-          "method_text": "기준 그룹 전원 경계",
+        "rule_ai_match": {
+          "value": 0.5,
+          "method": "quantile",
+          "method_text": "기준 그룹 분위수 80분위",
           "n": 12
         },
-        "time_inversion": {
-          "value": 2,
-          "method": "all",
-          "method_text": "기준 그룹 전원 경계",
+        "rule_time_reversal": {
+          "value": 1.0592264776402585,
+          "method": "quantile",
+          "method_text": "기준 그룹 분위수 20분위",
+          "n": 8
+        },
+        "rule_time_constancy": {
+          "value": 0.3497065544752568,
+          "method": "quantile",
+          "method_text": "기준 그룹 분위수 20분위",
+          "n": 12
+        },
+        "rule_floor_time": {
+          "value": 41.64,
+          "method": "quantile",
+          "method_text": "기준 그룹 분위수 80분위",
           "n": 12
         }
       }
@@ -179,132 +205,168 @@
       "set_id": "Y",
       "n_reference_sessions": 12,
       "difficulty": {
+        "source": "points",
         "easy": [
-          "Y03",
-          "Y04",
-          "Y05"
+          "Y01",
+          "Y02"
         ],
         "mid": [
-          "Y09",
-          "Y01",
-          "Y02",
-          "Y08"
-        ],
-        "hard": [
-          "Y10",
+          "Y03",
+          "Y04",
+          "Y05",
           "Y06",
           "Y07"
+        ],
+        "hard": [
+          "Y08",
+          "Y09",
+          "Y10"
         ],
         "table": [
           {
             "item_id": "Y01",
             "order": 0,
-            "n": 12,
-            "correct_rate": 0.5833333333333334,
-            "median_time": 93.7,
-            "level": "mid"
+            "points": 2,
+            "ref_correct_rate": 0.6666666666666666,
+            "ref_median_time": 54.8,
+            "level": "easy"
           },
           {
             "item_id": "Y02",
             "order": 1,
-            "n": 12,
-            "correct_rate": 0.5,
-            "median_time": 63.3,
-            "level": "mid"
+            "points": 2,
+            "ref_correct_rate": 0.8333333333333334,
+            "ref_median_time": 47.6,
+            "level": "easy"
           },
           {
             "item_id": "Y03",
             "order": 2,
-            "n": 12,
-            "correct_rate": 0.8333333333333334,
-            "median_time": 33.2,
-            "level": "easy"
+            "points": 3,
+            "ref_correct_rate": 0.4166666666666667,
+            "ref_median_time": 54.45,
+            "level": "mid"
           },
           {
             "item_id": "Y04",
             "order": 3,
-            "n": 12,
-            "correct_rate": 0.75,
-            "median_time": 47.2,
-            "level": "easy"
+            "points": 3,
+            "ref_correct_rate": 0.5833333333333334,
+            "ref_median_time": 57.95,
+            "level": "mid"
           },
           {
             "item_id": "Y05",
             "order": 4,
-            "n": 12,
-            "correct_rate": 0.6666666666666666,
-            "median_time": 61.650000000000006,
-            "level": "easy"
+            "points": 3,
+            "ref_correct_rate": 0.75,
+            "ref_median_time": 65.55,
+            "level": "mid"
           },
           {
             "item_id": "Y06",
             "order": 5,
-            "n": 12,
-            "correct_rate": 0.16666666666666666,
-            "median_time": 80.25,
-            "level": "hard"
+            "points": 3,
+            "ref_correct_rate": 0.5833333333333334,
+            "ref_median_time": 63.05,
+            "level": "mid"
           },
           {
             "item_id": "Y07",
             "order": 6,
-            "n": 12,
-            "correct_rate": 0.16666666666666666,
-            "median_time": 95.45,
-            "level": "hard"
+            "points": 3,
+            "ref_correct_rate": 0.25,
+            "ref_median_time": 91.95,
+            "level": "mid"
           },
           {
             "item_id": "Y08",
             "order": 7,
-            "n": 12,
-            "correct_rate": 0.4166666666666667,
-            "median_time": 67.9,
-            "level": "mid"
+            "points": 4,
+            "ref_correct_rate": 0.25,
+            "ref_median_time": 94.4,
+            "level": "hard"
           },
           {
             "item_id": "Y09",
             "order": 8,
-            "n": 12,
-            "correct_rate": 0.5833333333333334,
-            "median_time": 64.8,
-            "level": "mid"
+            "points": 4,
+            "ref_correct_rate": 0.4166666666666667,
+            "ref_median_time": 85.1,
+            "level": "hard"
           },
           {
             "item_id": "Y10",
             "order": 9,
-            "n": 12,
-            "correct_rate": 0.25,
-            "median_time": 65.5,
+            "points": 4,
+            "ref_correct_rate": 0.16666666666666666,
+            "ref_median_time": 69.2,
             "level": "hard"
           }
         ]
       },
-      "ai_error_items": [
+      "ai_wrong_items": [
         {
           "item_id": "Y04",
-          "runs": 5,
-          "wrong_rate": 1,
-          "top_wrong": [
+          "ai_answers": [
             2
-          ]
+          ],
+          "mode": [
+            2
+          ],
+          "n": 5
+        },
+        {
+          "item_id": "Y08",
+          "ai_answers": [
+            5
+          ],
+          "mode": [
+            5
+          ],
+          "n": 5
+        },
+        {
+          "item_id": "Y09",
+          "ai_answers": [
+            2
+          ],
+          "mode": [
+            2
+          ],
+          "n": 5
         }
       ],
+      "ai_runs": 5,
       "rules": {
-        "accuracy_inversion": {
-          "value": 0.3333333333333333,
-          "method": "all",
-          "method_text": "기준 그룹 전원 경계",
+        "rule_reversal": {
+          "value": -0.1999999999999999,
+          "method": "quantile",
+          "method_text": "기준 그룹 분위수 80분위",
           "n": 12
         },
-        "ai_wrong_match": {
+        "rule_ai_match": {
           "value": 0,
-          "method": "all",
-          "method_text": "기준 그룹 전원 경계",
+          "method": "quantile",
+          "method_text": "기준 그룹 분위수 80분위",
           "n": 12
         },
-        "time_inversion": {
-          "value": 1,
-          "method": "all",
-          "method_text": "기준 그룹 전원 경계",
+        "rule_time_reversal": {
+          "value": 0.9495515695067265,
+          "method": "quantile",
+          "method_text": "기준 그룹 분위수 20분위",
+          "n": 6
+        },
+        "rule_time_constancy": {
+          "value": 0.2976309854160789,
+          "method": "quantile",
+          "method_text": "기준 그룹 분위수 20분위",
+          "n": 12
+        },
+        "rule_floor_time": {
+          "value": 49.7,
+          "method": "quantile",
+          "method_text": "기준 그룹 분위수 80분위",
           "n": 12
         }
       }

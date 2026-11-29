@@ -18,22 +18,30 @@
     "row_labels": "ABCD"
   },
   "rules": {
+    "difficulty_source": "points",
     "weights": {
-      "accuracy_inversion": 2,
-      "ai_wrong_match": 2,
-      "time_inversion": 1
+      "rule_reversal": 40,
+      "rule_ai_match": 40,
+      "rule_time_reversal": 15,
+      "rule_time_constancy": 15,
+      "rule_floor_time": 15
     },
-    "display_threshold": 4,
-    "difficulty_split": [
-      0.3,
-      0.4,
-      0.3
+    "axis_rules": [
+      "rule_reversal",
+      "rule_ai_match"
     ],
-    "percentile_switch_n": 20,
-    "percentile": 0.95,
-    "ai_wrong_rate_min": 0.5,
-    "min_accuracy_gap": 0.34,
-    "min_ai_matches": 2,
-    "min_time_inversions": 2
+    "stage_cuts": {
+      "observe": 30,
+      "check": 50
+    },
+    "threshold_method": "quantile",
+    "quantile_high": 0.8,
+    "quantile_low": 0.2,
+    "mad_multiplier": 2,
+    "mad_scale": 1.4826,
+    "reversal_min_value": 0,
+    "ai_min_wrong_items": 2,
+    "ai_min_matches": 2,
+    "ai_min_runs_per_set": 3
   }
 }

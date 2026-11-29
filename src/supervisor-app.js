@@ -5,15 +5,15 @@
 // - 불러온 파일은 이 기기의 브라우저 안에서만 처리하고 어디에도 보내지 않습니다.
 // - 기준값은 화면에서 바꿀 수 없습니다. 평가용 실험 조건 정보는 이 화면에서 다루지 않습니다.
 // =============================================================================
-import { runEngine, METRIC_INFO, RULES, formatMetric } from './engine.js';
+import { runEngine, RULES, formatMetric, priorityCompare } from './engine.js';
 import { parseCSV } from './csv.js';
 import { RESPONSE_COLUMNS, EVENT_COLUMNS, isAppCheckId } from './recorder.js';
-import { buildReplay, stateAt, alertsUntil, recordsAt, formatClock } from './replay.js';
+import { buildReplay, stateAt, recordsAt, formatClock } from './replay.js';
 
 // -----------------------------------------------------------------------------
 // 상태
 // -----------------------------------------------------------------------------
-const files = { responses: [], events: [], reference: null, answerKey: null, aiLibrary: null };
+const files = { responses: [], events: [], reference: null, answerKey: null, aiLibrary: null, items: null }; // items: 합성 데이터용 문항 배점(없으면 items/items.json)
 const fileNotes = { responses: [], events: [] }; // 중복·충돌 파일 안내
 const S = {
   config: null,
@@ -163,7 +163,7 @@ function bindInputs() {
     recompute();
   });
   $('btn-clear').addEventListener('click', () => {
-    files.responses = []; files.events = []; files.reference = null; files.answerKey = null; files.aiLibrary = null;
+    files.responses = []; files.events = []; files.reference = null; files.answerKey = null; files.aiLibrary = null; files.items = null;
     fileNotes.responses = []; fileNotes.events = [];
     for (const id of ['f-responses', 'f-events', 'f-reference', 'f-answer-key', 'f-ai']) $(id).value = '';
     S.error = '';
@@ -200,6 +200,7 @@ async function loadSample() {
     files.reference = await get('reference', 'sample_synthetic_reference_responses.csv');
     files.answerKey = await get('answerKey', 'sample_synthetic_answer_key.csv');
     files.aiLibrary = await get('aiLibrary', 'sample_synthetic_ai_library.csv');
+    files.items = JSON.parse(await fetchText('data/sample_synthetic_items.json')); // 합성 문항 배점 (2·3·4점)
   } catch (err) {
     S.error = `합성 데이터를 불러오지 못했습니다: ${err.message}`;
   }
@@ -220,8 +221,14 @@ function engineInput(records) {
     referenceRecords: files.reference ? files.reference.rows : [],
     answerKey: files.answerKey ? files.answerKey.rows : [],
     aiLibrary: files.aiLibrary ? files.aiLibrary.rows : null,
+    items: currentItems(),
     config: S.config,
   };
+}
+
+/** 문항 배점표: 합성 데이터를 불러왔으면 합성 문항, 아니면 items/items.json */
+function currentItems() {
+  return files.items || S.items || null;
 }
 
 /** 파일이 바뀔 때마다: 최종 결과와 리플레이를 다시 계산 */
@@ -248,6 +255,7 @@ function recompute() {
         referenceRecords: files.reference ? files.reference.rows : [],
         answerKey: files.answerKey.rows,
         aiLibrary: files.aiLibrary ? files.aiLibrary.rows : null,
+        items: currentItems(),
         config: S.config,
       });
     } catch (err) {
@@ -337,6 +345,7 @@ function renderTopNotices() {
   box.replaceChildren();
   const notices = [...fileNotes.responses, ...fileNotes.events];
   if (checkIds.length) notices.push(`앱 점검용 기록(${checkIds.join(', ')})을 불러온 상태입니다. 실험 데이터가 아닙니다.`);
+  if ((files.responses.length || files.events.length) && !files.aiLibrary) notices.push('AI 응답 일치: 라이브러리 없음(0점 처리) — AI 풀이 라이브러리 파일을 불러오면 계산합니다.');
   if (synthetic) notices.push('합성 데이터(테스트용)를 불러온 상태입니다. 실제 응시 기록이 아닙니다.');
   if (synthetic && files.reference && files.reference.synthetic && files.responses.some((t) => !t.synthetic)) {
     notices.push('기준 그룹 기록이 합성 데이터(테스트용)이므로, 단계와 기준값은 앱 동작 확인용입니다.');
@@ -362,16 +371,6 @@ function renderReplayPanel() {
   $('btn-play').textContent = S.playing ? '⏸ 일시정지' : '▶ 재생';
   $('btn-replay-off').hidden = !S.final;
   $('btn-replay-off').textContent = S.mode === 'replay' ? '최종 결과 보기' : '리플레이 보기';
-  renderAlerts();
-}
-
-function renderAlerts() {
-  const box = $('alerts');
-  if (!S.replay || S.mode !== 'replay') { box.replaceChildren(); return; }
-  const list = alertsUntil(S.replay, S.t);
-  box.replaceChildren(...list.map((a) => el('div', { class: 'alert', role: 'status' },
-    el('time', {}, formatClock(a.t)), `${a.text} (세트 ${a.set_id})`)));
-  box.scrollTop = box.scrollHeight;
 }
 
 function renderFilter() {
@@ -397,22 +396,26 @@ function seatCell(seatId, sessions) {
     sessions.map((s) => el('span', { class: `sess ${(STAGE_STYLE[s.stage] || STAGE_STYLE['판단 보류']).cls}` },
       el('span', { class: 'who' }, `${s.examinee_id} · 세트 ${s.set_id}`, isAppCheckId(s.examinee_id) ? el('span', { class: 'check-tag' }, '앱 점검용') : null),
       stageBadge(s.stage),
-      el('span', { class: 'hits' }, s.result ? `점수 ${s.score}` : '끝난 문항 0'))));
+      el('span', { class: 'hits' }, s.result ? `${s.score}점` : '끝난 문항 0'))));
 }
 
-/** 확인 순서: 점수 높은 세션부터 (표시 기준 이상은 굵게). 규칙에 걸렸다고 바로 알리지 않고 순서만 보여 줌 */
+/**
+ * 확인 우선순위 목록: 확인 우선순위 점수 높은 순 → 같은 점수면 해당한 축 규칙 수가 많은 순
+ * 단계가 바뀌어도 팝업·알림음·알림 목록 없이 이 순서만 바뀝니다.
+ */
 function renderRanking() {
   const box = $('ranking');
-  const list = viewSessions().filter((s) => s.result && (S.setFilter === 'all' || s.set_id === S.setFilter))
-    .sort((a, b) => b.score - a.score || a.seat_id.localeCompare(b.seat_id));
-  const thr = S.config.rules ? S.config.rules.display_threshold : 4;
+  const list = viewSessions().filter((s) => s.result && (S.setFilter === 'all' || s.set_id === S.setFilter)).sort(priorityCompare);
+  const rc = S.config.rules || {};
+  const cuts = rc.stage_cuts || { observe: 30, check: 50 };
   if (!list.length) { box.replaceChildren(el('p', { class: 'muted' }, '아직 표시할 세션이 없습니다.')); return; }
   box.replaceChildren(el('ol', { class: 'ranking' }, list.slice(0, 10).map((s) => el('li', {},
-    el('button', { type: 'button', class: s.score >= thr ? 'rank-btn over' : 'rank-btn', onclick: () => openDetail(s.seat_id) },
+    el('button', { type: 'button', class: s.score >= cuts.check ? 'rank-btn over' : 'rank-btn', onclick: () => openDetail(s.seat_id) },
       el('span', { class: 'rank-score' }, `${s.score}점`),
       ` 좌석 ${s.seat_id} · ${s.examinee_id} · 세트 ${s.set_id} · `, stageBadge(s.stage),
+      s.axis_hits ? el('small', { class: 'muted' }, ` 축 규칙 ${s.axis_hits}개`) : null,
       isAppCheckId(s.examinee_id) ? el('span', { class: 'check-tag' }, '앱 점검용') : null)))),
-  el('p', { class: 'hint' }, `점수 = 규칙별 점수의 합 (정답률 역전·AI 오답 일치 각 ${S.config.rules ? S.config.rules.weights.accuracy_inversion : 2}점, 난이도-시간 역전 ${S.config.rules ? S.config.rules.weights.time_inversion : 1}점). ${thr}점 이상이 '확인 필요'입니다. 위에서 10개까지 보여 줍니다.`));
+  el('p', { class: 'hint' }, `확인 우선순위 점수 = 해당한 규칙 점수의 합 ('계산 불가'는 0점). ${cuts.observe}점 이상 '관찰', ${cuts.check}점 이상 '확인 필요'. 위에서 10개까지 보여 줍니다.`));
 }
 
 function renderMap() {
@@ -485,22 +488,29 @@ function renderDetail() {
   if (!r) {
     content.push(el('p', { class: 'muted' }, '아직 끝난 문항이 없습니다.'));
   } else {
-    // 규칙별 점수표 (축 2개 + 가점 1개, 점수 합이 표시 기준 이상이면 '확인 필요')
+    // 규칙별 표: 값·기준값·해당 여부·점수 (축 규칙 ①②, 가점 규칙 ③·A·C)
     const ruleRow = (key) => {
       const x = r.rules[key];
+      // 해당 조건 기호: ② AI 응답 일치는 '초과(>)', 그 밖의 높은 쪽 규칙은 '이상(≥)', 낮은 쪽 규칙은 '이하(≤)'
+      // (설정에서 range·mad 방식을 고르면 모두 초과·미만)
+      const strict = (S.config.rules && S.config.rules.threshold_method && S.config.rules.threshold_method !== 'quantile') || key === 'rule_ai_match';
+      const sym = x.direction === 'high' ? (strict ? '>' : '≥') : (strict ? '<' : '≤');
+      const bound = x.boundary === null || x.boundary === undefined ? '기준 없음' : `${sym} ${Number(x.boundary).toFixed(x.short === 'C' ? 1 : 2)}`;
       return el('tr', {},
-        el('td', {}, `${x.name}`, el('br'), el('small', { class: 'muted' }, x.role === '축' ? `축 · ${x.weight}점` : `가점 · ${x.weight}점`)),
-        el('td', {}, x.text),
-        el('td', { class: x.status === '해당' ? 'flag-hit' : '' }, x.status, el('br'), el('small', { class: 'muted' }, x.method_text || '')),
+        el('td', {}, `${x.short} ${x.name}`, el('br'), el('small', { class: 'muted' }, `${x.axis ? '축' : '가점'} · ${x.weight}점`)),
+        el('td', {}, x.value === null ? '-' : Number(x.value).toFixed(x.short === 'C' ? 1 : 2), el('br'), el('small', { class: 'muted' }, x.text)),
+        el('td', {}, bound, el('br'), el('small', { class: 'muted' }, x.method_text || '')),
+        el('td', { class: x.status === '해당' ? 'flag-hit' : '' }, x.status),
         el('td', { class: x.points ? 'flag-hit' : '' }, `+${x.points}`));
     };
+    const cuts = r.stage_cuts || { observe: 30, check: 50 };
     content.push(el('table', {},
-      el('thead', {}, el('tr', {}, el('th', {}, '규칙'), el('th', {}, '내용 (값 · 기준 그룹 경계)'), el('th', {}, '판정'), el('th', {}, '점수'))),
+      el('thead', {}, el('tr', {}, el('th', {}, '규칙'), el('th', {}, '값'), el('th', {}, '기준값'), el('th', {}, '해당 여부'), el('th', {}, '점수'))),
       el('tbody', {}, RULES.map(ruleRow),
-        el('tr', {}, el('td', {}, el('strong', {}, '합계')), el('td', {}, `표시 기준 ${r.display_threshold}점 이상이면 '확인 필요' (규칙 하나로는 넘지 않음)`), el('td', {}, ''), el('td', {}, el('strong', {}, `${r.score}`))))));
+        el('tr', {}, el('td', {}, 'B 정답률'), el('td', {}, formatMetric('B', r.B)), el('td', { colspan: '3' }, el('small', { class: 'muted' }, '표시만, 점수에 넣지 않음'))),
+        el('tr', {}, el('td', {}, el('strong', {}, '확인 우선순위 점수')), el('td', { colspan: '3' }, `${cuts.observe}점 이상 관찰 · ${cuts.check}점 이상 확인 필요 (규칙 하나·가점만으로는 ${cuts.check}점에 닿지 않음)`), el('td', {}, el('strong', {}, `${r.score}`))))));
     content.push(el('p', { class: 'muted' },
       `정답 ${r.n_correct}/${r.n_items_total} · 시간 기록 유효 ${r.n_time_valid}문항 · 기록 이상 ${r.n_record_issues}문항 · 기준 세션 ${r.n_reference_sessions}개`));
-    content.push(el('p', { class: 'muted' }, `(참고 값, 판정에 쓰지 않음) A 시간 일정함 ${formatMetric('A', r.A)} · B 정답률 ${formatMetric('B', r.B)} · C 바닥 시간 ${formatMetric('C', r.C)}`));
 
     content.push(el('h3', {}, '사유'), r.reasons.length ? el('ul', {}, r.reasons.map((x) => el('li', {}, x))) : el('p', { class: 'muted' }, '해당한 규칙 없음'));
     if (r.notes && r.notes.length) content.push(el('ul', { class: 'muted' }, r.notes.map((x) => el('li', {}, x))));
@@ -578,7 +588,6 @@ function onTimeChanged(force = false) {
   const idx = stateAt(S.replay, S.t).index;
   if (force || idx !== S.cpIndex) {
     S.cpIndex = idx;
-    renderAlerts();
     renderFilter();
     renderMap();
     if (S.detailSeat) renderDetail();
@@ -633,6 +642,7 @@ function bindReplay() {
 async function init() {
   try {
     S.config = JSON.parse(await fetchText('config.json'));
+    try { S.items = JSON.parse(await fetchText('items/items.json')); } catch { S.items = null; } // 문항 배점 (난이도 구분용)
   } catch (err) {
     document.body.prepend(el('p', { class: 'error', style: 'padding:16px' }, 'config.json을 불러오지 못했습니다. supervisor.html이 최신인지 확인해 주세요(node cli/build-html.mjs).'));
     return;

@@ -18,7 +18,7 @@
   <script type="module">
 // 자동 생성: node cli/build-html.mjs (원본: src/csv.js, src/recorder.js, src/exam-app.js)
 // 포함된 모듈: ["src/csv.js","src/recorder.js","src/exam-app.js"]
-globalThis.__PG_INLINE__ = {"config.json":{"k":2,"min_items":6,"baseline_source":"reference_file","min_reference_per_set":5,"min_sample_sessions":8,"exam":{"sets":["X","Y"],"time_limit_min":25,"options":5},"seat_layout":{"rows":4,"cols":5,"row_labels":"ABCD"},"rules":{"weights":{"accuracy_inversion":2,"ai_wrong_match":2,"time_inversion":1},"display_threshold":4,"difficulty_split":[0.3,0.4,0.3],"percentile_switch_n":20,"percentile":0.95,"ai_wrong_rate_min":0.5,"min_accuracy_gap":0.34,"min_ai_matches":2,"min_time_inversions":2}},"items/items.json":[{"set_id":"X","item_id":"X01","points":2,"image":"items/X01.png"},{"set_id":"X","item_id":"X02","points":2,"image":"items/X02.png"},{"set_id":"X","item_id":"X03","points":2,"image":"items/X03.png"},{"set_id":"X","item_id":"X04","points":3,"image":"items/X04.png"},{"set_id":"X","item_id":"X05","points":3,"image":"items/X05.png"},{"set_id":"X","item_id":"X06","points":3,"image":"items/X06.png"},{"set_id":"X","item_id":"X07","points":3,"image":"items/X07.png"},{"set_id":"X","item_id":"X08","points":3,"image":"items/X08.png"},{"set_id":"X","item_id":"X09","points":3,"image":"items/X09.png"},{"set_id":"X","item_id":"X10","points":3,"image":"items/X10.png"},{"set_id":"Y","item_id":"Y01","points":2,"image":"items/Y01.png"},{"set_id":"Y","item_id":"Y02","points":2,"image":"items/Y02.png"},{"set_id":"Y","item_id":"Y03","points":2,"image":"items/Y03.png"},{"set_id":"Y","item_id":"Y04","points":3,"image":"items/Y04.png"},{"set_id":"Y","item_id":"Y05","points":3,"image":"items/Y05.png"},{"set_id":"Y","item_id":"Y06","points":3,"image":"items/Y06.png"},{"set_id":"Y","item_id":"Y07","points":3,"image":"items/Y07.png"},{"set_id":"Y","item_id":"Y08","points":3,"image":"items/Y08.png"},{"set_id":"Y","item_id":"Y09","points":3,"image":"items/Y09.png"},{"set_id":"Y","item_id":"Y10","points":3,"image":"items/Y10.png"}],"items/practice.json":[{"set_id":"P","item_id":"P01","points":0,"image":"items/P01.png"}]};
+globalThis.__PG_INLINE__ = {"config.json":{"k":2,"min_items":6,"baseline_source":"reference_file","min_reference_per_set":5,"min_sample_sessions":8,"exam":{"sets":["X","Y"],"time_limit_min":25,"options":5},"seat_layout":{"rows":4,"cols":5,"row_labels":"ABCD"},"rules":{"difficulty_source":"points","weights":{"rule_reversal":40,"rule_ai_match":40,"rule_time_reversal":15,"rule_time_constancy":15,"rule_floor_time":15},"axis_rules":["rule_reversal","rule_ai_match"],"stage_cuts":{"observe":30,"check":50},"threshold_method":"quantile","quantile_high":0.8,"quantile_low":0.2,"mad_multiplier":2,"mad_scale":1.4826,"reversal_min_value":0,"ai_min_wrong_items":2,"ai_min_matches":2,"ai_min_runs_per_set":3}},"items/items.json":[{"set_id":"X","item_id":"X01","points":2,"image":"items/X01.png"},{"set_id":"X","item_id":"X02","points":2,"image":"items/X02.png"},{"set_id":"X","item_id":"X03","points":2,"image":"items/X03.png"},{"set_id":"X","item_id":"X04","points":3,"image":"items/X04.png"},{"set_id":"X","item_id":"X05","points":3,"image":"items/X05.png"},{"set_id":"X","item_id":"X06","points":3,"image":"items/X06.png"},{"set_id":"X","item_id":"X07","points":3,"image":"items/X07.png"},{"set_id":"X","item_id":"X08","points":3,"image":"items/X08.png"},{"set_id":"X","item_id":"X09","points":3,"image":"items/X09.png"},{"set_id":"X","item_id":"X10","points":3,"image":"items/X10.png"},{"set_id":"Y","item_id":"Y01","points":2,"image":"items/Y01.png"},{"set_id":"Y","item_id":"Y02","points":2,"image":"items/Y02.png"},{"set_id":"Y","item_id":"Y03","points":2,"image":"items/Y03.png"},{"set_id":"Y","item_id":"Y04","points":3,"image":"items/Y04.png"},{"set_id":"Y","item_id":"Y05","points":3,"image":"items/Y05.png"},{"set_id":"Y","item_id":"Y06","points":3,"image":"items/Y06.png"},{"set_id":"Y","item_id":"Y07","points":3,"image":"items/Y07.png"},{"set_id":"Y","item_id":"Y08","points":3,"image":"items/Y08.png"},{"set_id":"Y","item_id":"Y09","points":3,"image":"items/Y09.png"},{"set_id":"Y","item_id":"Y10","points":3,"image":"items/Y10.png"}],"items/practice.json":[{"set_id":"P","item_id":"P01","points":0,"image":"items/P01.png"}]};
 const __pg_modules = {};
 // ---- src/csv.js ----
 __pg_modules["src/csv.js"] = (() => {
@@ -711,14 +711,15 @@ function renderStart(message = '') {
   for (const r of String(layout.row_labels || '').split('')) {
     for (let c = 1; c <= (layout.cols || 0); c += 1) seatOptions.push(`${r}-${String(c).padStart(2, '0')}`);
   }
-  const idInput = el('input', { type: 'text', id: 'examinee', placeholder: '예: P01', autocomplete: 'off', autocapitalize: 'characters', inputmode: 'text', maxlength: '5' });
+  const idInput = el('input', { type: 'text', id: 'examinee', placeholder: '예: P01', autocomplete: 'off', autocapitalize: 'characters', inputmode: 'text', maxlength: '6' });
   // 링크에 ?id=T01 처럼 응시자 번호가 있으면 미리 채움 (진행자가 확인 후 시작)
   const presetId = new URLSearchParams(location.search).get('id');
-  if (presetId) idInput.value = presetId.trim().toUpperCase().slice(0, 5);
+  if (presetId) idInput.value = presetId.trim().toUpperCase().slice(0, 6);
   const checkNote = el('p', { class: 'hint' });
   const updateCheckNote = () => {
-    checkNote.textContent = isAppCheckId(idInput.value)
-      ? 'T로 시작하는 번호는 앱 점검용 기록으로 취급됩니다 (실험 데이터에 넣지 않음).' : '';
+    const v = idInput.value.trim().toUpperCase();
+    checkNote.textContent = isAppCheckId(v) ? 'T로 시작하는 번호는 앱 점검용 기록으로 취급됩니다 (실험 데이터에 넣지 않음).'
+      : /^AI\d+$/.test(v) ? 'AI로 시작하는 번호는 AI 풀이 라이브러리용 기록입니다 (카메라 → 휴대폰 AI → 이어폰 방식으로만 풀기, 실험 데이터에 넣지 않음).' : '';
   };
   idInput.addEventListener('input', updateCheckNote);
   updateCheckNote();
@@ -731,7 +732,8 @@ function renderStart(message = '') {
   const start = () => {
     const id = idInput.value.trim().toUpperCase();
     const seat = seatInput.value.trim().toUpperCase();
-    if (!/^[A-Z][0-9]{1,4}$/.test(id)) { msg.textContent = '응시자 번호는 가명 형식(영문 1자 + 숫자, 예: P01)으로 입력해 주세요.'; return; }
+    // 가명 형식: 영문 1자 + 숫자(P01, R01, T01) 또는 AI + 숫자(AI01: AI 풀이 라이브러리용)
+    if (!/^(AI|[A-Z])[0-9]{1,4}$/.test(id)) { msg.textContent = '응시자 번호는 가명 형식(예: P01, R01, T01, AI01)으로 입력해 주세요.'; return; }
     if (!/^[A-Z]-[0-9]{2}$/.test(seat)) { msg.textContent = '좌석 번호는 예: A-03 형식으로 입력해 주세요.'; return; }
     if (loadBackup(id)) { msg.textContent = `${id}의 기록이 이미 이 기기에 있습니다. 아래 '이 기기에 저장된 기록'에서 확인해 주세요.`; return; }
     rec = new Recorder({

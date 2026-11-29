@@ -53,7 +53,7 @@ test('⑥ 응시 화면이 만든 responses CSV를 runEngine에 그대로 넣으
   ];
   const responsesText = files.map((f) => f[0].text);
   const records = responsesText.flatMap((t) => parseCSV(t)); // 파일을 읽은 것과 똑같이 파싱
-  const out = runEngine({ records, referenceRecords: ref, answerKey: key, config });
+  const out = runEngine({ records, referenceRecords: ref, answerKey: key, items: ITEMS, config });
   assert.equal(out.sessions.length, 6);
   for (const s of out.sessions) {
     assert.ok(['확인 필요', '관찰', '정상 범위', '판단 보류'].includes(s.stage));
@@ -131,7 +131,7 @@ test('추가: 더블클릭용 index.html·supervisor.html이 src/·templates/의
   }
   // 감독관 화면 안의 예비 사본은 config와 합성 데이터(테스트용)뿐 (실제 기록·정답표·라벨 없음)
   const keys = Object.keys(JSON.parse(read('supervisor.html').match(/globalThis\.__PG_INLINE__ = (.*);$/m)[1]));
-  assert.ok(keys.every((k) => k === 'config.json' || k.startsWith('data/sample_synthetic_')), keys.join(', '));
+  assert.ok(keys.every((k) => k === 'config.json' || k === 'items/items.json' || k.startsWith('data/sample_synthetic_')), keys.join(', '));
   assert.ok(!keys.some((k) => /labels/.test(k)));
 });
 
