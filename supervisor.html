@@ -30,8 +30,8 @@
         <input type="file" id="f-responses" accept=".csv,text/csv" multiple></label>
       <label class="file-slot"><span class="slot-name">이벤트 기록 <small>*_events.csv, 여러 개 (리플레이용)</small></span>
         <input type="file" id="f-events" accept=".csv,text/csv" multiple></label>
-      <div class="file-slot"><label for="f-reference" class="slot-name">기준 그룹 기록 <small>reference_responses.csv</small></label>
-        <input type="file" id="f-reference" accept=".csv,text/csv">
+      <div class="file-slot"><label for="f-reference" class="slot-name">기준 그룹 기록 <small>reference_responses.csv 또는 R*_responses.csv 여러 개 (+ R*_selfreport.csv)</small></label>
+        <input type="file" id="f-reference" accept=".csv,text/csv" multiple>
         <button id="btn-sample-ref" type="button" class="small">합성 기준 데이터 사용 (앱 점검용)</button></div>
       <label class="file-slot"><span class="slot-name">정답표 <small>answer_key.csv</small></span>
         <input type="file" id="f-answer-key" accept=".csv,text/csv"></label>
@@ -1723,14 +1723,14 @@ __pg_modules["src/supervisor-app.js"] = (() => {
 // =============================================================================
 const { runEngine, formatMetric, priorityCompare } = __pg_modules["src/engine.js"];
 const { parseCSV } = __pg_modules["src/csv.js"];
-const { RESPONSE_COLUMNS, EVENT_COLUMNS, isAppCheckId } = __pg_modules["src/recorder.js"];
+const { RESPONSE_COLUMNS, EVENT_COLUMNS, SELFREPORT_COLUMNS, isAppCheckId } = __pg_modules["src/recorder.js"];
 const { buildReplay, stateAt, recordsAt, formatClock } = __pg_modules["src/replay.js"];
 
 // -----------------------------------------------------------------------------
 // 상태
 // -----------------------------------------------------------------------------
 const files = { responses: [], events: [], reference: null, answerKey: null, aiLibrary: null, items: null }; // items: 합성 데이터용 문항 배점(없으면 items/items.json)
-const fileNotes = { responses: [], events: [] }; // 중복·충돌 파일 안내
+const fileNotes = { responses: [], events: [], reference: [] }; // 중복·충돌·제외 파일 안내
 const S = {
   config: null,
   final: null,        // 응시 기록 파일로 계산한 최종 결과 (runEngine 출력)
@@ -1759,6 +1759,7 @@ const REQUIRED = {
   responses: RESPONSE_COLUMNS,
   events: EVENT_COLUMNS,
   reference: RESPONSE_COLUMNS,
+  selfreport: SELFREPORT_COLUMNS,
   answerKey: ['set_id', 'item_id', 'correct_answer'],
   aiLibrary: ['set_id', 'item_id', 'ai_answer'],
 };
@@ -1841,28 +1842,77 @@ function dedupeTables(tables, kind) {
   return out;
 }
 
+/**
+ * 기준 그룹 칸: 여러 파일을 합쳐 하나의 기준 그룹 기록으로 만듦
+ * - 응시 기록 파일(R01_responses.csv … 또는 정리된 reference_responses.csv)은 모두 합침 (같은 파일·같은 세션은 한 번만)
+ * - 자기보고 파일(R01_selfreport.csv …)도 함께 고르면, 도움을 받았다고 답한(external_help = yes) 세션은 뺌
+ * - 응시자 번호가 R로 시작하지 않으면 안내만 함 (빼지 않음)
+ * 원본 행은 고치지 않습니다.
+ */
+function combineReference(tables) {
+  const isSelf = (t) => t.kind === 'selfreport';
+  const selfTables = tables.filter(isSelf);
+  const respTables = dedupeTables(tables.filter((t) => !isSelf(t)), 'reference');
+  const notes = fileNotes.reference;
+  if (!respTables.length) throw new Error('기준 그룹 칸에 응시 기록 파일(*_responses.csv)이 없습니다. 자기보고 파일만으로는 기준을 만들 수 없습니다.');
+  const keyOf = (r) => `${String(r.examinee_id).trim()}|${String(r.set_id).trim()}`;
+  const helped = new Set(selfTables.flatMap((t) => t.rows).filter((r) => String(r.external_help).trim().toLowerCase() === 'yes').map(keyOf));
+  const rows = [];
+  const excluded = new Set();
+  for (const t of respTables) {
+    for (const r of t.rows) {
+      if (helped.has(keyOf(r))) { excluded.add(keyOf(r)); continue; }
+      rows.push(r);
+    }
+  }
+  if (excluded.size) notes.push(`기준 그룹: 자기보고에서 도움을 받았다고 답한 세션 ${excluded.size}개 제외 (${[...excluded].sort().join(', ')})`);
+  const nonR = [...new Set(rows.map((r) => String(r.examinee_id).trim()).filter((id) => !/^R\d+$/.test(id)))].sort();
+  if (nonR.length) notes.push(`기준 그룹 기록에 R로 시작하지 않는 응시자 번호가 있습니다 (${nonR.join(', ')}). 기준 그룹이 맞는지 확인해 주세요.`);
+  const bySet = {};
+  for (const key of new Set(rows.map(keyOf))) { const set = key.split('|')[1]; bySet[set] = (bySet[set] || 0) + 1; }
+  const all = [...respTables, ...selfTables];
+  return {
+    name: all.length === 1 ? all[0].name : `${all.length}개 파일 (응시 기록 ${respTables.length}개${selfTables.length ? ` + 자기보고 ${selfTables.length}개` : ''})`,
+    rows, synthetic: respTables.some((t) => t.synthetic), norm: '',
+    summary: `기준 세션 ${Object.entries(bySet).sort().map(([k, v]) => `세트 ${k} ${v}개`).join(', ')}`,
+  };
+}
+
+/** CSV 첫 줄(주석 줄 제외)의 열 이름 */
+function headerCols(text) {
+  const line = text.replace(/^\uFEFF/, '').split(/\r?\n/).find((l) => l.trim() && !l.startsWith('#')) || '';
+  return line.split(',').map((c) => c.trim());
+}
+
 async function readInput(input, kind) {
   const list = [...input.files];
   const tables = [];
-  for (const f of list) tables.push(readTable(kind, f.name, await f.text()));
+  for (const f of list) {
+    const text = await f.text();
+    // 기준 그룹 칸에는 자기보고 파일도 함께 넣을 수 있음
+    const k = kind === 'reference' && headerCols(text).includes('external_help') ? 'selfreport' : kind;
+    tables.push({ ...readTable(k, f.name, text), kind: k });
+  }
   return tables;
 }
 
 function bindInputs() {
   const slots = [
     ['f-responses', 'responses', true], ['f-events', 'events', true],
-    ['f-reference', 'reference', false], ['f-answer-key', 'answerKey', false], ['f-ai', 'aiLibrary', false],
+    ['f-reference', 'reference', true], ['f-answer-key', 'answerKey', false], ['f-ai', 'aiLibrary', false],
   ];
   for (const [id, kind, multi] of slots) {
     $(id).addEventListener('change', async (e) => {
       S.error = '';
       try {
         const tables = await readInput(e.target, kind);
-        if (multi) files[kind] = dedupeTables(tables, kind);
+        if (kind === 'reference') { fileNotes.reference = []; files.reference = tables.length ? combineReference(tables) : null; }
+        else if (multi) files[kind] = dedupeTables(tables, kind);
         else files[kind] = tables[0] || null;
       } catch (err) {
         S.error = err.message;
         e.target.value = '';
+        if (kind === 'reference') { files.reference = null; fileNotes.reference = []; }
       }
       recompute();
     });
@@ -1872,6 +1922,7 @@ function bindInputs() {
     S.error = '';
     try {
       files.reference = readTable('reference', 'sample_synthetic_reference_responses.csv', await fetchText('data/sample_synthetic_reference_responses.csv'));
+      fileNotes.reference = [];
       $('f-reference').value = '';
     } catch (err) {
       S.error = `합성 기준 데이터를 불러오지 못했습니다: ${err.message}`;
@@ -1880,7 +1931,7 @@ function bindInputs() {
   });
   $('btn-clear').addEventListener('click', () => {
     files.responses = []; files.events = []; files.reference = null; files.answerKey = null; files.aiLibrary = null; files.items = null;
-    fileNotes.responses = []; fileNotes.events = [];
+    fileNotes.responses = []; fileNotes.events = []; fileNotes.reference = [];
     for (const id of ['f-responses', 'f-events', 'f-reference', 'f-answer-key', 'f-ai']) $(id).value = '';
     S.error = '';
     recompute();
@@ -1910,7 +1961,7 @@ async function loadSample() {
   S.error = '';
   try {
     const get = async (kind, name) => readTable(kind, name, await fetchText(`data/${name}`));
-    fileNotes.responses = []; fileNotes.events = [];
+    fileNotes.responses = []; fileNotes.events = []; fileNotes.reference = [];
     files.responses = [await get('responses', 'sample_synthetic_responses.csv')];
     files.events = [await get('events', 'sample_synthetic_events.csv')];
     files.reference = await get('reference', 'sample_synthetic_reference_responses.csv');
@@ -2038,7 +2089,7 @@ function renderFileSlots() {
     slot.querySelectorAll('.loaded').forEach((n) => n.remove());
     if (tables.length) {
       const rows = tables.reduce((s, t) => s + t.rows.length, 0);
-      slot.append(el('span', { class: 'loaded' }, `✓ ${tables.map((t) => t.name).join(', ')} (${rows}행)`));
+      slot.append(el('span', { class: 'loaded' }, `✓ ${tables.map((t) => t.name).join(', ')} (${rows}행${tables[0].summary ? ` · ${tables[0].summary}` : ''})`));
     }
   }
 }
@@ -2059,7 +2110,14 @@ function renderTopNotices() {
   $('appcheck-badge').hidden = checkIds.length === 0;
   const box = $('notices');
   box.replaceChildren();
-  const notices = [...fileNotes.responses, ...fileNotes.events];
+  const notices = [...fileNotes.responses, ...fileNotes.events, ...fileNotes.reference];
+  // 같은 세션이 응시 기록과 기준 그룹에 모두 있으면 자기 자신과 비교하게 됨
+  if (files.reference && files.responses.length) {
+    const key = (r) => `${String(r.examinee_id).trim()}|${String(r.set_id).trim()}`;
+    const refKeys = new Set(files.reference.rows.map(key));
+    const both = [...new Set(files.responses.flatMap((t) => t.rows).map(key).filter((k) => refKeys.has(k)))].sort();
+    if (both.length) notices.push(`같은 세션이 응시 기록과 기준 그룹 기록에 모두 있습니다 (${both.join(', ')}). 자기 자신과 비교하게 되니 기준 그룹 파일을 확인해 주세요.`);
+  }
   if (checkIds.length) notices.push(`앱 점검용 기록(${checkIds.join(', ')})을 불러온 상태입니다. 실험 데이터가 아닙니다.`);
   if ((files.responses.length || files.events.length) && !files.aiLibrary) notices.push('AI 응답 일치: 라이브러리 없음(0점 처리) — AI 풀이 라이브러리 파일을 불러오면 계산합니다.');
   if (synthetic) notices.push('합성 데이터(테스트용)를 불러온 상태입니다. 실제 응시 기록이 아닙니다.');
