@@ -2187,9 +2187,14 @@ function seatCell(seatId, sessions) {
   if (sessions.length === 0) {
     return el('div', { class: 'seat empty' }, el('span', { class: 'seat-id' }, seatId), el('span', {}, '기록 없음'));
   }
-  return el('button', { class: 'seat', type: 'button', onclick: () => openDetail(seatId) },
+  // 세트 칸(X·Y)을 누르면 그 세트의 상세가 열림. 좌석 번호 등 빈 곳을 누르면 첫 세트
+  const onclick = (e) => {
+    const box = e.target.closest('[data-session]');
+    openDetail(seatId, box ? box.getAttribute('data-session') : null);
+  };
+  return el('button', { class: 'seat', type: 'button', onclick },
     el('span', { class: 'seat-id' }, seatId),
-    sessions.map((s) => el('span', { class: `sess ${(STAGE_STYLE[s.stage] || STAGE_STYLE['판단 보류']).cls}` },
+    sessions.map((s) => el('span', { class: `sess ${(STAGE_STYLE[s.stage] || STAGE_STYLE['판단 보류']).cls}`, 'data-session': s.session_id },
       el('span', { class: 'who' }, `${s.examinee_id} · 세트 ${s.set_id}`, isAppCheckId(s.examinee_id) ? el('span', { class: 'check-tag' }, '앱 점검용') : null),
       stageBadge(s.stage),
       el('span', { class: 'hits' }, s.result ? `${s.score}점` : '끝난 문항 0'))));
@@ -2206,7 +2211,7 @@ function renderRanking() {
   const cuts = rc.stage_cuts || { observe: 30, check: 50 };
   if (!list.length) { box.replaceChildren(el('p', { class: 'muted' }, '아직 표시할 세션이 없습니다.')); return; }
   box.replaceChildren(el('ol', { class: 'ranking' }, list.slice(0, 10).map((s) => el('li', {},
-    el('button', { type: 'button', class: s.score >= cuts.check ? 'rank-btn over' : 'rank-btn', onclick: () => openDetail(s.seat_id) },
+    el('button', { type: 'button', class: s.score >= cuts.check ? 'rank-btn over' : 'rank-btn', onclick: () => openDetail(s.seat_id, s.session_id) },
       el('span', { class: 'rank-score' }, `${s.score}점`),
       ` 좌석 ${s.seat_id} · ${s.examinee_id} · 세트 ${s.set_id} · `, stageBadge(s.stage),
       s.result.top_track ? el('small', { class: 'muted' }, ` ${s.result.tracks[s.result.top_track].name} 트랙${s.other_score ? ` · 다른 트랙 ${s.other_score}점` : ''}`) : null,
@@ -2245,10 +2250,12 @@ function renderMap() {
 // 좌석 상세
 // -----------------------------------------------------------------------------
 
-function openDetail(seatId) {
+/** 좌석 상세 열기. sessionId를 주면 그 세션(세트)을 바로 보여 줌 */
+function openDetail(seatId, sessionId = null) {
   S.detailSeat = seatId;
   const list = viewSessions().filter((s) => s.seat_id === seatId);
-  const preferred = list.find((s) => S.setFilter === 'all' || s.set_id === S.setFilter);
+  const preferred = (sessionId && list.find((s) => s.session_id === sessionId))
+    || list.find((s) => S.setFilter === 'all' || s.set_id === S.setFilter);
   S.detailSession = preferred ? preferred.session_id : (list[0] && list[0].session_id);
   renderDetail();
 }
@@ -2325,7 +2332,7 @@ function renderDetail() {
     if (r.notes && r.notes.length) content.push(el('ul', { class: 'muted' }, r.notes.map((x) => el('li', {}, x))));
   }
 
-  content.push(el('h3', {}, '문항별 걸린 시간'), el('div', { class: 'chart-wrap' }, barChart(s, sessionTimes(s.session_id))));
+  content.push(el('h3', {}, `세트 ${s.set_id} 문항별 걸린 시간`), el('div', { class: 'chart-wrap' }, barChart(s, sessionTimes(s.session_id))));
 
   root.replaceChildren(el('div', {
     class: 'detail-backdrop',
