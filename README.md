@@ -343,7 +343,7 @@ Node에서도 똑같이 `import { runEngine } from './src/engine.js'` 로 씁니
 | 한 번도 열지 않은 문항 | `time_sec = 0.000` (측정값 그대로). 엔진에서는 '기록 이상(time_zero)'으로 시간 지표에서 빠짐 |
 | 시간 종료 | 마감 시각에 보고 있던 문항 방문을 닫고 `session_end`(option = `timeout`)를 마감 시각으로 기록 |
 | 새로고침·닫힘 | 1초마다, 그리고 모든 동작·화면 전환 때 브라우저 저장소에 백업. 다시 열면 자동으로 이어서 진행. 열려 있던 방문은 **마지막 백업 시각**에 닫고(닫혀 있던 시간은 `time_sec`에 넣지 않음) `session_resume` 이벤트를 남김 |
-| 제한 시간 | 세트당 25분(`config.json`의 `exam.time_limit_min`). 세트 시작 시각 기준으로 계속 흐름 (닫혀 있던 시간도 빠짐). 닫혀 있는 동안 끝났으면 다시 열 때 자동 제출 |
+| 제한 시간 | 세트당 40분(`config.json`의 `exam.time_limit_min`, 문항 v3 12문항 기준. v2까지는 25분). 세트 시작 시각 기준으로 계속 흐름 (닫혀 있던 시간도 빠짐). 닫혀 있는 동안 끝났으면 다시 열 때 자동 제출 |
 
 ### 출력 파일 (파일명 앞에 응시자 번호)
 
@@ -483,7 +483,7 @@ node cli/serve.mjs                 # http://localhost:8000/index.html?order=XY, 
 | ⑧ | 합성 데이터 리플레이: 판단 보류 → 단계 변화 순서, 응시 화면 이벤트로 리플레이한 최종 기록 = responses | test/replay.test.mjs |
 | ⑨ | 기존 엔진 테스트 그대로 통과 | test/engine.test.mjs |
 | 추가 | 더블클릭용 HTML이 최신이고, 응시자 HTML 안에 엔진·정답표가 없음 | test/screens.test.mjs |
-| 추가 | 세트당 10문항·번호 형식, 이미지 21개 경로가 실제 PNG, 자리표시 이미지 미사용, 제한 시간 25분, T 번호 판별 | test/items.test.mjs |
+| 추가 | 세트당 10문항·번호 형식, 이미지 경로가 실제 PNG, 자리표시 이미지 미사용, 제한 시간 40분, T 번호 판별 | test/items.test.mjs |
 | 추가 | 10문항 1세션: 응시 기록 로직 → CSV → 엔진 → 리플레이 계산까지 (판단 보류 → 단계 변화, 최종값 일치, 알림 문구) | test/pipeline.test.mjs |
 | 추가 | 응시 파일 정리: P/R/T 분리, 도움 받음 R 세션 제외, 중복·충돌·배정표 불일치 경고, 정리 → run-engine → evaluate 끝까지, 이름 바꾼 합성 데이터 표시 | test/merge.test.mjs |
 | 추가 | 실험 전 고정 기록 비교 | test/freeze.test.mjs |

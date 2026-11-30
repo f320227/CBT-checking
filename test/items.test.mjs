@@ -63,8 +63,8 @@ test('이미지: 25개 경로(본 문항 24 + 연습 1)가 모두 실제 PNG 파
   console.log(`    25개 확인: ${sizes.slice(0, 3).join(', ')} …`);
 });
 
-test('설정: 세트당 제한 시간 25분', () => {
-  assert.equal(config.exam.time_limit_min, 25);
+test('설정: 세트당 제한 시간 40분 (문항 v3, 12문항)', () => {
+  assert.equal(config.exam.time_limit_min, 40);
 });
 
 test('앱 점검용 번호: T로 시작하는 번호만 해당', () => {

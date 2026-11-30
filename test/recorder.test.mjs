@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import { Recorder, parseOrder, RESPONSE_COLUMNS, indexItems } from '../src/recorder.js';
 import { parseCSV } from '../src/csv.js';
 
-// 실제 문항 설정(items/items.json)과 제한 시간(config.json, 25분)을 그대로 사용
+// 실제 문항 설정(items/items.json)과 제한 시간(config.json)을 그대로 사용
 const ITEMS = indexItems(JSON.parse(fs.readFileSync(new URL('../items/items.json', import.meta.url), 'utf8'))).itemsBySet;
 const CONFIG = JSON.parse(fs.readFileSync(new URL('../config.json', import.meta.url), 'utf8'));
 const LIMIT = CONFIG.exam.time_limit_min * 60 * 1000;
@@ -138,7 +138,7 @@ test('⑤ 제한 시간이 끝나면 자동 제출되고 미응답 문항은 ans
   const { rec, clock } = started();
   clock.advance(60_000); rec.selectOption(2); rec.goTo(1);
   clock.advance(60_000); rec.selectOption(3); rec.goTo(2);
-  // X3을 보고 있는 중에 제한 시간(25분)이 끝나고, 0.7초 뒤에 tick이 호출됨
+  // X3을 보고 있는 중에 제한 시간이 끝나고, 0.7초 뒤에 tick이 호출됨
   clock.advance(LIMIT - 120_000 + 700);
   assert.equal(rec.tick(), true);
   assert.equal(rec.phase, 'break');
