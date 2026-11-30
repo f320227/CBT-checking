@@ -31,7 +31,9 @@
         <input type="file" id="f-events" accept=".csv,text/csv" multiple></label>
       <div class="file-slot"><label for="f-reference" class="slot-name">기준 그룹 기록 <small>혼자 푼 사람(R)의 R*_responses.csv 여러 개 + R*_selfreport.csv (또는 reference_responses.csv)</small></label>
         <input type="file" id="f-reference" accept=".csv,text/csv" multiple>
-        <button id="btn-sample-ref" type="button" class="small">합성 기준 데이터 사용 (앱 점검용)</button></div>
+        <small class="muted">여러 번 나눠 골라도 계속 더해집니다 (예: responses 12개 → selfreport 12개).</small>
+        <div class="row"><button id="btn-clear-ref" type="button" class="small ghost">기준 그룹 비우기</button>
+        <button id="btn-sample-ref" type="button" class="small">합성 기준 데이터 사용 (앱 점검용)</button></div></div>
       <label class="file-slot"><span class="slot-name">정답표 <small>answer_key.csv</small></span>
         <input type="file" id="f-answer-key" accept=".csv,text/csv"></label>
       <label class="file-slot"><span class="slot-name">AI 풀이 라이브러리 <small>ai_library.csv (AI01… 기록을 진행자 도구로 정리), 선택</small></span>

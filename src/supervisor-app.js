@@ -14,6 +14,7 @@ import { buildReplay, stateAt, recordsAt, formatClock } from './replay.js';
 // 상태
 // -----------------------------------------------------------------------------
 const files = { responses: [], events: [], reference: null, answerKey: null, aiLibrary: null, items: null }; // items: 합성 데이터용 문항 배점(없으면 items/items.json)
+let refParts = []; // 기준 그룹 칸에 고른 파일들 (여러 번 나눠 골라도 계속 더함)
 const fileNotes = { responses: [], events: [], reference: [] }; // 중복·충돌·제외 파일 안내
 const S = {
   config: null,
@@ -190,13 +191,20 @@ function bindInputs() {
       S.error = '';
       try {
         const tables = await readInput(e.target, kind);
-        if (kind === 'reference') { fileNotes.reference = []; files.reference = tables.length ? combineReference(tables) : null; }
+        if (kind === 'reference') {
+          // 기준 그룹 칸: 앞에서 고른 파일에 더함 (같은 이름의 파일은 새로 고른 것으로 바꿈)
+          const next = refParts.filter((t) => !tables.some((n) => n.name === t.name)).concat(tables);
+          fileNotes.reference = [];
+          files.reference = next.length ? combineReference(next) : null;
+          refParts = next;
+          e.target.value = ''; // 같은 파일을 다시 골라도 반영되도록
+        }
         else if (multi) files[kind] = dedupeTables(tables, kind);
         else files[kind] = tables[0] || null;
       } catch (err) {
         S.error = err.message;
         e.target.value = '';
-        if (kind === 'reference') { files.reference = null; fileNotes.reference = []; }
+        if (kind === 'reference') { fileNotes.reference = []; files.reference = refParts.length ? combineReference(refParts) : null; } // 앞에서 고른 파일은 그대로
       }
       recompute();
     });
@@ -207,13 +215,21 @@ function bindInputs() {
     try {
       files.reference = readTable('reference', 'sample_synthetic_reference_responses.csv', await fetchText('data/sample_synthetic_reference_responses.csv'));
       fileNotes.reference = [];
+      refParts = [];
       $('f-reference').value = '';
     } catch (err) {
       S.error = `합성 기준 데이터를 불러오지 못했습니다: ${err.message}`;
     }
     recompute();
   });
+  $('btn-clear-ref').addEventListener('click', () => {
+    refParts = []; files.reference = null; fileNotes.reference = [];
+    $('f-reference').value = '';
+    S.error = '';
+    recompute();
+  });
   $('btn-clear').addEventListener('click', () => {
+    refParts = [];
     files.responses = []; files.events = []; files.reference = null; files.answerKey = null; files.aiLibrary = null; files.items = null;
     fileNotes.responses = []; fileNotes.events = []; fileNotes.reference = [];
     for (const id of ['f-responses', 'f-events', 'f-reference', 'f-answer-key', 'f-ai']) $(id).value = '';
@@ -249,6 +265,7 @@ async function loadSample() {
     files.responses = [await get('responses', 'sample_synthetic_responses.csv')];
     files.events = [await get('events', 'sample_synthetic_events.csv')];
     files.reference = await get('reference', 'sample_synthetic_reference_responses.csv');
+    refParts = [];
     files.answerKey = await get('answerKey', 'sample_synthetic_answer_key.csv');
     files.aiLibrary = await get('aiLibrary', 'sample_synthetic_ai_library.csv');
     files.items = JSON.parse(await fetchText('data/sample_synthetic_items.json')); // 합성 문항 배점 (2·3·4점)
