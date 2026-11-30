@@ -22,14 +22,14 @@ function pngSize(file) {
   return [b.readUInt32BE(16), b.readUInt32BE(20)];
 }
 
-test('문항: 세트당 10문항, 번호 X01~X10 / Y01~Y10, 앱이 업로드 형식을 그대로 읽음', () => {
+test('문항 v3: 세트당 12문항, 번호 X01~X12 / Y01~Y12, 앱이 업로드 형식을 그대로 읽음', () => {
   const { itemsBySet, imageOf } = indexItems(items);
   assert.deepEqual(Object.keys(itemsBySet), config.exam.sets);
   for (const setId of config.exam.sets) {
-    assert.equal(itemsBySet[setId].length, 10, `세트 ${setId}`);
-    assert.deepEqual(itemsBySet[setId], Array.from({ length: 10 }, (_, i) => `${setId}${String(i + 1).padStart(2, '0')}`));
+    assert.equal(itemsBySet[setId].length, 12, `세트 ${setId}`);
+    assert.deepEqual(itemsBySet[setId], Array.from({ length: 12 }, (_, i) => `${setId}${String(i + 1).padStart(2, '0')}`));
   }
-  assert.equal(Object.keys(imageOf).length, 20);
+  assert.equal(Object.keys(imageOf).length, 24);
   // 연습 문항: 업로드 형식(배열)과 예전 형식(객체) 모두 읽음
   assert.deepEqual(practiceItem(practice), { item_id: 'P01', image: 'items/P01.png' });
   assert.deepEqual(practiceItem({ item_id: 'p', image: 'a.png' }), { item_id: 'p', image: 'a.png' });
@@ -37,17 +37,17 @@ test('문항: 세트당 10문항, 번호 X01~X10 / Y01~Y10, 앱이 업로드 형
   for (const it of [...items, ...practice]) assert.ok(!('correct_answer' in it) && !('answer' in it));
 });
 
-test('문항 v2: 세트마다 배점 2점 2개(01~02)·3점 5개(03~07)·4점 3개(08~10) → 쉬움·중간·어려움이 모두 있음', () => {
+test('문항 v3: 세트마다 배점 2점 3개(01~03)·3점 6개(04~09)·4점 3개(10~12) → 쉬움·중간·어려움이 모두 있음', () => {
   for (const setId of config.exam.sets) {
     const pts = items.filter((it) => it.set_id === setId).map((it) => it.points);
-    assert.deepEqual(pts, [2, 2, 3, 3, 3, 3, 3, 4, 4, 4], `세트 ${setId}`);
+    assert.deepEqual(pts, [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4], `세트 ${setId}`);
   }
 });
 
-test('이미지: 21개 경로(본 문항 20 + 연습 1)가 모두 실제 PNG 파일이고, 자리표시 이미지는 쓰지 않음', () => {
+test('이미지: 25개 경로(본 문항 24 + 연습 1)가 모두 실제 PNG 파일이고, 자리표시 이미지는 쓰지 않음', () => {
   const paths = [...items.map((it) => it.image), practiceItem(practice).image];
-  assert.equal(paths.length, 21);
-  assert.equal(new Set(paths).size, 21);
+  assert.equal(paths.length, 25);
+  assert.equal(new Set(paths).size, 25);
   const sizes = [];
   for (const p of paths) {
     const file = path.join(ROOT, p);
@@ -60,7 +60,7 @@ test('이미지: 21개 경로(본 문항 20 + 연습 1)가 모두 실제 PNG 파
   assert.ok(fs.existsSync(path.join(ROOT, 'items/placeholder.svg')), '자리표시 이미지 파일은 지우지 않음');
   const appCode = fs.readFileSync(path.join(ROOT, 'src/exam-app.js'), 'utf8').replace(/^\s*(\/\/|\*).*$/gm, '');
   assert.ok(!appCode.includes('placeholder.svg'), '응시 화면 코드가 자리표시 이미지를 사용함');
-  console.log(`    21개 확인: ${sizes.slice(0, 3).join(', ')} …`);
+  console.log(`    25개 확인: ${sizes.slice(0, 3).join(', ')} …`);
 });
 
 test('설정: 세트당 제한 시간 25분', () => {

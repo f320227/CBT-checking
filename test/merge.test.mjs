@@ -18,6 +18,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const config = JSON.parse(read('config.json'));
 const { itemsBySet } = indexItems(JSON.parse(read('items/items.json')));
+const N = itemsBySet.X.length; // 세트당 문항 수 (items.json 기준)
 
 /** 응시 화면 기록기로 한 명의 파일 3개 만들기 */
 function examinee(id, seat, order, help = { X: 'no', Y: 'no' }, secPerItem = 30) {
@@ -26,7 +27,7 @@ function examinee(id, seat, order, help = { X: 'no', Y: 'no' }, secPerItem = 30)
   rec.startPractice(); rec.endPractice();
   for (const setId of order) {
     rec.startSet();
-    itemsBySet[setId].forEach((_, i) => { clock.t += (secPerItem + i * 3) * 1000; rec.selectOption((i % 5) + 1); if (i < 9) rec.next(); });
+    itemsBySet[setId].forEach((_, i) => { clock.t += (secPerItem + i * 3) * 1000; rec.selectOption((i % 5) + 1); if (i < itemsBySet[setId].length - 1) rec.next(); });
     rec.submitSet();
   }
   for (const s of order) rec.setSelfReport(s, help[s]);
@@ -59,11 +60,11 @@ test('정리: P는 실험, R은 기준(자기보고 yes 세션 제외), T는 따
 
   const resp = parseCSV(outputs['responses.csv']);
   assert.deepEqual([...new Set(resp.map((r) => r.examinee_id))], ['P01', 'P02']);
-  assert.equal(resp.length, 40);
+  assert.equal(resp.length, 4 * N);
   assert.equal(resp.find((r) => r.examinee_id === 'P01' && r.item_id === 'X01').answer, '1'); // 충돌한 다른 본은 쓰지 않음
   const ref = parseCSV(outputs['reference_responses.csv']);
   assert.deepEqual([...new Set(ref.map((r) => `${r.examinee_id}|${r.set_id}`))].sort(), ['R01|X', 'R01|Y', 'R02|X']); // R02|Y(도움 받음) 제외
-  assert.equal(parseCSV(outputs['app_check_responses.csv']).length, 20);
+  assert.equal(parseCSV(outputs['app_check_responses.csv']).length, 2 * N);
   assert.ok(!outputs['responses.csv'].includes('T01') && !outputs['reference_responses.csv'].includes('T01'));
   assert.ok(!Object.values(outputs).some((t) => t.includes('Z01')));
 
@@ -160,7 +161,7 @@ test('리허설 모드: T 기록을 실험처럼 정리하고 조건표도 만�
   const normal = mergeFiles(files, config);
   assert.equal(normal.outputs['responses.csv'], undefined);           // 기본: T는 실험에 안 들어감
   const r = mergeFiles(files, config, { rehearsal: true });
-  assert.equal(parseCSV(r.outputs['responses.csv']).length, 40);
+  assert.equal(parseCSV(r.outputs['responses.csv']).length, 4 * N);
   assert.deepEqual(parseCSV(r.outputs['labels.csv']).map((l) => `${l.examinee_id}|${l.set_id}|${l.condition}`), ['T11|X|normal', 'T11|Y|ai', 'T12|Y|normal', 'T12|X|ai']);
   assert.ok(r.outputs['responses.csv'].includes('앱 점검용 기록(리허설)'));
   assert.match(r.warnings[0], /리허설 모드/);
@@ -186,7 +187,7 @@ test('AI 풀이 라이브러리: AI01… 기록은 ai_library.csv로만 저장�
   const { outputs, summary, warnings } = mergeFiles(files, config, { aiName: 'ChatGPT', inputMethod: 'camera_phone_earphone' });
   const lib = parseCSV(outputs['ai_library.csv']);
   assert.deepEqual(Object.keys(lib[0]), ['run_id', 'ai_name', 'input_method', 'set_id', 'item_id', 'ai_answer', 'time_sec']);
-  assert.equal(lib.length, 40);                                     // 2명 × 2세트 × 10문항
+  assert.equal(lib.length, 4 * N);                                  // 2명 × 2세트 × 세트당 문항 수
   assert.deepEqual([...new Set(lib.map((r) => r.run_id))].sort(), ['AI01-X', 'AI01-Y', 'AI02-X', 'AI02-Y']);
   assert.ok(lib.every((r) => r.ai_name === 'ChatGPT' && r.input_method === 'camera_phone_earphone'));
   for (const f of ['responses.csv', 'reference_responses.csv', 'events.csv', 'selfreport.csv']) assert.ok(!outputs[f].includes('AI0'), `${f}에 AI 기록이 섞임`);

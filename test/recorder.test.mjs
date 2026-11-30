@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import { Recorder, parseOrder, RESPONSE_COLUMNS, indexItems } from '../src/recorder.js';
 import { parseCSV } from '../src/csv.js';
 
-// 실제 문항 설정(items/items.json, 세트당 10문항)과 제한 시간(config.json, 25분)을 그대로 사용
+// 실제 문항 설정(items/items.json)과 제한 시간(config.json, 25분)을 그대로 사용
 const ITEMS = indexItems(JSON.parse(fs.readFileSync(new URL('../items/items.json', import.meta.url), 'utf8'))).itemsBySet;
 const CONFIG = JSON.parse(fs.readFileSync(new URL('../config.json', import.meta.url), 'utf8'));
 const LIMIT = CONFIG.exam.time_limit_min * 60 * 1000;
@@ -127,7 +127,7 @@ test('④ order=YX면 Y 세트가 먼저 나오고, 연습 문항은 어떤 파�
   for (const f of files) assert.ok(!/practice/i.test(f.text), `${f.name}에 연습 문항 기록`);
   const resp = parseCSV(files[0].text);
   assert.deepEqual([...new Set(resp.map((r) => r.set_id))], ['Y', 'X']);
-  assert.equal(resp.length, 20); // 세트당 10문항 × 2
+  assert.equal(resp.length, 2 * ITEMS.X.length); // 세트당 문항 수 × 2
   const firstStart = rec.eventsRows().find((e) => e.event_type === 'session_start');
   assert.equal(firstStart.set_id, 'Y');
   console.log(`    순서 ${rec.order.join('→')}, 첫 session_start = 세트 ${firstStart.set_id}, 파일 3개에 연습 문항 없음`);
@@ -143,7 +143,7 @@ test('⑤ 제한 시간이 끝나면 자동 제출되고 미응답 문항은 ans
   assert.equal(rec.tick(), true);
   assert.equal(rec.phase, 'break');
   const resp = rec.responsesRows().filter((r) => r.set_id === 'X');
-  assert.deepEqual(resp.map((r) => r.answer), ['2', '3', '', '', '', '', '', '', '', '']);
+  assert.deepEqual(resp.map((r) => r.answer), ['2', '3', ...Array(ITEMS.X.length - 2).fill('')]);
   // 열려 있던 X03 방문은 마감 시각에 닫힘 (0.7초 지연은 넣지 않음)
   assert.equal(resp[2].time_sec, (LIMIT / 1000 - 120).toFixed(3));
   assert.equal(resp[3].time_sec, '0.000'); // 한 번도 열지 않은 문항

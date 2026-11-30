@@ -14,7 +14,7 @@
  {
   "set_id": "X",
   "item_id": "X03",
-  "points": 3,
+  "points": 2,
   "image": "items/X03.png"
  },
  {
@@ -44,13 +44,13 @@
  {
   "set_id": "X",
   "item_id": "X08",
-  "points": 4,
+  "points": 3,
   "image": "items/X08.png"
  },
  {
   "set_id": "X",
   "item_id": "X09",
-  "points": 4,
+  "points": 3,
   "image": "items/X09.png"
  },
  {
@@ -58,6 +58,18 @@
   "item_id": "X10",
   "points": 4,
   "image": "items/X10.png"
+ },
+ {
+  "set_id": "X",
+  "item_id": "X11",
+  "points": 4,
+  "image": "items/X11.png"
+ },
+ {
+  "set_id": "X",
+  "item_id": "X12",
+  "points": 4,
+  "image": "items/X12.png"
  },
  {
   "set_id": "Y",
@@ -74,7 +86,7 @@
  {
   "set_id": "Y",
   "item_id": "Y03",
-  "points": 3,
+  "points": 2,
   "image": "items/Y03.png"
  },
  {
@@ -104,13 +116,13 @@
  {
   "set_id": "Y",
   "item_id": "Y08",
-  "points": 4,
+  "points": 3,
   "image": "items/Y08.png"
  },
  {
   "set_id": "Y",
   "item_id": "Y09",
-  "points": 4,
+  "points": 3,
   "image": "items/Y09.png"
  },
  {
@@ -118,5 +130,17 @@
   "item_id": "Y10",
   "points": 4,
   "image": "items/Y10.png"
+ },
+ {
+  "set_id": "Y",
+  "item_id": "Y11",
+  "points": 4,
+  "image": "items/Y11.png"
+ },
+ {
+  "set_id": "Y",
+  "item_id": "Y12",
+  "points": 4,
+  "image": "items/Y12.png"
  }
 ]

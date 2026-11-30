@@ -15,20 +15,23 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const config = JSON.parse(read('config.json'));
 const ITEMS = JSON.parse(read('items/items.json'));
-const { itemsBySet } = indexItems(ITEMS); // 세트당 10문항
+const { itemsBySet } = indexItems(ITEMS); // 실제 문항 (세트당 문항 수는 items.json 기준)
+const N = itemsBySet.X.length;
+// 합성 데이터(테스트용)는 세트당 10문항짜리 합성 문항·정답표로 만들어져 있어, ⑥은 합성 문항으로 맞춰 실행
+const SYN_ITEMS = JSON.parse(read('data/sample_synthetic_items.json'));
 
 /** 가짜 시계로 응시 한 명을 끝까지 진행하고 responses CSV 텍스트를 돌려줌 */
-function simulateExaminee(id, seat, order, timesBySet, answersBySet) {
+function simulateExaminee(id, seat, order, timesBySet, answersBySet, sets = itemsBySet) {
   const clock = { t: 1_700_000_000_000 };
-  const rec = new Recorder({ examinee_id: id, seat_id: seat, order, itemsBySet, timeLimitMs: config.exam.time_limit_min * 60000, now: () => clock.t });
+  const rec = new Recorder({ examinee_id: id, seat_id: seat, order, itemsBySet: sets, timeLimitMs: config.exam.time_limit_min * 60000, now: () => clock.t });
   rec.startPractice(); rec.endPractice();
   for (const setId of order) {
     rec.startSet();
-    itemsBySet[setId].forEach((item, i) => {
+    sets[setId].forEach((item, i) => {
       clock.t += Math.round(timesBySet[setId][i] * 0.5);
       if (answersBySet[setId][i]) rec.selectOption(answersBySet[setId][i]);
       clock.t += Math.round(timesBySet[setId][i] * 0.5);
-      if (i < itemsBySet[setId].length - 1) rec.next();
+      if (i < sets[setId].length - 1) rec.next();
     });
     rec.submitSet();
   }
@@ -40,24 +43,25 @@ test('⑥ 응시 화면이 만든 responses CSV를 runEngine에 그대로 넣으
   const ref = parseCSV(read('data/sample_synthetic_reference_responses.csv'));
   const key = parseCSV(read('data/sample_synthetic_answer_key.csv'));
   // 3명: 시간 들쭉날쭉 / 시간 일정 / 미응답 포함
+  const syn = indexItems(SYN_ITEMS).itemsBySet;
   const files = [
     simulateExaminee('P01', 'A-01', ['X', 'Y'],
       { X: [20000, 95000, 41000, 130000, 33000, 70000, 15000, 88000, 64000, 102000], Y: [25000, 60000, 110000, 45000, 30000, 90000, 22000, 75000, 51000, 140000] },
-      { X: [1, 2, 3, 4, 5, 1, 2, 3, 4, 5], Y: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2] }),
+      { X: [1, 2, 3, 4, 5, 1, 2, 3, 4, 5], Y: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2] }, syn),
     simulateExaminee('P02', 'A-02', ['Y', 'X'],
       { X: [52000, 53000, 51000, 54000, 52500, 51500, 53500, 52000, 53000, 51000], Y: [50000, 51000, 52000, 50500, 51500, 50000, 52500, 51000, 50500, 52000] },
-      { X: key.filter((k) => k.set_id === 'X').map((k) => Number(k.correct_answer)), Y: key.filter((k) => k.set_id === 'Y').map((k) => Number(k.correct_answer)) }),
+      { X: key.filter((k) => k.set_id === 'X').map((k) => Number(k.correct_answer)), Y: key.filter((k) => k.set_id === 'Y').map((k) => Number(k.correct_answer)) }, syn),
     simulateExaminee('P03', 'B-04', ['X', 'Y'],
       { X: [30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000], Y: [30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000] },
-      { X: [1, null, 3, null, 5, 1, null, 3, null, 2], Y: [null, null, null, 4, 4, 4, 4, 4, 4, 4] }),
+      { X: [1, null, 3, null, 5, 1, null, 3, null, 2], Y: [null, null, null, 4, 4, 4, 4, 4, 4, 4] }, syn),
   ];
   const responsesText = files.map((f) => f[0].text);
   const records = responsesText.flatMap((t) => parseCSV(t)); // 파일을 읽은 것과 똑같이 파싱
-  const out = runEngine({ records, referenceRecords: ref, answerKey: key, items: ITEMS, config });
+  const out = runEngine({ records, referenceRecords: ref, answerKey: key, items: SYN_ITEMS, config });
   assert.equal(out.sessions.length, 6);
   for (const s of out.sessions) {
     assert.ok(['확인 필요', '관찰', '정상 범위', '판단 보류'].includes(s.stage));
-    assert.equal(s.n_time_valid, 10); // 세트당 10문항
+    assert.equal(s.n_time_valid, 10); // 합성 문항 세트당 10문항
     assert.equal(s.n_items_total, 10);
   }
   assert.equal(out.warnings.filter((w) => w.source === 'records' && w.type !== 'sample_insufficient').length, 0);
@@ -109,7 +113,7 @@ test('추가: 금지 항목 - 판정 표현, 조건 입력, 라벨 불러오기,
   }
   // 응시 기록·이벤트 파일 열에 조건 정보가 없음
   const files = simulateExaminee('P09', 'C-02', ['X', 'Y'],
-    { X: Array(10).fill(30000), Y: Array(10).fill(30000) }, { X: Array(10).fill(1), Y: Array(10).fill(1) });
+    { X: Array(N).fill(30000), Y: Array(N).fill(30000) }, { X: Array(N).fill(1), Y: Array(N).fill(1) });
   assert.equal(files[0].text.replace(/^﻿/, '').split('\n')[0], 'examinee_id,set_id,seat_id,item_id,answer,time_sec');
   assert.equal(files[1].text.replace(/^﻿/, '').split('\n')[0], 'examinee_id,set_id,seat_id,item_id,event_type,option,timestamp_ms');
   assert.equal(files[2].text.replace(/^﻿/, '').split('\n')[0], 'examinee_id,set_id,external_help');
@@ -135,9 +139,13 @@ test('추가: 더블클릭용 index.html·supervisor.html이 src/·templates/의
   assert.ok(!keys.some((k) => /labels/.test(k)));
 });
 
-test('추가: 리허설 진행표(rehearsal.html)에는 AI 배정·정답 정보가 없다', () => {
+test('추가: 최종 테스트 진행표(rehearsal.html)에는 AI 배정·정답 정보가 없다', () => {
   const html = read('rehearsal.html');
   assert.ok(!/ai_set|correct_answer|정답표 내용|AI 도움으로 푸는 세트/.test(html));
-  for (const id of ['T11', 'T12', 'T13', 'T14']) assert.match(html, new RegExp(`id=${id}&`));
+  // 실험 P01~P12, 기준 그룹 R21~R32, AI 풀이 AI11~AI13 개인 링크
+  const ids = [...Array.from({ length: 12 }, (_, i) => `P${String(i + 1).padStart(2, '0')}`), ...Array.from({ length: 12 }, (_, i) => `R${21 + i}`), 'AI11', 'AI12', 'AI13'];
+  for (const id of ids) assert.match(html, new RegExp(`id=${id}&`));
+  // 링크의 좌석 번호는 응시 화면 형식(A-01)과 맞아야 함
+  for (const m of html.matchAll(/seat=([^"&<]+)/g)) assert.match(m[1], /^[A-Z]-[0-9]{2}$/);
   assert.ok(!/<script[^>]+src=/.test(html));
 });
