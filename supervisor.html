@@ -26,16 +26,16 @@
   <section class="panel" id="file-panel" aria-labelledby="file-title">
     <h2 id="file-title">1. 파일 불러오기</h2>
     <div class="file-grid">
-      <label class="file-slot"><span class="slot-name">응시 기록 <small>*_responses.csv, 여러 개</small></span>
+      <label class="file-slot"><span class="slot-name">응시 기록 <small>판단할 응시자(P, 리허설은 T)의 *_responses.csv, 여러 개</small></span>
         <input type="file" id="f-responses" accept=".csv,text/csv" multiple></label>
-      <label class="file-slot"><span class="slot-name">이벤트 기록 <small>*_events.csv, 여러 개 (리플레이용)</small></span>
+      <label class="file-slot"><span class="slot-name">이벤트 기록 <small>판단할 응시자의 *_events.csv, 여러 개 (리플레이용)</small></span>
         <input type="file" id="f-events" accept=".csv,text/csv" multiple></label>
-      <div class="file-slot"><label for="f-reference" class="slot-name">기준 그룹 기록 <small>reference_responses.csv 또는 R*_responses.csv 여러 개 (+ R*_selfreport.csv)</small></label>
+      <div class="file-slot"><label for="f-reference" class="slot-name">기준 그룹 기록 <small>혼자 푼 사람(R)의 R*_responses.csv 여러 개 + R*_selfreport.csv (또는 reference_responses.csv)</small></label>
         <input type="file" id="f-reference" accept=".csv,text/csv" multiple>
         <button id="btn-sample-ref" type="button" class="small">합성 기준 데이터 사용 (앱 점검용)</button></div>
       <label class="file-slot"><span class="slot-name">정답표 <small>answer_key.csv</small></span>
         <input type="file" id="f-answer-key" accept=".csv,text/csv"></label>
-      <label class="file-slot"><span class="slot-name">AI 풀이 라이브러리 <small>선택</small></span>
+      <label class="file-slot"><span class="slot-name">AI 풀이 라이브러리 <small>ai_library.csv (AI01… 기록을 진행자 도구로 정리), 선택</small></span>
         <input type="file" id="f-ai" accept=".csv,text/csv"></label>
     </div>
     <div class="row file-actions">
@@ -2111,6 +2111,9 @@ function renderTopNotices() {
   const box = $('notices');
   box.replaceChildren();
   const notices = [...fileNotes.responses, ...fileNotes.events, ...fileNotes.reference];
+  // 응시 기록 칸에 기준 그룹(R)·AI 라이브러리(AI) 번호가 있으면 안내
+  const wrongSlot = [...new Set(files.responses.flatMap((t) => t.rows).map((r) => String(r.examinee_id).trim()).filter((id) => /^(R|AI)\d+$/.test(id)))].sort();
+  if (wrongSlot.length) notices.push(`응시 기록 칸에 기준 그룹(R)·AI 풀이(AI) 번호가 있습니다 (${wrongSlot.join(', ')}). 응시 기록 칸에는 판단할 응시자(P, 리허설은 T)만 넣고, R 파일은 기준 그룹 칸에만 넣어 주세요.`);
   // 같은 세션이 응시 기록과 기준 그룹에 모두 있으면 자기 자신과 비교하게 됨
   if (files.reference && files.responses.length) {
     const key = (r) => `${String(r.examinee_id).trim()}|${String(r.set_id).trim()}`;

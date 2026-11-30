@@ -395,6 +395,9 @@ function renderTopNotices() {
   const box = $('notices');
   box.replaceChildren();
   const notices = [...fileNotes.responses, ...fileNotes.events, ...fileNotes.reference];
+  // 응시 기록 칸에 기준 그룹(R)·AI 라이브러리(AI) 번호가 있으면 안내
+  const wrongSlot = [...new Set(files.responses.flatMap((t) => t.rows).map((r) => String(r.examinee_id).trim()).filter((id) => /^(R|AI)\d+$/.test(id)))].sort();
+  if (wrongSlot.length) notices.push(`응시 기록 칸에 기준 그룹(R)·AI 풀이(AI) 번호가 있습니다 (${wrongSlot.join(', ')}). 응시 기록 칸에는 판단할 응시자(P, 리허설은 T)만 넣고, R 파일은 기준 그룹 칸에만 넣어 주세요.`);
   // 같은 세션이 응시 기록과 기준 그룹에 모두 있으면 자기 자신과 비교하게 됨
   if (files.reference && files.responses.length) {
     const key = (r) => `${String(r.examinee_id).trim()}|${String(r.set_id).trim()}`;
