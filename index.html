@@ -686,17 +686,39 @@ function confirmModal({ title, body, okText, cancelText = '돌아가기', onOk }
   modalRoot.replaceChildren(el('div', { class: 'modal-backdrop' }, box));
 }
 
-/** 2초 동안 누르고 있어야 실행되는 버튼 (진행자용, 실수 방지) */
+/**
+ * 2초 동안 누르고 있어야 실행되는 버튼 (진행자용, 실수 방지)
+ * - 마우스·터치패드(꾹 눌러 클릭한 채로)·터치: 2초 누르기
+ * - 키보드: 버튼에 초점을 두고 Enter 또는 스페이스를 2초 누르기
+ * - 짧게 누르면 '2초 동안 누르고 있어 주세요' 안내가 잠깐 나옴
+ */
 function holdButton(text, onDone, cls = 'primary') {
-  const btn = el('button', { class: `hold-button ${cls}`, type: 'button' }, el('span', { class: 'hold-fill' }), el('span', {}, text));
+  const label = el('span', {}, text);
+  const btn = el('button', { class: `hold-button ${cls}`, type: 'button' }, el('span', { class: 'hold-fill' }), label);
   let timer = null;
-  const cancel = () => { clearTimeout(timer); timer = null; btn.classList.remove('holding'); };
-  btn.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
+  let startedAt = 0;
+  let hintTimer = null;
+  const showHint = () => {
+    label.textContent = '2초 동안 누르고 있어 주세요';
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => { label.textContent = text; }, 1800);
+  };
+  const reset = () => { clearTimeout(timer); timer = null; btn.classList.remove('holding'); };
+  const start = () => {
+    if (timer) return;
+    clearTimeout(hintTimer);
+    label.textContent = text;
+    startedAt = Date.now();
     btn.classList.add('holding');
-    timer = setTimeout(() => { cancel(); onDone(); }, HOLD_MS);
-  });
-  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, cancel);
+    timer = setTimeout(() => { reset(); onDone(); }, HOLD_MS);
+  };
+  const release = () => { if (!timer) return; const short = Date.now() - startedAt < HOLD_MS; reset(); if (short) showHint(); };
+  btn.addEventListener('pointerdown', (e) => { e.preventDefault(); start(); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, release);
+  const isKey = (e) => e.key === 'Enter' || e.key === ' ';
+  btn.addEventListener('keydown', (e) => { if (!isKey(e)) return; e.preventDefault(); if (!e.repeat) start(); });
+  btn.addEventListener('keyup', (e) => { if (!isKey(e)) return; e.preventDefault(); release(); });
+  btn.addEventListener('blur', reset);
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
   return btn;
 }
@@ -982,6 +1004,13 @@ function shareFiles(files) {
 
 function renderDone() {
   const files = rec.exportFiles();
+  const id = rec.examineeId;
+  const toStart = () => {
+    localStorage.removeItem(ACTIVE_KEY);
+    rec = null;
+    savedClicks.clear();
+    renderStart();
+  };
   const canShare = typeof navigator !== 'undefined' && navigator.canShare
     && navigator.canShare({ files: [new File(['x'], 'x.csv', { type: 'text/csv' })] });
   const fileButtons = files.map((f) => el('button', {
@@ -1002,14 +1031,26 @@ function renderDone() {
       el('div', { class: 'row' },
         el('button', { onclick: saveAll }, '3개 모두 다시 저장'),
         canShare ? el('button', { onclick: () => shareFiles(files) }, '공유 메뉴로 3개 보내기 (아이패드: 파일에 저장)') : null),
-      el('p', { class: 'hint' }, '기록은 이 기기의 브라우저에도 남아 있어 언제든 다시 저장할 수 있습니다. 회수가 끝나면 시작 화면에서 삭제하세요.'),
+      el('p', { class: 'hint' }, '기록은 이 기기의 브라우저에도 남아 있어 언제든 다시 저장할 수 있습니다. 회수가 끝나면 시작 화면에서 삭제하세요. 연습·점검으로 푼 기록은 아래 \'이 기록 삭제하고 처음으로\'로 바로 지울 수 있습니다.'),
       el('div', { class: 'big-actions' },
-        holdButton('다음 응시자 준비 (2초 누르기)', () => {
-          localStorage.removeItem(ACTIVE_KEY);
-          rec = null;
-          savedClicks.clear();
-          renderStart();
-        }, ''))))));
+        el('button', {
+          type: 'button',
+          onclick: () => confirmModal({
+            title: '다음 응시자 준비',
+            body: [`${id}의 결과 파일 3개를 저장했는지 확인해 주세요.`, `${id} 기록은 이 기기에 남아 있어, 시작 화면의 '이 기기에 저장된 기록'에서 다시 저장하거나 삭제할 수 있습니다.`],
+            okText: '다음 응시자 준비',
+            onOk: toStart,
+          }),
+        }, '다음 응시자 준비'),
+        el('button', {
+          type: 'button', class: 'ghost',
+          onclick: () => confirmModal({
+            title: `${id} 기록 삭제하고 처음으로`,
+            body: ['이 기기에서 이 응시자의 기록을 지우고 시작 화면으로 돌아갑니다. 지운 기록은 되돌릴 수 없습니다.', '실제 응시 기록이면 결과 파일 3개를 저장해 회수했는지 먼저 확인해 주세요.'],
+            okText: '삭제하고 처음으로',
+            onOk: () => { localStorage.removeItem(STORE_PREFIX + id); toStart(); },
+          }),
+        }, '이 기록 삭제하고 처음으로'))))));
 }
 
 // -----------------------------------------------------------------------------

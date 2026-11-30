@@ -66,4 +66,5 @@ input[type="text"] {
   background: rgba(255, 255, 255, 0.35); pointer-events: none;
 }
 .hold-button.holding .hold-fill { width: 100%; transition: width 2s linear; }
+.hold-button:not(.primary) .hold-fill { background: rgba(31, 95, 174, 0.25); } /* 흰 버튼에서도 차오르는 게 보이게 */
 .hold-button span { position: relative; }
