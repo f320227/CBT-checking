@@ -776,7 +776,8 @@ export function classifySession(metrics, thresholds, config) {
   const hits = RULES.filter((r) => rules[r].status === FLAG_HIT);
   const { tracks, order, top, score, other_score: otherScore, combine } = scoreFromHits(hits, cfg);
   const axisHits = hits.filter((r) => rules[r].axis).length;
-  const stage = stageOf(score, metrics.n_time_valid, cfg);
+  // 그 세트의 기준(기준 그룹)이 없으면 규칙을 하나도 계산할 수 없으므로 '정상 범위'가 아니라 '판단 보류'
+  const stage = t ? stageOf(score, metrics.n_time_valid, cfg) : '판단 보류';
 
   // 사유: 점수가 높은 트랙부터
   const reasons = [];
@@ -789,7 +790,10 @@ export function classifySession(metrics, thresholds, config) {
   if (!scored.length) summary = `${stage} · 0점`;
   else if (combine === 'sum') summary = `${stage} · ${score}점 · ${scored.map(part).join(' + ')}`;
   else summary = `${stage} · ${score}점 · ${part(scored[0])}${scored.length > 1 ? ` / 참고: ${scored.slice(1).map(part).join(', ')}` : ''}`;
-  if (stage === '판단 보류') {
+  if (!t) {
+    summary = `판단 보류 · 세트 ${metrics.set_id} 기준 데이터 없음 (규칙 계산 불가)`;
+    reasons.unshift(`세트 ${metrics.set_id}를 혼자 푼 기준 그룹 기록이 없어 비교할 수 없음`);
+  } else if (stage === '판단 보류') {
     summary = `판단 보류 · 시간 기록 유효 ${metrics.n_time_valid}문항 (최소 ${cfg.min_items}문항) · ${score}점`;
     reasons.unshift(`시간 기록이 유효한 문항 ${metrics.n_time_valid}개 (최소 ${cfg.min_items}개 필요)`);
   }

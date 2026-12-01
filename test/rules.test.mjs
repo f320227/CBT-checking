@@ -316,3 +316,16 @@ test('추가: 규칙 값 손 계산 (①·②·③)', () => {
   close(v.rule_time_reversal.value, ((106 + 120) / 2) / ((40 + 42 + 45 + 47 + 50) / 5)); // 맞힌 어려움(X8·X10) 평균 ÷ 맞힌 중간 평균
   assert.equal(RULE_INFO.rule_reversal.name, '정답률 역전');
 });
+
+test('추가: 그 세트의 기준 그룹 기록이 없으면 정상 범위가 아니라 판단 보류', () => {
+  // 기준 그룹은 세트 X만 있고, 판단 대상은 세트 Y
+  const keyY = KEY.map((k) => ({ ...k, set_id: 'Y', item_id: k.item_id.replace('X', 'Y') }));
+  const itemsY = ITEMS.map((it) => ({ ...it, set_id: 'Y', item_id: it.item_id.replace('X', 'Y') }));
+  const recY = session('P01', NORMAL_TIMES, AXIS_ANSWERS).map((r) => ({ ...r, set_id: 'Y', item_id: r.item_id.replace('X', 'Y') }));
+  const out = runEngine({ records: recY, referenceRecords: refGroup(12), answerKey: [...KEY, ...keyY], items: [...ITEMS, ...itemsY], config: CFG });
+  const s = out.sessions[0];
+  assert.equal(s.stage, '판단 보류');
+  assert.equal(s.summary, '판단 보류 · 세트 Y 기준 데이터 없음 (규칙 계산 불가)');
+  assert.ok(RULES.every((r) => s.rules[r].status === '계산 불가'));
+  assert.ok(out.dashboard.notices.some((n) => n.includes('세트 Y: 기준 데이터 없음')));
+});
