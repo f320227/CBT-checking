@@ -16,7 +16,8 @@
   "seat_layout": {
     "rows": 1,
     "cols": 8,
-    "row_labels": "A"
+    "row_labels": "A",
+    "display_cols": 4
   },
   "rules": {
     "difficulty_source": "points",

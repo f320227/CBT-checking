@@ -507,7 +507,8 @@ function renderMap() {
   const rows = String(layout.row_labels || '').split('').slice(0, layout.rows);
   const sessions = viewSessions().filter((s) => S.setFilter === 'all' || s.set_id === S.setFilter);
   const map = $('seat-map');
-  map.style.gridTemplateColumns = `repeat(${layout.cols}, minmax(0, 1fr))`;
+  // display_cols: 화면에 한 줄에 놓을 좌석 수 (예: A-01~A-08을 4개씩 2줄로). 없으면 cols
+  map.style.gridTemplateColumns = `repeat(${layout.display_cols || layout.cols}, minmax(0, 1fr))`;
   const inLayout = new Set();
   const cells = [];
   for (const r of rows) {
