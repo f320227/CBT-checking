@@ -148,13 +148,13 @@ test('③-3 A 시간 일정함은 정답률이 합격선(0.6) 이상일 때만 �
   console.log(`    6/10 → ${pass.summary} / 5/10 → ${fail.summary}`);
 });
 
-test('③-4 5판 시간 규칙 값 손 계산 (D 시간 폭, E 난이도 시간 차, F 어려운 문항 평균, G 가장 긴 문항 ÷ 중앙값)', () => {
+test('③-4 5판 시간 규칙 값 손 계산 (D 시간 폭, E 난이도 시간 차(첫 문항 제외), F 어려운 문항 평균, G 가장 긴 문항 ÷ 중앙값)', () => {
   const th = buildThresholds(refGroup(12), KEY, CFG, { items: ITEMS }).by_set.X;
   const t = [80, 20, 22, 24, 26, 28, 30, 25, 27, 29];               // 첫 문항만 80초(AI 준비), 나머지 20~30초
   const [m] = computeMetrics(session('P10', t, Array(10).fill(1)), KEY, CFG);
   const v = ruleValues(m, th.difficulty, null, CFG);
   close(v.rule_time_spread.value, (quantile(t, 0.75) - quantile(t, 0.25)) / quantile(t, 0.5));
-  close(v.rule_hard_easy.value, quantile([25, 27, 29], 0.5) / quantile([80, 20], 0.5)); // 어려움 X8~X10 중앙값 27 ÷ 쉬움 X1·X2 중앙값 50
+  close(v.rule_hard_easy.value, quantile([25, 27, 29], 0.5) / 20);  // 어려움 X8~X10 중앙값 27 ÷ 쉬움 중앙값 20 (첫 문항 X1 80초는 제외, X2만)
   close(v.rule_hard_fast.value, (25 + 27 + 29) / 3);
   close(v.rule_no_long_item.value, 30 / quantile(t.slice(1), 0.5));  // 첫 문항(80초) 제외 최댓값 30 ÷ 중앙값
   assert.equal(v.rule_no_long_item.max_item, 'X7');

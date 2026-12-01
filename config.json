@@ -33,11 +33,11 @@
     },
     "fixed_thresholds": {
       "rule_time_spread": 0.6,
-      "rule_hard_easy": 2.0,
-      "rule_hard_fast": 35,
+      "rule_hard_easy": 2.2,
+      "rule_hard_fast": 40,
       "rule_time_constancy": 0.5,
       "rule_no_long_item": 2.0,
-      "rule_floor_time": 15
+      "rule_floor_time": 17
     },
     "min_items_for_spread": 4,
     "tracks": {

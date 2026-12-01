@@ -37,8 +37,8 @@ export const DEFAULT_CONFIG = Object.freeze({
     track_combine: 'max',        // 확인 우선순위 점수: max(두 트랙 중 높은 쪽, 기본) | sum(모든 규칙 점수 합)
     // 5판: AI 특징이 강한 규칙(D·E·F)에 40, 약한 규칙에 15·10. ② AI 응답 일치는 0점(참고로만 표시)
     weights: { rule_reversal: 40, rule_ai_match: 0, rule_time_reversal: 15, rule_time_spread: 40, rule_hard_easy: 40, rule_hard_fast: 40, rule_time_constancy: 15, rule_no_long_item: 15, rule_floor_time: 10 },
-    // 고정 기준값: 기준 그룹 분위수 대신 이 값으로 판단 (8명 실험 데이터에 맞춰 정한 값, CRITERIA.md 참고). 없는 규칙은 분위수
-    fixed_thresholds: { rule_time_spread: 0.6, rule_hard_easy: 2.0, rule_hard_fast: 35, rule_time_constancy: 0.5, rule_no_long_item: 2.0, rule_floor_time: 15 },
+    // 고정 기준값: 기준 그룹 분위수 대신 이 값으로 판단 (최종 테스트 P01~P07 데이터에 맞춰 정한 값, CRITERIA.md 참고). 없는 규칙은 분위수
+    fixed_thresholds: { rule_time_spread: 0.6, rule_hard_easy: 2.2, rule_hard_fast: 40, rule_time_constancy: 0.5, rule_no_long_item: 2.0, rule_floor_time: 17 },
     min_items_for_spread: 4,     // D 시간 폭: 시간 기록이 유효한 문항이 이보다 적으면 계산 불가
     stage_cuts: { observe: 30, check: 50 },          // 30점 이상 '관찰', 50점 이상 '확인 필요'
     accuracy_gate_min: 0.6,      // A 시간 일정함은 B 정답률이 이 값(합격선) 이상일 때만 인정
@@ -550,17 +550,18 @@ export function ruleValues(m, difficulty, aiItems, cfg = DEFAULT_CONFIG) {
   const rD = { value: null, n: times.length };
   if (times.length >= c.rules.min_items_for_spread) { rD.q1 = quantile(times, 0.25); rD.q3 = quantile(times, 0.75); rD.med = median(times); rD.value = (rD.q3 - rD.q1) / rD.med; }
   else rD.note = `시간 기록이 유효한 문항 ${times.length}개 (${c.rules.min_items_for_spread}개 미만)`;
-  // E 난이도 시간 차 = 어려운 문항 시간 중앙값 ÷ 쉬운 문항 시간 중앙값
+  // E 난이도 시간 차 = 어려운 문항 시간 중앙값 ÷ 쉬운 문항 시간 중앙값 (세트의 첫 문항은 문제 읽기·AI 준비 시간이 섞이므로 제외)
+  const firstId = (m.items || [])[0] ? m.items[0].item_id : null;
   const hardT2 = valid.filter((x) => difficulty.hard.includes(x.item_id)).map((x) => x.time);
-  const easyT2 = valid.filter((x) => difficulty.easy.includes(x.item_id)).map((x) => x.time);
-  const rE = { value: null, hard_med: medOf(hardT2), easy_med: medOf(easyT2), hard_n: hardT2.length, easy_n: easyT2.length };
-  if (hardT2.length && easyT2.length) rE.value = rE.hard_med / rE.easy_med;
-  else rE.note = hardT2.length ? '쉬운 문항(시간 유효) 없음' : '어려운 문항(시간 유효) 없음';
+  const easyT2 = valid.filter((x) => difficulty.easy.includes(x.item_id) && x.item_id !== firstId).map((x) => x.time);
+  const hardE = valid.filter((x) => difficulty.hard.includes(x.item_id) && x.item_id !== firstId).map((x) => x.time);
+  const rE = { value: null, hard_med: medOf(hardE), easy_med: medOf(easyT2), hard_n: hardE.length, easy_n: easyT2.length };
+  if (hardE.length && easyT2.length) rE.value = rE.hard_med / rE.easy_med;
+  else rE.note = hardE.length ? '첫 문항을 뺀 쉬운 문항(시간 유효) 없음' : '어려운 문항(시간 유효) 없음';
   // F 어려운 문항 평균 시간 (초)
   const rF = { value: avg(hardT2), n: hardT2.length };
   if (rF.value === null) rF.note = '어려운 문항(시간 유효) 없음';
   // G 가장 오래 걸린 문항 ÷ 중앙값 (세트의 첫 문항은 AI 준비 시간 등이 섞이므로 제외)
-  const firstId = (m.items || [])[0] ? m.items[0].item_id : null;
   const rest = valid.filter((x) => x.item_id !== firstId);
   const rG = { value: null };
   if (rest.length >= 2) { const mx = rest.reduce((a, b) => (b.time > a.time ? b : a)); rG.max_item = mx.item_id; rG.max_time = mx.time; rG.med = median(rest.map((x) => x.time)); rG.value = mx.time / rG.med; }
@@ -773,7 +774,7 @@ function ruleText(rule, v, b) {
   if (rule === 'rule_time_reversal') return `맞힌 어려운 문항 평균 ${v.hard_mean.toFixed(1)}초 ÷ 맞힌 중간 문항 평균 ${v.mid_mean.toFixed(1)}초 (값 ${f2(v.value)}, ${bt})`;
   if (rule === 'rule_time_constancy') return `시간 변동계수 (값 ${f2(v.value)}, ${bt}) · 정답률 ${v.n_correct}/${v.n_total} = ${f2(v.accuracy)} ${v.accuracy >= v.gate ? '≥' : '<'} 합격선 ${f2(v.gate)}${v.accuracy >= v.gate ? '' : ' → 인정 안 함'}`;
   if (rule === 'rule_time_spread') return `가운데 50% 문항 시간 ${v.q1.toFixed(1)}~${v.q3.toFixed(1)}초 ÷ 중앙값 ${v.med.toFixed(1)}초 (값 ${f2(v.value)}, ${bt})`;
-  if (rule === 'rule_hard_easy') return `어려운 문항 중앙값 ${v.hard_med.toFixed(1)}초 ÷ 쉬운 문항 중앙값 ${v.easy_med.toFixed(1)}초 (값 ${f2(v.value)}배, ${bt})`;
+  if (rule === 'rule_hard_easy') return `어려운 문항 중앙값 ${v.hard_med.toFixed(1)}초 ÷ 쉬운 문항 중앙값 ${v.easy_med.toFixed(1)}초, 첫 문항 제외 (값 ${f2(v.value)}배, ${bt})`;
   if (rule === 'rule_hard_fast') return `어려운 문항 ${v.n}개 평균 ${Number(v.value).toFixed(1)}초 (${b.value === null ? '기준 없음' : `기준 ${Number(b.value).toFixed(1)}초`})`;
   if (rule === 'rule_no_long_item') return `가장 오래 걸린 ${v.max_item} ${v.max_time.toFixed(1)}초 ÷ 중앙값 ${v.med.toFixed(1)}초, 첫 문항 제외 (값 ${f2(v.value)}배, ${bt})`;
   return `가장 빠른 문항 평균 (값 ${Number(v.value).toFixed(1)}초, ${b.value === null ? '기준 없음' : `기준 ${Number(b.value).toFixed(1)}초`})`;
