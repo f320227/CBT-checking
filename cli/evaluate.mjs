@@ -88,9 +88,10 @@ function main() {
   L.push('');
   const rc = thresholds.config_used && thresholds.config_used.rules;
   if (rc) {
-    L.push(`- 규칙 점수: 정답률 역전 ${rc.weights.rule_reversal}, AI 응답 일치 ${rc.weights.rule_ai_match}, 난이도-시간 역전 ${rc.weights.rule_time_reversal}, 시간 일정함 ${rc.weights.rule_time_constancy}, 바닥 시간 ${rc.weights.rule_floor_time}`);
+    L.push(`- 규칙 점수: ${Object.entries(rc.weights).map(([r, w]) => `${r} ${w}${w === 0 ? '(참고)' : ''}`).join(', ')}`);
+    if (rc.fixed_thresholds && Object.keys(rc.fixed_thresholds).length) L.push(`- 고정 기준값: ${Object.entries(rc.fixed_thresholds).map(([r, v]) => `${r} ${v}`).join(', ')}`);
     if (rc.tracks) {
-      const nm = { rule_reversal: '①', rule_ai_match: '②', rule_time_reversal: '③', rule_time_constancy: 'A', rule_floor_time: 'C' };
+      const nm = { rule_reversal: '①', rule_ai_match: '②', rule_time_reversal: '③', rule_time_constancy: 'A', rule_floor_time: 'C', rule_time_spread: 'D', rule_hard_easy: 'E', rule_hard_fast: 'F', rule_no_long_item: 'G' };
       for (const tr of Object.values(rc.tracks)) L.push(`- ${tr.name} 트랙: 축 ${tr.axis.map((r) => nm[r]).join('·')}${tr.bonus && tr.bonus.length ? ` / 가점 ${tr.bonus.map((r) => nm[r]).join('·')}` : ''}`);
       L.push(`- 점수 합치는 방식: ${rc.track_combine === 'sum' ? '모든 규칙 점수 합 (sum)' : '두 트랙 점수 중 높은 쪽 (max)'} · A 인정 조건: 정답률 ${rc.accuracy_gate_min} 이상 · ① 쉬움 정답률이 비슷한 기준 세션 ${Math.round(rc.reversal_quantile * 100)}분위 (최소 ${rc.reversal_peer_min}개)`);
     }
@@ -98,13 +99,15 @@ function main() {
   }
   L.push('');
   if (thresholds.by_set) {
-    L.push('| 세트 | 기준 세션 | 쉬움 / 어려움 | AI 오답 문항 | ① 경계 | ② 경계 | ③ 경계 | A 경계 | C 경계 |');
-    L.push('|---|---|---|---|---|---|---|---|---|');
+    const RK = Object.keys(Object.values(thresholds.by_set)[0]?.rules || {});
+    const SH = { rule_reversal: '①', rule_ai_match: '②', rule_time_reversal: '③', rule_time_constancy: 'A', rule_floor_time: 'C', rule_time_spread: 'D', rule_hard_easy: 'E', rule_hard_fast: 'F', rule_no_long_item: 'G' };
+    L.push(`| 세트 | 기준 세션 | 쉬움 / 어려움 | AI 오답 문항 | ${RK.map((r) => `${SH[r] || r} 경계`).join(' | ')} |`);
+    L.push(`|---|---|---|---|${RK.map(() => '---').join('|')}|`);
     const bd = (b) => (b.per_session
       ? ((b.by_easy || []).map((x) => `쉬움 ${x.easy_rate.toFixed(2)}: ${x.value === null ? '계산 불가' : x.value.toFixed(2)} (${x.n}개)`).join('<br>') || '계산 불가')
       : (b.value === null ? '계산 불가' : Number(b.value).toFixed(2)));
     for (const [setId, t] of Object.entries(thresholds.by_set)) {
-      L.push(`| ${setId} | ${t.n_reference_sessions} | ${t.difficulty.easy.join(', ') || '-'} / ${t.difficulty.hard.join(', ') || '-'} | ${t.ai_wrong_items ? (t.ai_wrong_items.map((x) => x.item_id).join(', ') || '없음') : '라이브러리 없음'} | ${bd(t.rules.rule_reversal)} | ${bd(t.rules.rule_ai_match)} | ${bd(t.rules.rule_time_reversal)} | ${bd(t.rules.rule_time_constancy)} | ${bd(t.rules.rule_floor_time)} |`);
+      L.push(`| ${setId} | ${t.n_reference_sessions} | ${t.difficulty.easy.join(', ') || '-'} / ${t.difficulty.hard.join(', ') || '-'} | ${t.ai_wrong_items ? (t.ai_wrong_items.map((x) => x.item_id).join(', ') || '없음') : '라이브러리 없음'} | ${RK.map((r) => `${bd(t.rules[r])}${t.rules[r].method === 'fixed' ? ' (고정)' : ''}`).join(' | ')} |`);
     }
   } else {
     L.push('same_round 모드: 세션마다 기준이 다르며 `thresholds.json`의 `by_session`에 저장되어 있음.');
@@ -133,7 +136,12 @@ function main() {
   L.push('');
   L.push('| 규칙 | 점수 | normal 해당 | ai 해당 | normal 계산 불가 | ai 계산 불가 |');
   L.push('|---|---|---|---|---|---|');
-  const RN = [['rule_time_constancy', '[전체 사용] A 시간 일정함 (축, 정답률 조건)'], ['rule_floor_time', '[전체 사용] C 바닥 시간 (가점)'], ['rule_reversal', '[선별 사용] ① 정답률 역전 (축)'], ['rule_ai_match', '[선별 사용] ② AI 응답 일치 (축)'], ['rule_time_reversal', '[선별 사용] ③ 난이도-시간 역전 (가점)']];
+  // 규칙 이름은 thresholds.json에 저장된 트랙 설정에서 만듦 (규칙 목록을 여기서 고정하지 않음)
+  const NAMES = { rule_reversal: '① 정답률 역전', rule_ai_match: '② AI 응답 일치', rule_time_reversal: '③ 난이도-시간 역전', rule_time_constancy: 'A 시간 일정함', rule_floor_time: 'C 바닥 시간',
+    rule_time_spread: 'D 시간 폭 좁음', rule_hard_easy: 'E 난이도 시간 차 없음', rule_hard_fast: 'F 어려운 문항 빠름', rule_no_long_item: 'G 오래 고민한 문항 없음' };
+  const RN = rc && rc.tracks
+    ? Object.values(rc.tracks).flatMap((tr) => [...tr.axis.map((r) => [r, `[${tr.name}] ${NAMES[r] || r} (축)`]), ...tr.bonus.map((r) => [r, `[${tr.name}] ${NAMES[r] || r} (가점)`])])
+    : Object.entries(NAMES);
   for (const [r, name] of RN) {
     const n = (c, st) => byCond(c).filter((s) => s[`${r}_status`] === st).length;
     L.push(`| ${name} | ${rc ? rc.weights[r] : '-'} | ${n('normal', '해당')}/${nNormal} | ${n('ai', '해당')}/${nAi} | ${n('normal', '계산 불가')}/${nNormal} | ${n('ai', '계산 불가')}/${nAi} |`);

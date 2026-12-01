@@ -1,4 +1,5 @@
 ﻿# 합성 데이터(테스트용) - 가정을 넣어 만든 데이터로 엔진 동작만 확인한 결과이며 실제 응시 기록·검증 결과가 아님
+# 평행 문항 가정: 세트 X·Y의 기준 세션을 합쳐 기준값 계산 (세트 X 12개, 세트 Y 12개)
 source,type,session_id,set_id,item_id,metric,message
 records,time_missing,P02|X,X,X03,,문항 X03: 시간 기록 없음 (시간 지표에서 제외)
 records,time_zero,P03|Y,Y,Y05,,문항 Y05: 시간이 0초 (시간 지표에서 제외)
@@ -11,3 +12,4 @@ records,time_missing,P10|Y,Y,Y03,,문항 Y03: 시간 기록 없음 (시간 지�
 records,time_missing,P10|Y,Y,Y04,,문항 Y04: 시간 기록 없음 (시간 지표에서 제외)
 records,time_missing,P10|Y,Y,Y05,,문항 Y05: 시간 기록 없음 (시간 지표에서 제외)
 reference,time_missing,R05|X,X,X04,,문항 X04: 시간 기록 없음 (시간 지표에서 제외)
+thresholds,reference_pooled,,,,,"평행 문항 가정: 세트 X·Y의 기준 세션을 합쳐 기준값 계산 (세트 X 12개, 세트 Y 12개)"

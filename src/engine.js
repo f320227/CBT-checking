@@ -31,11 +31,15 @@ export const DEFAULT_CONFIG = Object.freeze({
     difficulty_source: 'points', // 난이도: points(배점 2=쉬움·3=중간·4=어려움) | reference(기준 그룹 정답률 3등분)
     // 트랙: 규칙마다 한 트랙에만 속함. axis = 축 규칙, bonus = 가점 규칙
     tracks: {
-      full: { name: '전체 사용', desc: '시험 내내 AI를 쓰는 사람', axis: ['rule_time_constancy'], bonus: ['rule_floor_time'] },
+      full: { name: '전체 사용', desc: '시험 내내 AI를 쓰는 사람', axis: ['rule_time_spread', 'rule_hard_easy', 'rule_hard_fast'], bonus: ['rule_time_constancy', 'rule_no_long_item', 'rule_floor_time'] },
       selective: { name: '선별 사용', desc: '어려운 문제에만 AI를 쓰는 사람', axis: ['rule_reversal', 'rule_ai_match'], bonus: ['rule_time_reversal'] },
     },
     track_combine: 'max',        // 확인 우선순위 점수: max(두 트랙 중 높은 쪽, 기본) | sum(모든 규칙 점수 합)
-    weights: { rule_reversal: 40, rule_ai_match: 40, rule_time_reversal: 15, rule_time_constancy: 40, rule_floor_time: 15 },
+    // 5판: AI 특징이 강한 규칙(D·E·F)에 40, 약한 규칙에 15·10. ② AI 응답 일치는 0점(참고로만 표시)
+    weights: { rule_reversal: 40, rule_ai_match: 0, rule_time_reversal: 15, rule_time_spread: 40, rule_hard_easy: 40, rule_hard_fast: 40, rule_time_constancy: 15, rule_no_long_item: 15, rule_floor_time: 10 },
+    // 고정 기준값: 기준 그룹 분위수 대신 이 값으로 판단 (8명 실험 데이터에 맞춰 정한 값, CRITERIA.md 참고). 없는 규칙은 분위수
+    fixed_thresholds: { rule_time_spread: 0.6, rule_hard_easy: 2.0, rule_hard_fast: 35, rule_time_constancy: 0.5, rule_no_long_item: 2.0, rule_floor_time: 15 },
+    min_items_for_spread: 4,     // D 시간 폭: 시간 기록이 유효한 문항이 이보다 적으면 계산 불가
     stage_cuts: { observe: 30, check: 50 },          // 30점 이상 '관찰', 50점 이상 '확인 필요'
     accuracy_gate_min: 0.6,      // A 시간 일정함은 B 정답률이 이 값(합격선) 이상일 때만 인정
     reversal_quantile: 0.95,     // ① 정답률 역전: 쉬움 정답률이 비슷한 기준 세션 안에서 이 분위 이상
@@ -62,8 +66,13 @@ export const RULE_INFO = Object.freeze({
   rule_time_reversal: { name: '난이도-시간 역전', short: '③', direction: 'low', reason: '어려운 문항을 중간 문항보다 빨리 맞힘' },
   rule_time_constancy: { name: '시간 일정함', short: 'A', direction: 'low', reason: '문항과 무관하게 풀이 시간이 일정함' },
   rule_floor_time: { name: '바닥 시간', short: 'C', direction: 'high', reason: '빨리 푼 문항이 하나도 없음' },
+  // 5판 추가: 시험 내내 AI를 쓰면 '찍기 → 묻기 → 답 듣기' 시간이 문항 난이도와 상관없이 비슷해짐
+  rule_time_spread: { name: '시간 폭 좁음', short: 'D', direction: 'low', reason: '대부분의 문항을 비슷한 시간에 풂 (튀는 문항 제외)' },
+  rule_hard_easy: { name: '난이도 시간 차 없음', short: 'E', direction: 'low', reason: '어려운 문항과 쉬운 문항에 걸린 시간이 비슷함' },
+  rule_hard_fast: { name: '어려운 문항 빠름', short: 'F', direction: 'low', reason: '어려운(4점) 문항을 빨리 끝냄' },
+  rule_no_long_item: { name: '오래 고민한 문항 없음', short: 'G', direction: 'low', reason: '다른 문항보다 훨씬 오래 걸린 문항이 없음 (첫 문항 제외)' },
 });
-export const RULES = ['rule_reversal', 'rule_ai_match', 'rule_time_reversal', 'rule_time_constancy', 'rule_floor_time'];
+export const RULES = ['rule_reversal', 'rule_ai_match', 'rule_time_reversal', 'rule_time_spread', 'rule_hard_easy', 'rule_hard_fast', 'rule_time_constancy', 'rule_no_long_item', 'rule_floor_time'];
 export const TRACKS = ['full', 'selective'];
 
 // A·B·C 표시 정보 (A·C는 규칙으로도 쓰고, B는 A의 인정 조건)
@@ -107,6 +116,7 @@ export function resolveConfig(config) {
   rules.weights = { ...DEFAULT_CONFIG.rules.weights, ...(cr.weights || {}) };
   rules.stage_cuts = { ...DEFAULT_CONFIG.rules.stage_cuts, ...(cr.stage_cuts || {}) };
   rules.tracks = cr.tracks || DEFAULT_CONFIG.rules.tracks;
+  rules.fixed_thresholds = cr.fixed_thresholds || DEFAULT_CONFIG.rules.fixed_thresholds;
   return { ...DEFAULT_CONFIG, ...c, rules };
 }
 
@@ -141,6 +151,10 @@ export function validateConfig(config) {
     }
   }
   for (const r of RULES) if (!seen.has(r)) errors.push(`${RULE_INFO[r].name}이 어느 트랙에도 없음`);
+  for (const [r, v] of Object.entries(cfg.rules.fixed_thresholds || {})) {
+    if (!RULES.includes(r)) errors.push(`fixed_thresholds에 알 수 없는 규칙 ${r}`);
+    else if (!(typeof v === 'number' && Number.isFinite(v))) errors.push(`${RULE_INFO[r].name} 고정 기준값이 숫자가 아님 (${v})`);
+  }
   for (const r of RULES) {
     const w = weights[r];
     if (!(typeof w === 'number' && Number.isFinite(w) && w >= 0)) errors.push(`${RULE_INFO[r].name} 점수가 0 이상의 숫자가 아님 (${w})`);
@@ -528,7 +542,32 @@ export function ruleValues(m, difficulty, aiItems, cfg = DEFAULT_CONFIG) {
   if (m.A !== null && (m.B === null || m.B === undefined)) { rA.value = null; rA.note = '정답률 계산 불가 (합격선 조건 확인 불가)'; }
   const rC = { value: m.C, note: m.C === null ? `시간 기록이 유효한 문항 ${c.k}개 미만` : undefined };
 
-  return { rule_reversal: r1, rule_ai_match: r2, rule_time_reversal: r3, rule_time_constancy: rA, rule_floor_time: rC };
+  // ---- 5판 시간 규칙 (시간 기록이 유효한 문항만, 정답 여부와 무관) ----
+  const valid = (m.items || []).filter((x) => x.time !== null);
+  const times = valid.map((x) => x.time);
+  const medOf = (a) => (a.length ? median(a) : null);
+  // D 시간 폭 = (75분위 − 25분위) ÷ 중앙값 : 가운데 50% 문항의 시간 폭. 첫 문항 준비 시간 같은 튀는 값에 흔들리지 않음
+  const rD = { value: null, n: times.length };
+  if (times.length >= c.rules.min_items_for_spread) { rD.q1 = quantile(times, 0.25); rD.q3 = quantile(times, 0.75); rD.med = median(times); rD.value = (rD.q3 - rD.q1) / rD.med; }
+  else rD.note = `시간 기록이 유효한 문항 ${times.length}개 (${c.rules.min_items_for_spread}개 미만)`;
+  // E 난이도 시간 차 = 어려운 문항 시간 중앙값 ÷ 쉬운 문항 시간 중앙값
+  const hardT2 = valid.filter((x) => difficulty.hard.includes(x.item_id)).map((x) => x.time);
+  const easyT2 = valid.filter((x) => difficulty.easy.includes(x.item_id)).map((x) => x.time);
+  const rE = { value: null, hard_med: medOf(hardT2), easy_med: medOf(easyT2), hard_n: hardT2.length, easy_n: easyT2.length };
+  if (hardT2.length && easyT2.length) rE.value = rE.hard_med / rE.easy_med;
+  else rE.note = hardT2.length ? '쉬운 문항(시간 유효) 없음' : '어려운 문항(시간 유효) 없음';
+  // F 어려운 문항 평균 시간 (초)
+  const rF = { value: avg(hardT2), n: hardT2.length };
+  if (rF.value === null) rF.note = '어려운 문항(시간 유효) 없음';
+  // G 가장 오래 걸린 문항 ÷ 중앙값 (세트의 첫 문항은 AI 준비 시간 등이 섞이므로 제외)
+  const firstId = (m.items || [])[0] ? m.items[0].item_id : null;
+  const rest = valid.filter((x) => x.item_id !== firstId);
+  const rG = { value: null };
+  if (rest.length >= 2) { const mx = rest.reduce((a, b) => (b.time > a.time ? b : a)); rG.max_item = mx.item_id; rG.max_time = mx.time; rG.med = median(rest.map((x) => x.time)); rG.value = mx.time / rG.med; }
+  else rG.note = '첫 문항을 뺀 시간 유효 문항 2개 미만';
+
+  return { rule_reversal: r1, rule_ai_match: r2, rule_time_reversal: r3, rule_time_constancy: rA, rule_floor_time: rC,
+    rule_time_spread: rD, rule_hard_easy: rE, rule_hard_fast: rF, rule_no_long_item: rG };
 }
 
 // -----------------------------------------------------------------------------
@@ -573,7 +612,7 @@ export function reversalBoundary(peers, easyRate, config) {
   if (easyRate === null || easyRate === undefined || valid.length === 0) {
     return { value: null, method: 'none', method_text: METHOD_TEXT.none, n: 0, band: null };
   }
-  const EPS = 1e-9;
+  const EPS = 1e-6; // 쉬움 정답률이 ⅓ 단위일 때 반올림 오차를 넘도록
   const dists = [...new Set(valid.map((x) => Math.round(Math.abs(x.easy - easyRate) * 1e6) / 1e6))].sort((a, b) => a - b);
   let band = dists[dists.length - 1];
   for (const d of dists) {
@@ -614,6 +653,11 @@ function thresholdsForGroup(refMetrics, setId, keyItemIds, pointsOf, aiSet, cfg,
   const nRef = refValues.length;
   const rules = {};
   for (const r of RULES) rules[r] = boundaryOf(refValues.map((v) => v[r].value), RULE_INFO[r].direction, cfg);
+  // 고정 기준값이 있는 규칙은 기준 그룹 분위수 대신 그 값을 씀 (참고로 기준 그룹 분위수도 남김)
+  for (const [r, v] of Object.entries(cfg.rules.fixed_thresholds || {})) {
+    if (!rules[r]) continue;
+    rules[r] = { value: v, method: 'fixed', method_text: '고정 기준값', n: rules[r].n, reference_value: rules[r].value };
+  }
   // ① 정답률 역전은 세션마다 쉬움 정답률이 달라 기준값이 달라짐 → 기준 세션 값 쌍을 저장하고, 쉬움 정답률 단계별 기준값도 미리 계산
   const peers = refValues.filter((v) => v.rule_reversal.value !== null).map((v) => ({ easy: v.rule_reversal.easy_rate, hard: v.rule_reversal.value }));
   const nEasy = difficulty.easy.length;
@@ -708,7 +752,7 @@ function pickThreshold(thresholds, metrics) {
  */
 function ruleHit(rule, v, b, cfg) {
   if (v.value === null || v.value === undefined || b.value === null) return null;
-  const strict = cfg.rules.threshold_method !== 'quantile';
+  const strict = cfg.rules.threshold_method !== 'quantile' && b.method !== 'fixed'; // 고정 기준값은 '이하·이상'
   const above = (x, t) => (strict ? x > t : x >= t);
   const below = (x, t) => (strict ? x < t : x <= t);
   if (rule === 'rule_reversal') return above(v.value, b.value) && v.gap > cfg.rules.reversal_min_value;
@@ -728,6 +772,10 @@ function ruleText(rule, v, b) {
   if (rule === 'rule_ai_match') return `AI 오답 문항 ${v.total}개 중 ${v.matched.length}개에서 AI와 같은 오답 (${v.matched.length}/${v.total} 문항, ${bt})`;
   if (rule === 'rule_time_reversal') return `맞힌 어려운 문항 평균 ${v.hard_mean.toFixed(1)}초 ÷ 맞힌 중간 문항 평균 ${v.mid_mean.toFixed(1)}초 (값 ${f2(v.value)}, ${bt})`;
   if (rule === 'rule_time_constancy') return `시간 변동계수 (값 ${f2(v.value)}, ${bt}) · 정답률 ${v.n_correct}/${v.n_total} = ${f2(v.accuracy)} ${v.accuracy >= v.gate ? '≥' : '<'} 합격선 ${f2(v.gate)}${v.accuracy >= v.gate ? '' : ' → 인정 안 함'}`;
+  if (rule === 'rule_time_spread') return `가운데 50% 문항 시간 ${v.q1.toFixed(1)}~${v.q3.toFixed(1)}초 ÷ 중앙값 ${v.med.toFixed(1)}초 (값 ${f2(v.value)}, ${bt})`;
+  if (rule === 'rule_hard_easy') return `어려운 문항 중앙값 ${v.hard_med.toFixed(1)}초 ÷ 쉬운 문항 중앙값 ${v.easy_med.toFixed(1)}초 (값 ${f2(v.value)}배, ${bt})`;
+  if (rule === 'rule_hard_fast') return `어려운 문항 ${v.n}개 평균 ${Number(v.value).toFixed(1)}초 (${b.value === null ? '기준 없음' : `기준 ${Number(b.value).toFixed(1)}초`})`;
+  if (rule === 'rule_no_long_item') return `가장 오래 걸린 ${v.max_item} ${v.max_time.toFixed(1)}초 ÷ 중앙값 ${v.med.toFixed(1)}초, 첫 문항 제외 (값 ${f2(v.value)}배, ${bt})`;
   return `가장 빠른 문항 평균 (값 ${Number(v.value).toFixed(1)}초, ${b.value === null ? '기준 없음' : `기준 ${Number(b.value).toFixed(1)}초`})`;
 }
 
@@ -752,7 +800,7 @@ export function scoreFromHits(hitRules, config) {
   const tracks = {};
   for (const [key, tr] of Object.entries(cfg.rules.tracks)) {
     const list = [...tr.axis, ...(tr.bonus || [])];
-    const hitList = list.filter((r) => hitRules.includes(r));
+    const hitList = list.filter((r) => hitRules.includes(r) && w[r] > 0); // 0점 규칙(참고)은 점수·사유에 넣지 않음
     tracks[key] = {
       name: tr.name, desc: tr.desc || '', rules: list,
       score: hitList.reduce((sum, r) => sum + w[r], 0),
@@ -798,7 +846,7 @@ export function classifySession(metrics, thresholds, config) {
     };
   }
 
-  const hits = RULES.filter((r) => rules[r].status === FLAG_HIT);
+  const hits = RULES.filter((r) => rules[r].status === FLAG_HIT && rules[r].weight > 0); // 0점 규칙(참고)은 해당해도 세지 않음
   const { tracks, order, top, score, other_score: otherScore, combine } = scoreFromHits(hits, cfg);
   const axisHits = hits.filter((r) => rules[r].axis).length;
   // 그 세트의 기준(기준 그룹)이 없으면 규칙을 하나도 계산할 수 없으므로 '정상 범위'가 아니라 '판단 보류'

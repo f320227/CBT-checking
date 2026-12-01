@@ -1,13 +1,14 @@
 {
   "_notices": [
-    "합성 데이터(테스트용) - 가정을 넣어 만든 데이터로 엔진 동작만 확인한 결과이며 실제 응시 기록·검증 결과가 아님"
+    "합성 데이터(테스트용) - 가정을 넣어 만든 데이터로 엔진 동작만 확인한 결과이며 실제 응시 기록·검증 결과가 아님",
+    "평행 문항 가정: 세트 X·Y의 기준 세션을 합쳐 기준값 계산 (세트 X 12개, 세트 Y 12개)"
   ],
   "source_files": {
     "reference": "sample_synthetic_reference_responses.csv",
     "answer_key": "sample_synthetic_answer_key.csv"
   },
   "baseline_source": "reference_file",
-  "computed_at": "2026-11-29T17:19:14.355Z",
+  "computed_at": "2026-12-01T14:39:03.629Z",
   "config_used": {
     "k": 2,
     "min_items": 6,
@@ -19,9 +20,13 @@
           "name": "전체 사용",
           "desc": "시험 내내 AI를 쓰는 사람",
           "axis": [
-            "rule_time_constancy"
+            "rule_time_spread",
+            "rule_hard_easy",
+            "rule_hard_fast"
           ],
           "bonus": [
+            "rule_time_constancy",
+            "rule_no_long_item",
             "rule_floor_time"
           ]
         },
@@ -40,11 +45,24 @@
       "track_combine": "max",
       "weights": {
         "rule_reversal": 40,
-        "rule_ai_match": 40,
+        "rule_ai_match": 0,
         "rule_time_reversal": 15,
-        "rule_time_constancy": 40,
+        "rule_time_spread": 40,
+        "rule_hard_easy": 40,
+        "rule_hard_fast": 40,
+        "rule_time_constancy": 15,
+        "rule_no_long_item": 15,
+        "rule_floor_time": 10
+      },
+      "fixed_thresholds": {
+        "rule_time_spread": 0.6,
+        "rule_hard_easy": 2,
+        "rule_hard_fast": 35,
+        "rule_time_constancy": 0.5,
+        "rule_no_long_item": 2,
         "rule_floor_time": 15
       },
+      "min_items_for_spread": 4,
       "stage_cuts": {
         "observe": 30,
         "check": 50
@@ -66,7 +84,7 @@
   "by_set": {
     "X": {
       "set_id": "X",
-      "n_reference_sessions": 12,
+      "n_reference_sessions": 24,
       "difficulty": {
         "source": "points",
         "easy": [
@@ -195,7 +213,7 @@
         "rule_reversal": {
           "value": null,
           "method": "quantile",
-          "n": 12,
+          "n": 24,
           "per_session": true,
           "method_text": "쉬움 정답률이 비슷한 기준 세션의 95분위",
           "peers": [
@@ -246,58 +264,140 @@
             {
               "easy": 0.5,
               "hard": 0.3333333333333333
+            },
+            {
+              "easy": 1,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 1,
+              "hard": 0
+            },
+            {
+              "easy": 0.5,
+              "hard": 0
+            },
+            {
+              "easy": 0.5,
+              "hard": 0
+            },
+            {
+              "easy": 0.5,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 1,
+              "hard": 0.6666666666666666
+            },
+            {
+              "easy": 1,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 1,
+              "hard": 0.6666666666666666
+            },
+            {
+              "easy": 0.5,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 1,
+              "hard": 0
+            },
+            {
+              "easy": 0,
+              "hard": 0
+            },
+            {
+              "easy": 1,
+              "hard": 0.6666666666666666
             }
           ],
           "by_easy": [
             {
               "easy_rate": 0,
-              "value": 0.9166666666666666,
-              "n": 6,
+              "value": 0.8333333333333333,
+              "n": 11,
               "band": 0.5
             },
             {
               "easy_rate": 0.5,
-              "value": 0.9166666666666666,
-              "n": 6,
+              "value": 0.8499999999999996,
+              "n": 10,
               "band": 0
             },
             {
               "easy_rate": 1,
               "value": 1,
-              "n": 6,
+              "n": 13,
               "band": 0
             }
           ]
         },
         "rule_ai_match": {
-          "value": 0.5,
+          "value": 0.13333333333333403,
           "method": "quantile",
           "method_text": "기준 그룹 분위수 80분위",
-          "n": 12
+          "n": 24
         },
         "rule_time_reversal": {
-          "value": 1.0592264776402585,
+          "value": 0.9613820895967106,
           "method": "quantile",
           "method_text": "기준 그룹 분위수 20분위",
-          "n": 8
+          "n": 14
+        },
+        "rule_time_spread": {
+          "value": 0.6,
+          "method": "fixed",
+          "method_text": "고정 기준값",
+          "n": 24,
+          "reference_value": 0.3900042442863602
+        },
+        "rule_hard_easy": {
+          "value": 2,
+          "method": "fixed",
+          "method_text": "고정 기준값",
+          "n": 24,
+          "reference_value": 1.3968798665183537
+        },
+        "rule_hard_fast": {
+          "value": 35,
+          "method": "fixed",
+          "method_text": "고정 기준값",
+          "n": 24,
+          "reference_value": 70.26666666666667
         },
         "rule_time_constancy": {
-          "value": 0.3497065544752568,
-          "method": "quantile",
-          "method_text": "기준 그룹 분위수 20분위",
-          "n": 12
+          "value": 0.5,
+          "method": "fixed",
+          "method_text": "고정 기준값",
+          "n": 24,
+          "reference_value": 0.3112264756111879
+        },
+        "rule_no_long_item": {
+          "value": 2,
+          "method": "fixed",
+          "method_text": "고정 기준값",
+          "n": 24,
+          "reference_value": 1.4204957832864809
         },
         "rule_floor_time": {
-          "value": 41.64,
-          "method": "quantile",
-          "method_text": "기준 그룹 분위수 80분위",
-          "n": 12
+          "value": 15,
+          "method": "fixed",
+          "method_text": "고정 기준값",
+          "n": 24,
+          "reference_value": 46.260000000000005
         }
+      },
+      "pooled_counts": {
+        "X": 12,
+        "Y": 12
       }
     },
     "Y": {
       "set_id": "Y",
-      "n_reference_sessions": 12,
+      "n_reference_sessions": 24,
       "difficulty": {
         "source": "points",
         "easy": [
@@ -436,7 +536,7 @@
         "rule_reversal": {
           "value": null,
           "method": "quantile",
-          "n": 12,
+          "n": 24,
           "per_session": true,
           "method_text": "쉬움 정답률이 비슷한 기준 세션의 95분위",
           "peers": [
@@ -487,53 +587,135 @@
             {
               "easy": 1,
               "hard": 0.6666666666666666
+            },
+            {
+              "easy": 0.5,
+              "hard": 1
+            },
+            {
+              "easy": 1,
+              "hard": 0
+            },
+            {
+              "easy": 1,
+              "hard": 0
+            },
+            {
+              "easy": 1,
+              "hard": 1
+            },
+            {
+              "easy": 0.5,
+              "hard": 0
+            },
+            {
+              "easy": 0.5,
+              "hard": 0
+            },
+            {
+              "easy": 1,
+              "hard": 1
+            },
+            {
+              "easy": 1,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 0.5,
+              "hard": 0.6666666666666666
+            },
+            {
+              "easy": 1,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 0.5,
+              "hard": 0.3333333333333333
+            },
+            {
+              "easy": 0.5,
+              "hard": 0.3333333333333333
             }
           ],
           "by_easy": [
             {
               "easy_rate": 0,
-              "value": 0.3333333333333333,
-              "n": 5,
+              "value": 0.8333333333333333,
+              "n": 11,
               "band": 0.5
             },
             {
               "easy_rate": 0.5,
-              "value": 0.6666666666666666,
-              "n": 12,
-              "band": 0.5
+              "value": 0.8499999999999996,
+              "n": 10,
+              "band": 0
             },
             {
               "easy_rate": 1,
-              "value": 0.6666666666666666,
-              "n": 7,
+              "value": 1,
+              "n": 13,
               "band": 0
             }
           ]
         },
         "rule_ai_match": {
-          "value": 0,
+          "value": 0.13333333333333403,
           "method": "quantile",
           "method_text": "기준 그룹 분위수 80분위",
-          "n": 12
+          "n": 24
         },
         "rule_time_reversal": {
-          "value": 0.9495515695067265,
+          "value": 0.9613820895967106,
           "method": "quantile",
           "method_text": "기준 그룹 분위수 20분위",
-          "n": 6
+          "n": 14
+        },
+        "rule_time_spread": {
+          "value": 0.6,
+          "method": "fixed",
+          "method_text": "고정 기준값",
+          "n": 24,
+          "reference_value": 0.3900042442863602
+        },
+        "rule_hard_easy": {
+          "value": 2,
+          "method": "fixed",
+          "method_text": "고정 기준값",
+          "n": 24,
+          "reference_value": 1.3968798665183537
+        },
+        "rule_hard_fast": {
+          "value": 35,
+          "method": "fixed",
+          "method_text": "고정 기준값",
+          "n": 24,
+          "reference_value": 70.26666666666667
         },
         "rule_time_constancy": {
-          "value": 0.2976309854160789,
-          "method": "quantile",
-          "method_text": "기준 그룹 분위수 20분위",
-          "n": 12
+          "value": 0.5,
+          "method": "fixed",
+          "method_text": "고정 기준값",
+          "n": 24,
+          "reference_value": 0.3112264756111879
+        },
+        "rule_no_long_item": {
+          "value": 2,
+          "method": "fixed",
+          "method_text": "고정 기준값",
+          "n": 24,
+          "reference_value": 1.4204957832864809
         },
         "rule_floor_time": {
-          "value": 49.7,
-          "method": "quantile",
-          "method_text": "기준 그룹 분위수 80분위",
-          "n": 12
+          "value": 15,
+          "method": "fixed",
+          "method_text": "고정 기준값",
+          "n": 24,
+          "reference_value": 46.260000000000005
         }
+      },
+      "pooled_counts": {
+        "X": 12,
+        "Y": 12
       }
     }
   },
@@ -547,6 +729,16 @@
       "item_id": "X04",
       "metric": "",
       "message": "문항 X04: 시간 기록 없음 (시간 지표에서 제외)"
+    },
+    {
+      "source": "thresholds",
+      "type": "reference_pooled",
+      "session_id": "",
+      "examinee_id": "",
+      "set_id": "",
+      "item_id": "",
+      "metric": "",
+      "message": "평행 문항 가정: 세트 X·Y의 기준 세션을 합쳐 기준값 계산 (세트 X 12개, 세트 Y 12개)"
     }
   ]
 }

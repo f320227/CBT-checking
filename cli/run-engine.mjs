@@ -12,7 +12,7 @@
 // =============================================================================
 import fs from 'node:fs';
 import path from 'node:path';
-import { runEngine } from '../src/engine.js';
+import { runEngine, RULES, RULE_INFO } from '../src/engine.js';
 import { isAppCheckId } from '../src/recorder.js';
 import { ROOT, SYNTHETIC_NOTICE, parseArgs, readCSVFile, writeText, writeCSV, loadConfig, fileHasSyntheticMark } from './io.mjs';
 import { drawScatter, panelsFromSessions } from './svg.mjs';
@@ -56,7 +56,7 @@ function main() {
   const notices = [...(isSynthetic ? [SYNTHETIC_NOTICE] : []), ...checkNotes, ...freezeNotes, ...dashboard.notices];
 
   // 1) session_scores.csv (확인 우선순위 순: 점수 높은 순 → 다른 트랙 점수 → 축 규칙 수)
-  const R = ['rule_reversal', 'rule_ai_match', 'rule_time_reversal', 'rule_time_constancy', 'rule_floor_time'];
+  const R = RULES;
   const scoreRows = sessions.map((s, i) => ({
     rank: i + 1,
     session_id: s.session_id, examinee_id: s.examinee_id, set_id: s.set_id, seat_id: s.seat_id,
@@ -112,8 +112,9 @@ function main() {
       const b = (r) => (t.rules[r].value === null ? '계산 불가' : Number(t.rules[r].value).toFixed(2));
       console.log(`  세트 ${setId}: 기준 세션 ${t.n_reference_sessions}개 | 쉬움 ${t.difficulty.easy.join(',') || '-'} / 어려움 ${t.difficulty.hard.join(',') || '-'} | AI 오답 문항 ${t.ai_wrong_items ? t.ai_wrong_items.map((x) => x.item_id).join(',') || '없음' : '라이브러리 없음'}`);
       const rev = (t.rules.rule_reversal.by_easy || []).map((x) => `쉬움 ${x.easy_rate.toFixed(2)}→${x.value === null ? '계산 불가' : x.value.toFixed(2)}`).join(', ') || '계산 불가';
-      console.log(`    전체 사용 트랙: A≤${b('rule_time_constancy')} (정답률 ${config.rules?.accuracy_gate_min ?? 0.6} 이상일 때만) · C≥${b('rule_floor_time')}  (${t.rules.rule_floor_time.method_text})`);
-      console.log(`    선별 사용 트랙: ①≥[${rev}] (${t.rules.rule_reversal.method_text}) · ②>${b('rule_ai_match')} · ③≤${b('rule_time_reversal')}`);
+      const sym = (r) => (RULE_INFO[r].direction === 'low' ? '≤' : (r === 'rule_ai_match' ? '>' : '≥'));
+      const fmt = (r) => (r === 'rule_reversal' ? `①≥[${rev}]` : `${RULE_INFO[r].short}${sym(r)}${b(r)}${t.rules[r].method === 'fixed' ? '(고정)' : ''}`);
+      for (const tr of Object.values(config.rules.tracks)) console.log(`    ${tr.name} 트랙: ${[...tr.axis, ...tr.bonus].map(fmt).join(' · ')}`);
     }
   }
   console.log(`판단 대상 ${sessions.length}세션: ` + Object.entries(dashboard.stage_counts).map(([k, v]) => `${k} ${v}/${sessions.length}`).join(', '));

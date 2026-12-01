@@ -22,19 +22,36 @@
     "difficulty_source": "points",
     "weights": {
       "rule_reversal": 40,
-      "rule_ai_match": 40,
+      "rule_ai_match": 0,
       "rule_time_reversal": 15,
-      "rule_time_constancy": 40,
+      "rule_time_spread": 40,
+      "rule_hard_easy": 40,
+      "rule_hard_fast": 40,
+      "rule_time_constancy": 15,
+      "rule_no_long_item": 15,
+      "rule_floor_time": 10
+    },
+    "fixed_thresholds": {
+      "rule_time_spread": 0.6,
+      "rule_hard_easy": 2.0,
+      "rule_hard_fast": 35,
+      "rule_time_constancy": 0.5,
+      "rule_no_long_item": 2.0,
       "rule_floor_time": 15
     },
+    "min_items_for_spread": 4,
     "tracks": {
       "full": {
         "name": "전체 사용",
         "desc": "시험 내내 AI를 쓰는 사람",
         "axis": [
-          "rule_time_constancy"
+          "rule_time_spread",
+          "rule_hard_easy",
+          "rule_hard_fast"
         ],
         "bonus": [
+          "rule_time_constancy",
+          "rule_no_long_item",
           "rule_floor_time"
         ]
       },

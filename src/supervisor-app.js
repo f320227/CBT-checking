@@ -583,11 +583,11 @@ function renderDetail() {
       const sym = x.direction === 'high' ? (strict ? '>' : '≥') : (strict ? '<' : '≤');
       const bound = x.boundary === null || x.boundary === undefined ? '기준 없음' : `${sym} ${Number(x.boundary).toFixed(x.short === 'C' ? 1 : 2)}`;
       return el('tr', {},
-        el('td', {}, `${x.short} ${x.name}`, el('br'), el('small', { class: 'muted' }, `${x.axis ? '축' : '가점'} · ${x.weight}점${key === 'rule_time_constancy' ? ' · 정답률 조건' : ''}`)),
+        el('td', {}, `${x.short} ${x.name}`, el('br'), el('small', { class: 'muted' }, x.weight === 0 ? '참고 · 점수 없음' : `${x.axis ? '축' : '가점'} · ${x.weight}점${key === 'rule_time_constancy' ? ' · 정답률 조건' : ''}`)),
         el('td', {}, x.value === null ? '-' : Number(x.value).toFixed(x.short === 'C' ? 1 : 2), el('br'), el('small', { class: 'muted' }, x.text)),
         el('td', {}, bound, el('br'), el('small', { class: 'muted' }, x.method_text || '')),
         el('td', { class: x.status === '해당' ? 'flag-hit' : '' }, x.status),
-        el('td', { class: x.points ? 'flag-hit' : '' }, `+${x.points}`));
+        el('td', { class: x.points ? 'flag-hit' : '' }, x.weight === 0 ? '참고' : `+${x.points}`));
     };
     const cuts = r.stage_cuts || { observe: 30, check: 50 };
     const gate = (S.config.rules && S.config.rules.accuracy_gate_min) ?? 0.6;

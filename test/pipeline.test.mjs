@@ -34,7 +34,7 @@ test('파이프라인: 10문항 1세션이 기록 → 엔진(확인 우선순위
   const wrongOther = (item) => [1, 2, 3, 4, 5].find((v) => v !== correct[item]);
 
   // 답: AI 오답 문항은 AI와 같은 오답, 쉬운 문항은 틀리고, 나머지는 맞힘 (정답률 6/10 = 합격선)
-  // 시간: 문항마다 60초로 일정 → 전체 사용 트랙 A(시간 일정함, 정답률 조건 충족) + 선별 사용 트랙 ②
+  // 시간: 문항마다 60초로 일정 → 전체 사용 트랙(D 시간 폭·E 난이도 시간 차·A 시간 일정함 등), ② AI 응답 일치는 참고로만
   const answers = {};
   for (const item of synSets.X) {
     if (aiWrong[item]) answers[item] = aiWrong[item];
@@ -61,7 +61,10 @@ test('파이프라인: 10문항 1세션이 기록 → 엔진(확인 우선순위
   assert.equal(s.n_correct, 6);
   assert.equal(s.rules.rule_time_constancy.status, '해당');
   assert.equal(s.rules.rule_ai_match.status, '해당');
-  assert.equal(s.tracks.full.score, s.rules.rule_time_constancy.points + s.rules.rule_floor_time.points);
+  assert.equal(s.rules.rule_ai_match.points, 0);                                    // ② AI 응답 일치는 참고(0점)
+  // 전체 사용 트랙 점수 = 그 트랙에서 해당한 규칙 점수의 합
+  assert.equal(s.tracks.full.score, [...config.rules.tracks.full.axis, ...config.rules.tracks.full.bonus].reduce((t, r) => t + s.rules[r].points, 0));
+  assert.equal(s.rules.rule_time_spread.status, '해당');                            // 문항마다 60초 → 시간 폭 0
   assert.equal(s.score, Math.max(s.tracks.full.score, s.tracks.selective.score)); // 두 트랙 중 높은 쪽
   assert.ok(s.score >= 50);
   assert.equal(s.stage, '확인 필요');
