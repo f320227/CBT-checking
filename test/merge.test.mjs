@@ -124,7 +124,7 @@ test('끝까지: 응시자별 파일 → merge-results → run-engine → evalua
   const scores = parseCSV(fs.readFileSync(path.join(tmp, 'results', 'session_scores.csv'), 'utf8'));
   assert.equal(scores.length, 8);                       // P01~P04 × 2세트 (T01 없음)
   assert.ok(scores.every((s) => s.examinee_id.startsWith('P')));
-  assert.equal(scores[0].n_reference_sessions, '6');
+  assert.equal(scores[0].n_reference_sessions, '12');  // 평행 문항 가정(reference_pooling): 세트 X 6 + Y 6
   const e = node(['cli/evaluate.mjs', '--results-dir', path.join(tmp, 'results'), '--labels', path.join(dataDir, 'labels.csv')]);
   assert.equal(e.status, 0, e.stderr);
   const md = fs.readFileSync(path.join(tmp, 'results', 'evaluation.md'), 'utf8');

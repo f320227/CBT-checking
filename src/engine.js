@@ -24,6 +24,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   k: 2,                          // C(바닥 시간)에 쓰는 '가장 빠른 문항' 개수
   min_items: 6,                  // 시간 기록이 유효한 문항이 이보다 적으면 '판단 보류'
   baseline_source: 'reference_file', // 기준 데이터 출처: reference_file | same_round
+  reference_pooling: 'none',     // none(세트마다 따로) | parallel_forms(세트 X·Y가 평행 문항이라 가정하고 모든 세트의 기준 세션을 합쳐 기준값 계산)
   min_reference_per_set: 5,      // 세트당 기준 세션이 이보다 적으면 '기준 데이터 부족' 경고
   min_sample_sessions: 8,        // 판단 대상 세션이 이보다 적으면 '표본 부족' 경고
   rules: {
@@ -89,6 +90,7 @@ const METHOD_TEXT = {
 
 // 상단 공지(notices)로 올릴 경고 종류
 const NOTICE_TYPES = new Set([
+  'reference_self_excluded', 'reference_pooled',
   'reference_insufficient', 'reference_missing_set', 'sample_insufficient',
   'ai_library_missing', 'ai_wrong_items_few', 'ai_runs_few', 'difficulty_missing',
 ]);
@@ -605,7 +607,11 @@ function thresholdsForGroup(refMetrics, setId, keyItemIds, pointsOf, aiSet, cfg,
     if (aiItems.length < cfg.rules.ai_min_wrong_items) warn('ai_wrong_items_few', 'rule_ai_match', `AI 오답 문항 ${aiItems.length}개 (${cfg.rules.ai_min_wrong_items}개 미만) → AI 응답 일치 0점 처리`);
   }
 
-  const refValues = refMetrics.map((m) => ruleValues(m, difficulty, aiItems, cfg));
+  // 평행 문항 가정(reference_pooling: parallel_forms): 다른 세트의 기준 세션도 그 세트의 난이도·AI 오답 문항으로 규칙 값을 계산해 합침
+  const others = extra.others || [];
+  const refValues = refMetrics.map((m) => ruleValues(m, difficulty, aiItems, cfg))
+    .concat(others.flatMap((o) => o.refMetrics.map((m) => ruleValues(m, o.difficulty, o.aiItems, cfg))));
+  const nRef = refValues.length;
   const rules = {};
   for (const r of RULES) rules[r] = boundaryOf(refValues.map((v) => v[r].value), RULE_INFO[r].direction, cfg);
   // ① 정답률 역전은 세션마다 쉬움 정답률이 달라 기준값이 달라짐 → 기준 세션 값 쌍을 저장하고, 쉬움 정답률 단계별 기준값도 미리 계산
@@ -618,10 +624,11 @@ function thresholdsForGroup(refMetrics, setId, keyItemIds, pointsOf, aiSet, cfg,
     by_easy: nEasy ? Array.from({ length: nEasy + 1 }, (_, i) => { const e = i / nEasy; const b = reversalBoundary(peers, e, cfg); return { easy_rate: e, value: b.value, n: b.n, band: b.band }; }) : [],
   };
 
-  if (refMetrics.length < cfg.min_reference_per_set) {
-    warn('reference_insufficient', '', `기준 데이터 부족 (기준 세션 ${refMetrics.length}개 < ${cfg.min_reference_per_set}개)`);
+  if (nRef < cfg.min_reference_per_set) {
+    warn('reference_insufficient', '', `기준 데이터 부족 (기준 세션 ${nRef}개 < ${cfg.min_reference_per_set}개)`);
   }
-  const entry = { set_id: setId, n_reference_sessions: refMetrics.length, difficulty, ai_wrong_items: aiItems, ai_runs: aiSet ? aiSet.runs : 0, rules };
+  const entry = { set_id: setId, n_reference_sessions: nRef, difficulty, ai_wrong_items: aiItems, ai_runs: aiSet ? aiSet.runs : 0, rules };
+  if (others.length) entry.pooled_counts = Object.fromEntries([[setId, refMetrics.length], ...others.map((o) => [o.setId, o.refMetrics.length])].sort());
   if (extra.session_id) entry.excluded_session_id = extra.session_id;
   return { entry, warnings };
 }
@@ -647,26 +654,44 @@ export function buildThresholds(referenceRecords, answerKey, config, options = {
   const keyMap = buildKeyMap(answerKey);
   let refMetrics = computeMetrics(referenceRecords, answerKey, cfg);
   if (options.excludeSessionId) refMetrics = refMetrics.filter((m) => m.session_id !== options.excludeSessionId);
+  if (options.excludeExamineeId) refMetrics = refMetrics.filter((m) => m.examinee_id !== options.excludeExamineeId); // 본인 기록 제외
   const aiInfo = Array.isArray(options.aiLibrary) && options.aiLibrary.length ? summarizeAiLibrary(options.aiLibrary, keyMap) : null;
   const pointsOf = pointsMap(options.items);
+  const pool = cfg.reference_pooling === 'parallel_forms';
+  const aiSetOf = (setId) => (aiInfo === null ? undefined : (aiInfo[setId] || { runs: 0, items: {} }));
 
   const warnings = [];
   for (const m of refMetrics) for (const w of m.warnings) warnings.push({ ...w, source: 'reference' });
-  const bySet = {};
-  for (const setId of [...new Set(refMetrics.map((m) => m.set_id))].sort()) {
+  // 합치기: 정답표에 있는 모든 세트에 기준을 만듦 (그 세트를 혼자 푼 기록이 없어도 다른 세트 기록으로 계산)
+  const sets = pool ? [...keyMap.keys()].sort() : [...new Set(refMetrics.map((m) => m.set_id))].sort();
+  const basics = {}; // 세트별 난이도·AI 오답 문항 (다른 세트의 기준 세션 값을 계산할 때 씀)
+  for (const setId of sets) {
+    const refS = refMetrics.filter((m) => m.set_id === setId);
     const keyIds = [...(keyMap.get(setId) || new Map()).keys()];
-    const { entry, warnings: w } = thresholdsForGroup(refMetrics.filter((m) => m.set_id === setId), setId, keyIds, pointsOf,
-      aiInfo === null ? undefined : (aiInfo[setId] || { runs: 0, items: {} }), cfg,
-      options.excludeSessionId ? { session_id: options.excludeSessionId } : {});
+    const difficulty = itemDifficulty(refS, keyIds, cfg, pointsOf);
+    const aiSet = aiSetOf(setId);
+    const aiItems = aiSet === undefined ? null : Object.entries(aiSet.items || {}).filter(([, v]) => v.ai_wrong).map(([item_id, v]) => ({ item_id, ai_answers: v.ai_answers, mode: v.mode, n: v.n }));
+    basics[setId] = { setId, refMetrics: refS, keyIds, difficulty, aiItems };
+  }
+  const bySet = {};
+  for (const setId of sets) {
+    const b = basics[setId];
+    const extra = options.excludeSessionId ? { session_id: options.excludeSessionId } : {};
+    if (pool) extra.others = sets.filter((o) => o !== setId).map((o) => basics[o]);
+    const { entry, warnings: w } = thresholdsForGroup(b.refMetrics, setId, b.keyIds, pointsOf, aiSetOf(setId), cfg, extra);
     bySet[setId] = entry;
     warnings.push(...w);
+  }
+  if (pool && sets.length > 1) {
+    warnings.push({ source: 'thresholds', type: 'reference_pooled', session_id: '', examinee_id: '', set_id: '', item_id: '', metric: '',
+      message: `평행 문항 가정: 세트 ${sets.join('·')}의 기준 세션을 합쳐 기준값 계산 (${sets.map((x) => `세트 ${x} ${basics[x].refMetrics.length}개`).join(', ')})` });
   }
   return { baseline_source: cfg.baseline_source, computed_at: new Date().toISOString(), config_used: configUsed(cfg), by_set: bySet, warnings };
 }
 
 function pickThreshold(thresholds, metrics) {
   if (!thresholds) return null;
-  if (thresholds.by_session && thresholds.by_session[metrics.session_id]) return thresholds.by_session[metrics.session_id];
+  if (thresholds.by_session && metrics.session_id in thresholds.by_session) return thresholds.by_session[metrics.session_id];
   if (thresholds.by_set && thresholds.by_set[metrics.set_id]) return thresholds.by_set[metrics.set_id];
   return null;
 }
@@ -871,6 +896,21 @@ export function runEngine({ records, referenceRecords = [], answerKey, aiLibrary
       throw new Error('baseline_source가 reference_file이면 기준 그룹 기록(referenceRecords)이 필요합니다.');
     }
     thresholds = buildThresholds(referenceRecords, answerKey, cfg, { aiLibrary, items });
+    // 판단 대상이 기준 그룹 기록에도 있으면(실험 참가자의 혼자 푼 세트를 기준으로 쓰는 경우) 그 사람의 기록을 모두 뺀 기준으로 판단
+    const refIds = new Set(referenceRecords.map((r) => toText(r.examinee_id)));
+    const selfIds = [...new Set(metricsList.map((m) => m.examinee_id).filter((id) => refIds.has(id)))].sort();
+    if (selfIds.length) {
+      thresholds.by_session = {};
+      for (const id of selfIds) {
+        const own = buildThresholds(referenceRecords, answerKey, cfg, { aiLibrary, items, excludeExamineeId: id });
+        for (const m of metricsList.filter((x) => x.examinee_id === id)) {
+          // 본인을 빼면 기준이 없는 세트는 null → 본인 기록으로 대신 비교하지 않고 '판단 보류'
+          thresholds.by_session[m.session_id] = own.by_set[m.set_id] ? { ...own.by_set[m.set_id], excluded_examinee_id: id } : null;
+        }
+      }
+      thresholds.warnings.push({ source: 'thresholds', type: 'reference_self_excluded', session_id: '', examinee_id: '', set_id: '', item_id: '', metric: '',
+        message: `본인 기록 제외: 기준 그룹 기록에도 있는 응시자 ${selfIds.length}명(${selfIds.join(', ')})은 본인 기록을 모두 뺀 기준으로 판단` });
+    }
   } else if (cfg.baseline_source === 'same_round') {
     // 같은 세트의 다른 응시자들로 기준 계산, 판단 대상 세션 자신은 제외
     const aiInfo = Array.isArray(aiLibrary) && aiLibrary.length ? summarizeAiLibrary(aiLibrary, keyMap) : null;

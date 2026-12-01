@@ -152,7 +152,7 @@ function combineReference(tables) {
   }
   if (excluded.size) notes.push(`기준 그룹: 자기보고에서 도움을 받았다고 답한 세션 ${excluded.size}개 제외 (${[...excluded].sort().join(', ')})`);
   const nonR = [...new Set(rows.map((r) => String(r.examinee_id).trim()).filter((id) => !/^R\d+$/.test(id)))].sort();
-  if (nonR.length) notes.push(`기준 그룹 기록에 R로 시작하지 않는 응시자 번호가 있습니다 (${nonR.join(', ')}). 기준 그룹이 맞는지 확인해 주세요.`);
+  if (nonR.length) notes.push(`기준 그룹 기록에 R로 시작하지 않는 응시자 번호가 있습니다 (${nonR.join(', ')}). 실험 참가자의 혼자 푼 세트를 기준으로 쓰는 경우라면 정상입니다 (본인 기록은 자동으로 뺌).`);
   const bySet = {};
   for (const key of new Set(rows.map(keyOf))) { const set = key.split('|')[1]; bySet[set] = (bySet[set] || 0) + 1; }
   const all = [...respTables, ...selfTables];
@@ -420,7 +420,7 @@ function renderTopNotices() {
     const key = (r) => `${String(r.examinee_id).trim()}|${String(r.set_id).trim()}`;
     const refKeys = new Set(files.reference.rows.map(key));
     const both = [...new Set(files.responses.flatMap((t) => t.rows).map(key).filter((k) => refKeys.has(k)))].sort();
-    if (both.length) notices.push(`같은 세션이 응시 기록과 기준 그룹 기록에 모두 있습니다 (${both.join(', ')}). 자기 자신과 비교하게 되니 기준 그룹 파일을 확인해 주세요.`);
+    if (both.length) notices.push(`같은 세션이 응시 기록과 기준 그룹 기록에 모두 있습니다 (${both.join(', ')}). 판단할 때는 그 응시자 본인의 기록을 기준에서 모두 빼고 계산합니다.`);
   }
   if (checkIds.length) notices.push(`앱 점검용 기록(${checkIds.join(', ')})을 불러온 상태입니다. 실험 데이터가 아닙니다.`);
   if ((files.responses.length || files.events.length) && !files.aiLibrary) notices.push('AI 응답 일치: 라이브러리 없음(0점 처리) — AI 풀이 라이브러리 파일을 불러오면 계산합니다.');

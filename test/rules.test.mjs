@@ -329,3 +329,37 @@ test('추가: 그 세트의 기준 그룹 기록이 없으면 정상 범위가 �
   assert.ok(RULES.every((r) => s.rules[r].status === '계산 불가'));
   assert.ok(out.dashboard.notices.some((n) => n.includes('세트 Y: 기준 데이터 없음')));
 });
+
+test('추가: 평행 문항 합치기 + 본인 기록 제외 — 실험 참가자의 혼자 푼 세트만으로 기준을 만들 때', () => {
+  // 세트 Y = 세트 X와 같은 구조(평행 문항). 8명이 X는 혼자, Y는 AI → 혼자 푼 기록은 X뿐
+  const KEYY = KEY.map((k) => ({ ...k, set_id: 'Y', item_id: k.item_id.replace('X', 'Y') }));
+  const ITEMSY = ITEMS.map((it) => ({ ...it, set_id: 'Y', item_id: it.item_id.replace('X', 'Y') }));
+  const toY = (recs) => recs.map((r) => ({ ...r, set_id: 'Y', item_id: r.item_id.replace('X', 'Y') }));
+  const people = refGroup(8, 'P');                                                      // P01~P08의 세트 X (혼자)
+  const ys = [...new Set(people.map((r) => r.examinee_id))].flatMap((id) => toY(session(id, Array(10).fill(60), Array(10).fill(1)))); // 세트 Y (AI처럼: 일정한 시간, 모두 맞힘)
+  const records = [...people, ...ys];
+  const self = [...new Set(people.map((r) => r.examinee_id))].flatMap((id) => [
+    { examinee_id: id, set_id: 'X', external_help: 'no' }, { examinee_id: id, set_id: 'Y', external_help: 'yes' }]);
+  const refRecords = records.filter((r) => self.find((x) => x.examinee_id === r.examinee_id && x.set_id === r.set_id).external_help === 'no'); // 화면이 하는 자기보고 제외와 같음
+  const cfgPool = { ...CFG, reference_pooling: 'parallel_forms' };
+  const out = runEngine({ records, referenceRecords: refRecords, answerKey: [...KEY, ...KEYY], items: [...ITEMS, ...ITEMSY], config: cfgPool });
+  // 세트 Y도 기준이 생김 (X 기준 세션을 합침), 본인은 빠져 7개
+  const y0 = out.sessions.find((s) => s.session_id === 'P01|Y');
+  const x0 = out.sessions.find((s) => s.session_id === 'P01|X');
+  assert.notEqual(y0.stage, '판단 보류');
+  assert.equal(y0.n_reference_sessions, 7);
+  assert.equal(x0.n_reference_sessions, 7);
+  assert.equal(out.thresholds.by_session['P01|X'].excluded_examinee_id, 'P01');
+  assert.ok(out.dashboard.notices.some((n) => n.startsWith('본인 기록 제외')));
+  assert.ok(out.dashboard.notices.some((n) => n.startsWith('평행 문항 가정')));
+  // 일정한 시간(60초)·모두 맞힘인 Y 세션은 전체 사용 트랙 A + C로 확인 필요
+  assert.equal(y0.rules.rule_time_constancy.status, '해당');
+  assert.equal(y0.stage, '확인 필요');
+  // 합치지 않으면(none) 세트 Y는 혼자 푼 기록이 없어 판단 보류
+  const none = runEngine({ records, referenceRecords: refRecords, answerKey: [...KEY, ...KEYY], items: [...ITEMS, ...ITEMSY], config: { ...CFG, reference_pooling: 'none' } });
+  assert.equal(none.sessions.find((s) => s.session_id === 'P01|Y').stage, '판단 보류');
+  // 본인 기록 제외: X 세션의 기준값이 본인을 넣었을 때와 다름 (자기 자신과 비교하지 않음)
+  const withSelf = buildThresholds(refRecords, [...KEY, ...KEYY], cfgPool, { items: [...ITEMS, ...ITEMSY] }).by_set.X;
+  assert.equal(withSelf.n_reference_sessions, 8);
+  console.log(`    ${y0.session_id}: ${y0.summary} / ${x0.session_id}: ${x0.summary} (기준 세션 ${x0.n_reference_sessions}개, 본인 제외)`);
+});

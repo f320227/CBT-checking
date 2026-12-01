@@ -2,6 +2,7 @@
   "k": 2,
   "min_items": 6,
   "baseline_source": "reference_file",
+  "reference_pooling": "parallel_forms",
   "min_reference_per_set": 5,
   "min_sample_sessions": 8,
   "exam": {
