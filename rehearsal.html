@@ -23,7 +23,7 @@
     ul.check { list-style: none; padding-left: 0; margin: 6px 0; }
     ul.check li { padding: 3px 0 3px 30px; position: relative; }
     ul.check li::before { content: ''; position: absolute; left: 4px; top: 7px; width: 15px; height: 15px; border: 1.5px solid var(--ink); border-radius: 3px; }
-    .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .card { border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 12px; }
     .card .big { font-size: 19px; font-weight: 700; }
     .card a { word-break: break-all; font-size: 12px; }
@@ -45,7 +45,7 @@
 <main>
   <button class="print-btn" onclick="window.print()">인쇄하기</button>
   <h1>패턴가드 최종 테스트 진행표 (문항 v3)</h1>
-  <p class="sub">날짜 ____월 ____일 ____:____ · 실험 응시자 P01~P12 · 기준 그룹 R21~R32 · AI 풀이 AI11~AI13 · 진행자 겸 감독관 · Windows 노트북(Chrome·Edge)<br>
+  <p class="sub">날짜 ____월 ____일 ____:____ · 실험 응시자 8명 P01~P08 (좌석 A-01~A-08) · 기준 그룹 R21~R32 · AI 풀이 AI11~AI13 · 진행자 겸 감독관 · Windows 노트북(Chrome·Edge)<br>
     <strong>문항 v3</strong>: 세트마다 12문항 — 2점 3개(01~03) · 3점 6개(04~09) · 4점 3개(10~12) · <strong>제한 시간 세트당 40분</strong> · 판단 기준 4판(투트랙)</p>
 
   <div class="goal">
@@ -69,7 +69,7 @@
             ② 기준 그룹 R21~R32 응시 (3장) — 실험에 참여하지 않는 사람, 혼자만<br>
             ③ 제한 시간: 세트당 <strong>40분</strong>으로 정함 (응시 화면 시작 화면에 '제한 시간 세트당 40분'이 보이는지 확인)<br>
             ④ <strong>판단 기준 고정</strong>: Claude에게 '실험 전 고정' 요청 (점수·분위·문항·엔진 지문 기록)</td><td>□① □② □③ □④</td></tr>
-      <tr><td><strong>B. 실험 당일</strong><br><span class="muted">약 2시간</span></td><td>P01~P12 같은 공간에서 응시 (시간표 2장, 진행자 체크 5장)</td><td>□</td></tr>
+      <tr><td><strong>B. 실험 당일</strong><br><span class="muted">약 2시간</span></td><td>P01~P08 같은 공간에서 응시 (시간표 2장, 진행자 체크 5장)</td><td>□</td></tr>
       <tr><td><strong>C. 분석·평가</strong><br><span class="muted">당일 또는 다음 날</span></td><td>감독관 화면에 파일 넣기 (6장) → 평가표 채우기 (7장) → 결과를 Claude에게 보내 점검</td><td>□</td></tr>
     </table>
   </section>
@@ -85,7 +85,7 @@
       <tr><td>1:05–1:45</td><td><strong>세트 2</strong> (최대 40분)</td><td>응시자 / 진행자: 관찰·메모</td></tr>
       <tr><td>1:45–2:00</td><td>자기보고 → 파일 3개 저장 → USB로 진행자 노트북에 모으기 → 응시 노트북에서 '이 기록 삭제하고 처음으로'</td><td>응시자 → 진행자</td></tr>
     </table>
-    <p class="muted">세트는 40분 전에 '제출'해도 됩니다(일찍 끝낸 사람은 조용히 대기). 노트북이 모자라면 두 조로 나눠 같은 시간표를 두 번 진행합니다.</p>
+    <p class="muted">세트는 40분 전에 '제출'해도 됩니다(일찍 끝낸 사람은 조용히 대기). 좌석은 A-01~A-08 한 줄입니다. 노트북이 모자라면 두 조(P01~P04 / P05~P08)로 나눠 같은 시간표를 두 번 진행합니다.</p>
     <h3>실험 응시자 카드 (각자 노트북에서 자기 링크 열기)</h3>
     <div class="card-grid">
       <div class="card"><div class="big">P01 · 좌석 A-01</div><div>세트 순서 X → Y</div>
@@ -98,20 +98,12 @@
         <a href="https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P04&amp;seat=A-04">https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P04&amp;seat=A-04</a></div>
       <div class="card"><div class="big">P05 · 좌석 A-05</div><div>세트 순서 X → Y</div>
         <a href="https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P05&amp;seat=A-05">https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P05&amp;seat=A-05</a></div>
-      <div class="card"><div class="big">P06 · 좌석 B-01</div><div>세트 순서 X → Y</div>
-        <a href="https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P06&amp;seat=B-01">https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P06&amp;seat=B-01</a></div>
-      <div class="card"><div class="big">P07 · 좌석 B-02</div><div>세트 순서 Y → X</div>
-        <a href="https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P07&amp;seat=B-02">https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P07&amp;seat=B-02</a></div>
-      <div class="card"><div class="big">P08 · 좌석 B-03</div><div>세트 순서 Y → X</div>
-        <a href="https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P08&amp;seat=B-03">https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P08&amp;seat=B-03</a></div>
-      <div class="card"><div class="big">P09 · 좌석 B-04</div><div>세트 순서 X → Y</div>
-        <a href="https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P09&amp;seat=B-04">https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P09&amp;seat=B-04</a></div>
-      <div class="card"><div class="big">P10 · 좌석 B-05</div><div>세트 순서 X → Y</div>
-        <a href="https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P10&amp;seat=B-05">https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P10&amp;seat=B-05</a></div>
-      <div class="card"><div class="big">P11 · 좌석 C-01</div><div>세트 순서 Y → X</div>
-        <a href="https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P11&amp;seat=C-01">https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P11&amp;seat=C-01</a></div>
-      <div class="card"><div class="big">P12 · 좌석 C-02</div><div>세트 순서 Y → X</div>
-        <a href="https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P12&amp;seat=C-02">https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P12&amp;seat=C-02</a></div>
+      <div class="card"><div class="big">P06 · 좌석 A-06</div><div>세트 순서 X → Y</div>
+        <a href="https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P06&amp;seat=A-06">https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P06&amp;seat=A-06</a></div>
+      <div class="card"><div class="big">P07 · 좌석 A-07</div><div>세트 순서 Y → X</div>
+        <a href="https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P07&amp;seat=A-07">https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P07&amp;seat=A-07</a></div>
+      <div class="card"><div class="big">P08 · 좌석 A-08</div><div>세트 순서 Y → X</div>
+        <a href="https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P08&amp;seat=A-08">https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P08&amp;seat=A-08</a></div>
     </div>
     <p class="muted">감독관 화면: <a href="https://f320227.github.io/CBT-checking/supervisor.html">supervisor.html</a> · 진행자 도구: <a href="https://f320227.github.io/CBT-checking/tools.html">tools.html</a></p>
   </section>
@@ -198,8 +190,8 @@
     <h2>6. 감독관 화면에 넣을 파일</h2>
     <table>
       <tr><th style="width:150px">칸</th><th>넣을 파일</th></tr>
-      <tr><td>응시 기록</td><td><code>P01~P12_responses.csv</code> (실험 응시자만)</td></tr>
-      <tr><td>이벤트 기록</td><td><code>P01~P12_events.csv</code></td></tr>
+      <tr><td>응시 기록</td><td><code>P01~P08_responses.csv</code> (실험 응시자만)</td></tr>
+      <tr><td>이벤트 기록</td><td><code>P01~P08_events.csv</code></td></tr>
       <tr><td>기준 그룹 기록</td><td><code>R21~R32_responses.csv</code> + <code>R21~R32_selfreport.csv</code> (나눠 골라도 더해짐)</td></tr>
       <tr><td>정답표</td><td><code>answer_key3.csv</code> (문항 v3용)</td></tr>
       <tr><td>AI 풀이 라이브러리</td><td><code>ai_library.csv</code> (AI11~AI13을 진행자 도구로 정리한 것)</td></tr>
@@ -225,10 +217,6 @@
       <tr><td>P06</td><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
       <tr><td>P07</td><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
       <tr><td>P08</td><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td>P09</td><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td>P10</td><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td>P11</td><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td>P12</td><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
     </table>
     <table>
       <tr><th></th><th>확인 필요 (양성)</th><th>관찰·정상 (음성)</th><th>합계</th></tr>
