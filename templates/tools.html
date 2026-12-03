@@ -51,6 +51,22 @@
     <div id="merge-out"></div>
   </section>
 
+  <section class="panel" aria-labelledby="ai-title">
+    <h2 id="ai-title">3. AI 풀이 라이브러리 만들기</h2>
+    <p class="hint">팀원이 '카메라 → 휴대폰 AI → 이어폰' 방식으로 <strong>AI로만</strong> 푼 응시 기록을 고르세요. 응시자 번호는 AI01…이 아니어도 됩니다(P02처럼 풀었어도 됨).
+      예전에 만든 <code>ai_library.csv</code>를 함께 고르면 이어 붙이고, 자기보고 파일을 함께 고르면 '도움 받음'이 아닌 기록을 알려 줍니다.
+      만든 <code>ai_library.csv</code>는 감독관 화면의 'AI 풀이 라이브러리' 칸에 넣습니다. <span class="error">이 기록은 실험·기준 그룹 칸에는 넣지 마세요.</span></p>
+    <div class="row" style="margin-bottom:8px">
+      <label class="file-slot"><span class="slot-name">AI 이름 <small>예: ChatGPT-4o</small></span>
+        <input type="text" id="lib-ai-name"></label>
+      <label class="file-slot"><span class="slot-name">입력 방식 <small>예: camera_phone_earphone</small></span>
+        <input type="text" id="lib-input-method" value="camera_phone_earphone"></label>
+    </div>
+    <label class="file-slot"><span class="slot-name">AI로 푼 응시 기록 (+ 예전 ai_library.csv, 자기보고) <small>여러 개 선택</small></span>
+      <input type="file" id="f-ai-runs" accept=".csv,text/csv" multiple></label>
+    <div id="ai-out"></div>
+  </section>
+
   <script type="module" src="src/tools-app.js"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { Recorder, indexItems } from '../src/recorder.js';
 import { parseCSV, toCSV } from '../src/csv.js';
-import { mergeFiles, examLinks, roleOf } from '../src/merge.js';
+import { mergeFiles, examLinks, roleOf, buildAiLibrary } from '../src/merge.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -215,4 +215,30 @@ test('추가: 한 세트(X)만 푼 시험 — 배정표 ai_set 빈칸은 AI 안 
   assert.deepEqual(labels.map((l) => `${l.examinee_id}|${l.set_id}|${l.condition}|${l.self_report_help}`),
     ['P01|X|ai|yes', 'P02|X|normal|no', 'P03|X|normal|no', 'P04|X|normal|no']);
   assert.ok(!warnings.some((w) => /ai_set 값이 잘못됨|순서/.test(w)), warnings.join('\n'));
+});
+
+test('추가: AI 풀이 라이브러리 만들기 — P 번호로 푼 AI 기록도 ai_library.csv로, 예전 라이브러리는 이어 붙이고 자기보고 no는 경고', () => {
+  const p2 = examinee('P02', 'A-02', ['X'], { X: 'yes' });
+  const p3 = examinee('P03', 'A-03', ['X'], { X: 'no' });
+  const opt = { aiName: 'ChatGPT', inputMethod: 'camera_phone_earphone' };
+  const first = buildAiLibrary([...p2], opt);
+  assert.deepEqual(first.summary.runs, ['P02-X']);
+  assert.equal(first.rows.length, N);
+  // 예전 라이브러리 + 새 기록(같은 P02 파일을 또 골라도 한 번만) + 자기보고 + 이벤트(쓰지 않음)
+  const files = [{ name: 'ai_library.csv', text: first.csv }, ...p2, ...p3];
+  const { csv, rows, summary, warnings } = buildAiLibrary(files, opt);
+  const lib = parseCSV(csv);
+  assert.deepEqual(Object.keys(lib[0]), ['run_id', 'ai_name', 'input_method', 'set_id', 'item_id', 'ai_answer', 'time_sec']);
+  assert.deepEqual(summary.runs, ['P02-X', 'P03-X']);
+  assert.equal(rows.length, 2 * N);
+  assert.deepEqual(summary.runs_by_set, { X: 2 });
+  // 시간 값은 원래 기록 그대로
+  const orig = parseCSV(p3.find((f) => f.name.endsWith('_responses.csv')).text);
+  assert.deepEqual(lib.filter((r) => r.run_id === 'P03-X').map((r) => r.time_sec), orig.map((r) => r.time_sec));
+  assert.ok(warnings.some((w) => /P03-X: 자기보고가 '도움 받음'이 아님/.test(w)));
+  assert.ok(warnings.some((w) => /세트 X: 실행 2회/.test(w)));
+  assert.ok(!warnings.some((w) => /P02-X/.test(w)), warnings.join('\n'));
+  assert.ok(summary.files.some((f) => /events/.test(f.kind) && /쓰지 않음/.test(f.kind)));
+  // 이름을 비우면 경고
+  assert.ok(buildAiLibrary(p2).warnings.some((w) => /AI 이름 또는 입력 방식/.test(w)));
 });

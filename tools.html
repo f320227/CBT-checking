@@ -52,6 +52,22 @@
     <div id="merge-out"></div>
   </section>
 
+  <section class="panel" aria-labelledby="ai-title">
+    <h2 id="ai-title">3. AI 풀이 라이브러리 만들기</h2>
+    <p class="hint">팀원이 '카메라 → 휴대폰 AI → 이어폰' 방식으로 <strong>AI로만</strong> 푼 응시 기록을 고르세요. 응시자 번호는 AI01…이 아니어도 됩니다(P02처럼 풀었어도 됨).
+      예전에 만든 <code>ai_library.csv</code>를 함께 고르면 이어 붙이고, 자기보고 파일을 함께 고르면 '도움 받음'이 아닌 기록을 알려 줍니다.
+      만든 <code>ai_library.csv</code>는 감독관 화면의 'AI 풀이 라이브러리' 칸에 넣습니다. <span class="error">이 기록은 실험·기준 그룹 칸에는 넣지 마세요.</span></p>
+    <div class="row" style="margin-bottom:8px">
+      <label class="file-slot"><span class="slot-name">AI 이름 <small>예: ChatGPT-4o</small></span>
+        <input type="text" id="lib-ai-name"></label>
+      <label class="file-slot"><span class="slot-name">입력 방식 <small>예: camera_phone_earphone</small></span>
+        <input type="text" id="lib-input-method" value="camera_phone_earphone"></label>
+    </div>
+    <label class="file-slot"><span class="slot-name">AI로 푼 응시 기록 (+ 예전 ai_library.csv, 자기보고) <small>여러 개 선택</small></span>
+      <input type="file" id="f-ai-runs" accept=".csv,text/csv" multiple></label>
+    <div id="ai-out"></div>
+  </section>
+
   <script type="module">
 // 자동 생성: node cli/build-html.mjs (원본: src/csv.js, src/recorder.js, src/merge.js, src/tools-app.js)
 // 포함된 모듈: ["src/csv.js","src/recorder.js","src/merge.js","src/tools-app.js"]
@@ -800,7 +816,103 @@ function examLinks(assignmentRows, baseUrl) {
   });
 }
 
-return { ASSIGNMENT_COLUMNS, AI_LIBRARY_COLUMNS, LABEL_COLUMNS, SYNTHETIC_MARK, REHEARSAL_MARK, roleOf, kindOf, headerOf, mergeFiles, examLinks };
+/**
+ * AI 풀이 라이브러리 만들기 (진행자 도구 3번)
+ * - AI로 푼 응시 기록(*_responses.csv, 정리된 responses.csv)을 응시자 번호와 상관없이 ai_library.csv로 바꿉니다.
+ *   (AI01…이 아니라 P02처럼 다른 번호로 풀었어도 됨)
+ * - 예전에 만든 ai_library.csv를 함께 고르면 이어 붙입니다 (실행 기록을 여러 날에 걸쳐 모을 때).
+ * - 자기보고 파일을 함께 고르면 '도움 받음(yes)'이 아닌 세션을 경고합니다. 이벤트 파일 등은 쓰지 않습니다.
+ * - 세션(응시자 × 세트) 하나 = 실행 1회, run_id = '응시자번호-세트'. 답이 빈칸인 문항은 뺍니다. 시간 값은 그대로 둡니다.
+ * - 정답표는 쓰지 않습니다 (AI 오답 문항 판단은 감독관 화면에서 정답표와 함께 엔진이 함).
+ * @returns { csv, rows, summary: { files, runs, runs_by_set, items }, warnings }
+ */
+function buildAiLibrary(files, options = {}) {
+  const aiName = String(options.aiName || '').trim();
+  const inputMethod = String(options.inputMethod || '').trim();
+  const warnings = [];
+  const summaryFiles = [];
+  const runs = new Map();   // run_id → { rows, sig, from }
+  const self = new Map();   // 'P02|X' → yes/no
+  const sameCols = (cols, want) => want.length === cols.length && want.every((c, i) => c === cols[i]);
+
+  const addRun = (runId, rows, from) => {
+    const sig = rows.map((r) => `${r.item_id}:${r.ai_answer}:${r.time_sec}`).join('|');
+    const prev = runs.get(runId);
+    if (!prev) { runs.set(runId, { rows, sig, from }); return; }
+    if (prev.sig === sig) return; // 같은 기록을 두 번 고름 → 한 번만
+    warnings.push(`${from}: 실행 ${runId}가 ${prev.from}에도 있는데 내용이 다름 (먼저 읽은 것만 씀)`);
+  };
+
+  for (const f of files) {
+    const cols = headerOf(f.text);
+    const rows = parseCSV(f.text);
+    if (sameCols(cols, RESPONSE_COLUMNS)) {
+      summaryFiles.push({ name: f.name, kind: 'responses', rows: rows.length });
+      const bySession = new Map();
+      for (const r of rows) {
+        const key = sessionOf(r);
+        if (!bySession.has(key)) bySession.set(key, []);
+        bySession.get(key).push(r);
+      }
+      for (const [key, rs] of bySession) {
+        const [id, setId] = key.split('|');
+        const runId = `${id}-${setId}`;
+        const lib = rs.filter((r) => String(r.answer).trim() !== '').map((r) => ({
+          run_id: runId, ai_name: aiName, input_method: inputMethod,
+          set_id: setId, item_id: String(r.item_id).trim(), ai_answer: String(r.answer).trim(), time_sec: r.time_sec,
+        }));
+        if (lib.length < rs.length) warnings.push(`${runId}: 답이 빈칸인 문항 ${rs.length - lib.length}개는 뺌`);
+        if (lib.length) addRun(runId, lib, f.name);
+      }
+    } else if (sameCols(cols, AI_LIBRARY_COLUMNS)) {
+      summaryFiles.push({ name: f.name, kind: 'ai_library (이어 붙임)', rows: rows.length });
+      const byRun = new Map();
+      for (const r of rows) {
+        const id = String(r.run_id).trim();
+        if (!byRun.has(id)) byRun.set(id, []);
+        byRun.get(id).push({ ...r, run_id: id });
+      }
+      for (const [id, rs] of byRun) addRun(id, rs, f.name);
+    } else if (sameCols(cols, SELFREPORT_COLUMNS)) {
+      summaryFiles.push({ name: f.name, kind: 'selfreport (확인용)', rows: rows.length });
+      for (const r of rows) self.set(sessionOf(r), String(r.external_help).trim());
+    } else {
+      summaryFiles.push({ name: f.name, kind: kindOf(cols) ? `${kindOf(cols)} (쓰지 않음)` : '알 수 없는 형식 (쓰지 않음)', rows: rows.length });
+    }
+  }
+
+  const rows = [...runs.values()].flatMap((r) => r.rows);
+  if (!rows.length) warnings.push('AI로 푼 응시 기록(responses)이 없습니다.');
+  if (rows.length && (!aiName || !inputMethod)) warnings.push('AI 이름 또는 입력 방식을 입력하지 않아 빈칸으로 저장함');
+  for (const runId of runs.keys()) {
+    const m = runId.match(/^(.*)-([^-]+)$/);
+    const help = m ? self.get(`${m[1]}|${m[2]}`) : undefined;
+    if (help !== undefined && help !== 'yes') warnings.push(`${runId}: 자기보고가 '도움 받음'이 아님 (${help || '빈칸'}) — AI로 푼 기록이 맞는지 확인`);
+  }
+  const runsBySet = {};
+  for (const r of rows) (runsBySet[r.set_id] = runsBySet[r.set_id] || new Set()).add(r.run_id);
+  for (const [setId, s] of Object.entries(runsBySet)) if (s.size < 3) warnings.push(`세트 ${setId}: 실행 ${s.size}회 (세트당 3회 미만 — 감독관 화면에서도 경고)`);
+
+  // 문항별 AI 답 모으기 (정답과 비교하지 않음: 같은 답이 몇 번 나왔는지만)
+  const items = {};
+  for (const r of rows) {
+    const it = (items[r.item_id] = items[r.item_id] || { set_id: r.set_id, answers: {} });
+    it.answers[r.ai_answer] = (it.answers[r.ai_answer] || 0) + 1;
+  }
+  return {
+    csv: rows.length ? toCSV(rows, AI_LIBRARY_COLUMNS, { bom: true }) : '',
+    rows,
+    summary: {
+      files: summaryFiles,
+      runs: [...runs.keys()],
+      runs_by_set: Object.fromEntries(Object.entries(runsBySet).map(([k, v]) => [k, v.size])),
+      items,
+    },
+    warnings,
+  };
+}
+
+return { ASSIGNMENT_COLUMNS, AI_LIBRARY_COLUMNS, LABEL_COLUMNS, SYNTHETIC_MARK, REHEARSAL_MARK, roleOf, kindOf, headerOf, mergeFiles, examLinks, buildAiLibrary };
 })();
 
 // ---- src/tools-app.js ----
@@ -812,7 +924,7 @@ __pg_modules["src/tools-app.js"] = (() => {
 // - 이상 탐지 엔진은 쓰지 않습니다. 파일은 브라우저 안에서만 처리합니다.
 // =============================================================================
 const { parseCSV, toCSV } = __pg_modules["src/csv.js"];
-const { mergeFiles, examLinks, kindOf, headerOf, ASSIGNMENT_COLUMNS } = __pg_modules["src/merge.js"];
+const { mergeFiles, examLinks, kindOf, headerOf, buildAiLibrary, ASSIGNMENT_COLUMNS } = __pg_modules["src/merge.js"];
 
 const $ = (id) => document.getElementById(id);
 const PAGES_URL = 'https://f320227.github.io/CBT-checking/';
@@ -921,6 +1033,43 @@ function renderMerge() {
   );
 }
 
+// ---- 3. AI 풀이 라이브러리 ----
+let aiFiles = []; // 고른 파일 [{ name, text }]
+const currentLibrary = () => buildAiLibrary(aiFiles, { aiName: $('lib-ai-name').value, inputMethod: $('lib-input-method').value });
+
+async function onAiRuns() {
+  aiFiles = [];
+  for (const f of [...$('f-ai-runs').files]) aiFiles.push({ name: f.name, text: await f.text() });
+  renderLibrary();
+}
+
+function renderLibrary() {
+  const box = $('ai-out');
+  box.replaceChildren();
+  if (!aiFiles.length) return;
+  const { rows, summary: s, warnings } = currentLibrary();
+  const itemIds = Object.keys(s.items).sort();
+  box.append(
+    el('h3', {}, '만든 라이브러리'),
+    el('ul', {},
+      el('li', {}, `실행 ${s.runs.length}회: ${s.runs.join(', ') || '없음'}`),
+      el('li', {}, `세트별 ${Object.entries(s.runs_by_set).map(([k, v]) => `세트 ${k} ${v}회`).join(', ') || '없음'} · ${rows.length}행`)),
+    warnings.length
+      ? el('div', { class: 'notices' }, el('strong', {}, `확인할 점 ${warnings.length}건`), el('ul', {}, warnings.map((w) => el('li', {}, w))))
+      : el('p', { class: 'muted' }, '확인할 점 없음'),
+    itemIds.length ? el('details', {}, el('summary', {}, '문항별 AI 답 (같은 답이 나온 횟수 · 정답과는 비교하지 않음)'),
+      el('table', { class: 'link-table' },
+        el('thead', {}, el('tr', {}, el('th', {}, '문항'), el('th', {}, 'AI 답 (횟수)'))),
+        el('tbody', {}, itemIds.map((id) => el('tr', {}, el('td', {}, id),
+          el('td', {}, Object.entries(s.items[id].answers).sort((a, b) => b[1] - a[1]).map(([a, n]) => `${a}번 ×${n}`).join(' · '))))))) : null,
+    rows.length ? el('div', { class: 'row', style: 'margin-top:8px' },
+      el('button', { type: 'button', class: 'primary', onclick: () => { const lib = currentLibrary(); if (lib.csv) download('ai_library.csv', lib.csv); } }, 'ai_library.csv 저장'),
+      el('span', { class: 'hint' }, '저장 버튼을 누르는 순간의 AI 이름·입력 방식이 들어갑니다.')) : null,
+    el('details', {}, el('summary', {}, '읽은 파일 목록'),
+      el('ul', {}, s.files.map((f) => el('li', {}, `${f.name} — ${f.kind}, ${f.rows}행`)))),
+  );
+}
+
 async function init() {
   // 버튼·파일 선택 연결을 먼저 해 두고(설정을 읽는 동안 고른 파일도 처리되도록), 그다음 설정을 읽음
   $('base-url').value = defaultBase();
@@ -928,6 +1077,7 @@ async function init() {
   $('base-url').addEventListener('change', onAssignment);
   $('f-collected').addEventListener('change', onCollected);
   $('rehearsal').addEventListener('change', renderMerge);
+  $('f-ai-runs').addEventListener('change', onAiRuns);
   // AI 이름·입력 방식은 화면을 다시 그리지 않음 (저장할 때 그 값을 씀)
   $('btn-template').addEventListener('click', () => download('assignment.csv', toCSV([], ASSIGNMENT_COLUMNS, { bom: true })));
   try {

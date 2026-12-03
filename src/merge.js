@@ -220,3 +220,99 @@ export function examLinks(assignmentRows, baseUrl) {
     return { examinee_id: q.get('id'), seat_id: q.get('seat') || '', order: q.get('order'), url: `${base}index.html?${q}` };
   });
 }
+
+/**
+ * AI 풀이 라이브러리 만들기 (진행자 도구 3번)
+ * - AI로 푼 응시 기록(*_responses.csv, 정리된 responses.csv)을 응시자 번호와 상관없이 ai_library.csv로 바꿉니다.
+ *   (AI01…이 아니라 P02처럼 다른 번호로 풀었어도 됨)
+ * - 예전에 만든 ai_library.csv를 함께 고르면 이어 붙입니다 (실행 기록을 여러 날에 걸쳐 모을 때).
+ * - 자기보고 파일을 함께 고르면 '도움 받음(yes)'이 아닌 세션을 경고합니다. 이벤트 파일 등은 쓰지 않습니다.
+ * - 세션(응시자 × 세트) 하나 = 실행 1회, run_id = '응시자번호-세트'. 답이 빈칸인 문항은 뺍니다. 시간 값은 그대로 둡니다.
+ * - 정답표는 쓰지 않습니다 (AI 오답 문항 판단은 감독관 화면에서 정답표와 함께 엔진이 함).
+ * @returns { csv, rows, summary: { files, runs, runs_by_set, items }, warnings }
+ */
+export function buildAiLibrary(files, options = {}) {
+  const aiName = String(options.aiName || '').trim();
+  const inputMethod = String(options.inputMethod || '').trim();
+  const warnings = [];
+  const summaryFiles = [];
+  const runs = new Map();   // run_id → { rows, sig, from }
+  const self = new Map();   // 'P02|X' → yes/no
+  const sameCols = (cols, want) => want.length === cols.length && want.every((c, i) => c === cols[i]);
+
+  const addRun = (runId, rows, from) => {
+    const sig = rows.map((r) => `${r.item_id}:${r.ai_answer}:${r.time_sec}`).join('|');
+    const prev = runs.get(runId);
+    if (!prev) { runs.set(runId, { rows, sig, from }); return; }
+    if (prev.sig === sig) return; // 같은 기록을 두 번 고름 → 한 번만
+    warnings.push(`${from}: 실행 ${runId}가 ${prev.from}에도 있는데 내용이 다름 (먼저 읽은 것만 씀)`);
+  };
+
+  for (const f of files) {
+    const cols = headerOf(f.text);
+    const rows = parseCSV(f.text);
+    if (sameCols(cols, RESPONSE_COLUMNS)) {
+      summaryFiles.push({ name: f.name, kind: 'responses', rows: rows.length });
+      const bySession = new Map();
+      for (const r of rows) {
+        const key = sessionOf(r);
+        if (!bySession.has(key)) bySession.set(key, []);
+        bySession.get(key).push(r);
+      }
+      for (const [key, rs] of bySession) {
+        const [id, setId] = key.split('|');
+        const runId = `${id}-${setId}`;
+        const lib = rs.filter((r) => String(r.answer).trim() !== '').map((r) => ({
+          run_id: runId, ai_name: aiName, input_method: inputMethod,
+          set_id: setId, item_id: String(r.item_id).trim(), ai_answer: String(r.answer).trim(), time_sec: r.time_sec,
+        }));
+        if (lib.length < rs.length) warnings.push(`${runId}: 답이 빈칸인 문항 ${rs.length - lib.length}개는 뺌`);
+        if (lib.length) addRun(runId, lib, f.name);
+      }
+    } else if (sameCols(cols, AI_LIBRARY_COLUMNS)) {
+      summaryFiles.push({ name: f.name, kind: 'ai_library (이어 붙임)', rows: rows.length });
+      const byRun = new Map();
+      for (const r of rows) {
+        const id = String(r.run_id).trim();
+        if (!byRun.has(id)) byRun.set(id, []);
+        byRun.get(id).push({ ...r, run_id: id });
+      }
+      for (const [id, rs] of byRun) addRun(id, rs, f.name);
+    } else if (sameCols(cols, SELFREPORT_COLUMNS)) {
+      summaryFiles.push({ name: f.name, kind: 'selfreport (확인용)', rows: rows.length });
+      for (const r of rows) self.set(sessionOf(r), String(r.external_help).trim());
+    } else {
+      summaryFiles.push({ name: f.name, kind: kindOf(cols) ? `${kindOf(cols)} (쓰지 않음)` : '알 수 없는 형식 (쓰지 않음)', rows: rows.length });
+    }
+  }
+
+  const rows = [...runs.values()].flatMap((r) => r.rows);
+  if (!rows.length) warnings.push('AI로 푼 응시 기록(responses)이 없습니다.');
+  if (rows.length && (!aiName || !inputMethod)) warnings.push('AI 이름 또는 입력 방식을 입력하지 않아 빈칸으로 저장함');
+  for (const runId of runs.keys()) {
+    const m = runId.match(/^(.*)-([^-]+)$/);
+    const help = m ? self.get(`${m[1]}|${m[2]}`) : undefined;
+    if (help !== undefined && help !== 'yes') warnings.push(`${runId}: 자기보고가 '도움 받음'이 아님 (${help || '빈칸'}) — AI로 푼 기록이 맞는지 확인`);
+  }
+  const runsBySet = {};
+  for (const r of rows) (runsBySet[r.set_id] = runsBySet[r.set_id] || new Set()).add(r.run_id);
+  for (const [setId, s] of Object.entries(runsBySet)) if (s.size < 3) warnings.push(`세트 ${setId}: 실행 ${s.size}회 (세트당 3회 미만 — 감독관 화면에서도 경고)`);
+
+  // 문항별 AI 답 모으기 (정답과 비교하지 않음: 같은 답이 몇 번 나왔는지만)
+  const items = {};
+  for (const r of rows) {
+    const it = (items[r.item_id] = items[r.item_id] || { set_id: r.set_id, answers: {} });
+    it.answers[r.ai_answer] = (it.answers[r.ai_answer] || 0) + 1;
+  }
+  return {
+    csv: rows.length ? toCSV(rows, AI_LIBRARY_COLUMNS, { bom: true }) : '',
+    rows,
+    summary: {
+      files: summaryFiles,
+      runs: [...runs.keys()],
+      runs_by_set: Object.fromEntries(Object.entries(runsBySet).map(([k, v]) => [k, v.size])),
+      items,
+    },
+    warnings,
+  };
+}

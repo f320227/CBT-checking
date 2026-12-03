@@ -5,7 +5,7 @@
 // - 이상 탐지 엔진은 쓰지 않습니다. 파일은 브라우저 안에서만 처리합니다.
 // =============================================================================
 import { parseCSV, toCSV } from './csv.js';
-import { mergeFiles, examLinks, kindOf, headerOf, ASSIGNMENT_COLUMNS } from './merge.js';
+import { mergeFiles, examLinks, kindOf, headerOf, buildAiLibrary, ASSIGNMENT_COLUMNS } from './merge.js';
 
 const $ = (id) => document.getElementById(id);
 const PAGES_URL = 'https://f320227.github.io/CBT-checking/';
@@ -114,6 +114,43 @@ function renderMerge() {
   );
 }
 
+// ---- 3. AI 풀이 라이브러리 ----
+let aiFiles = []; // 고른 파일 [{ name, text }]
+const currentLibrary = () => buildAiLibrary(aiFiles, { aiName: $('lib-ai-name').value, inputMethod: $('lib-input-method').value });
+
+async function onAiRuns() {
+  aiFiles = [];
+  for (const f of [...$('f-ai-runs').files]) aiFiles.push({ name: f.name, text: await f.text() });
+  renderLibrary();
+}
+
+function renderLibrary() {
+  const box = $('ai-out');
+  box.replaceChildren();
+  if (!aiFiles.length) return;
+  const { rows, summary: s, warnings } = currentLibrary();
+  const itemIds = Object.keys(s.items).sort();
+  box.append(
+    el('h3', {}, '만든 라이브러리'),
+    el('ul', {},
+      el('li', {}, `실행 ${s.runs.length}회: ${s.runs.join(', ') || '없음'}`),
+      el('li', {}, `세트별 ${Object.entries(s.runs_by_set).map(([k, v]) => `세트 ${k} ${v}회`).join(', ') || '없음'} · ${rows.length}행`)),
+    warnings.length
+      ? el('div', { class: 'notices' }, el('strong', {}, `확인할 점 ${warnings.length}건`), el('ul', {}, warnings.map((w) => el('li', {}, w))))
+      : el('p', { class: 'muted' }, '확인할 점 없음'),
+    itemIds.length ? el('details', {}, el('summary', {}, '문항별 AI 답 (같은 답이 나온 횟수 · 정답과는 비교하지 않음)'),
+      el('table', { class: 'link-table' },
+        el('thead', {}, el('tr', {}, el('th', {}, '문항'), el('th', {}, 'AI 답 (횟수)'))),
+        el('tbody', {}, itemIds.map((id) => el('tr', {}, el('td', {}, id),
+          el('td', {}, Object.entries(s.items[id].answers).sort((a, b) => b[1] - a[1]).map(([a, n]) => `${a}번 ×${n}`).join(' · '))))))) : null,
+    rows.length ? el('div', { class: 'row', style: 'margin-top:8px' },
+      el('button', { type: 'button', class: 'primary', onclick: () => { const lib = currentLibrary(); if (lib.csv) download('ai_library.csv', lib.csv); } }, 'ai_library.csv 저장'),
+      el('span', { class: 'hint' }, '저장 버튼을 누르는 순간의 AI 이름·입력 방식이 들어갑니다.')) : null,
+    el('details', {}, el('summary', {}, '읽은 파일 목록'),
+      el('ul', {}, s.files.map((f) => el('li', {}, `${f.name} — ${f.kind}, ${f.rows}행`)))),
+  );
+}
+
 async function init() {
   // 버튼·파일 선택 연결을 먼저 해 두고(설정을 읽는 동안 고른 파일도 처리되도록), 그다음 설정을 읽음
   $('base-url').value = defaultBase();
@@ -121,6 +158,7 @@ async function init() {
   $('base-url').addEventListener('change', onAssignment);
   $('f-collected').addEventListener('change', onCollected);
   $('rehearsal').addEventListener('change', renderMerge);
+  $('f-ai-runs').addEventListener('change', onAiRuns);
   // AI 이름·입력 방식은 화면을 다시 그리지 않음 (저장할 때 그 값을 씀)
   $('btn-template').addEventListener('click', () => download('assignment.csv', toCSV([], ASSIGNMENT_COLUMNS, { bom: true })));
   try {
