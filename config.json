@@ -71,7 +71,7 @@
     "track_combine": "max",
     "stage_cuts": {
       "observe": 30,
-      "check": 50
+      "check": 70
     },
     "accuracy_gate_min": 0.6,
     "reversal_quantile": 0.95,

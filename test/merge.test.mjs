@@ -128,7 +128,7 @@ test('끝까지: 응시자별 파일 → merge-results → run-engine → evalua
   const e = node(['cli/evaluate.mjs', '--results-dir', path.join(tmp, 'results'), '--labels', path.join(dataDir, 'labels.csv')]);
   assert.equal(e.status, 0, e.stderr);
   const md = fs.readFileSync(path.join(tmp, 'results', 'evaluation.md'), 'utf8');
-  assert.match(md, /탐지율 \| '확인 필요'\(50점 이상\)인 ai 세션 수 \/ 전체 ai 세션 수 \| \d+\/4/);
+  assert.match(md, new RegExp(`탐지율 \\| '확인 필요'\\(${config.rules.stage_cuts.check}점 이상\\)인 ai 세션 수 / 전체 ai 세션 수 \\| \\d+/4`));
   assert.ok(!md.includes('합성 데이터(테스트용)'));     // 실제 형식 입력에는 합성 표시가 붙지 않음
   console.log(`    merge → run-engine(${scores.length}세션, 기준 ${scores[0].n_reference_sessions}세션) → evaluate 완료`);
   fs.rmSync(tmp, { recursive: true, force: true });
