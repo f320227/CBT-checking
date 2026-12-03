@@ -1,10 +1,10 @@
 {
-  "created_at": "2026-12-03T02:48:01.487Z",
-  "note": "문항 v4 검증 테스트 전 고정 — 판단 기준 5판",
+  "created_at": "2026-12-03T02:53:04.151Z",
+  "note": "실전 모의 시험(문항 v4 세트 X, 4명) 전 고정 — 판단 기준 5판, 한 세트 응시(order=X) 지원",
   "files": {
     "config.json": "0c028111f0fd64634074fa7150c06e096a77cb740b04c1dd26e9c38de099a443",
     "src/engine.js": "7b2223b7effc66f0f9d70cf2abda64b0a26fb4e8a021feb0d158985bcc16cbce",
-    "src/recorder.js": "7ed40e40d684fd3d220749128b2a80ee9ebcc0dc6badb99d2ff06bc18f5df70a",
+    "src/recorder.js": "490ee89dd0b8a6d40a6e296d7cec85c062136bc830f709ebc03e5c3668336b29",
     "src/csv.js": "2d8fe13e06adb72b5c32cc636424af1a08362daf67f39e9ea5250b14c1b11f81",
     "items/items.json": "29565ad68d6d8a3349b1afbb0e3377c8a3fa62b8687b2389ce76741fc7c08d2c",
     "items/practice.json": "af657c7542d08c43defc24a170d29751ad74dc30c5514254ed315d7a6fb1067c",

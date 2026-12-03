@@ -197,3 +197,22 @@ test('AI 풀이 라이브러리: AI01… 기록은 ai_library.csv로만 저장�
   assert.ok(mergeFiles(files, config).warnings.some((w) => /ai_name 또는 input_method/.test(w)));
   console.log(`    ai_library.csv ${lib.length}행, 실행 ${JSON.stringify(summary.ai_library_runs)}, 실험·기준 그룹 파일에 AI 기록 없음`);
 });
+
+test('추가: 한 세트(X)만 푼 시험 — 배정표 ai_set 빈칸은 AI 안 씀(normal), 순서 X는 경고 없음', () => {
+  const files = [
+    ...examinee('P01', 'A-01', ['X'], { X: 'yes' }), ...examinee('P02', 'A-02', ['X']),
+    ...examinee('P03', 'A-03', ['X']), ...examinee('P04', 'A-04', ['X']),
+  ];
+  files.push({ name: 'assignment.csv', text: toCSV([
+    { examinee_id: 'P01', seat_id: 'A-01', order: 'X', ai_set: 'X' },
+    { examinee_id: 'P02', seat_id: 'A-02', order: 'X', ai_set: '' },
+    { examinee_id: 'P03', seat_id: 'A-03', order: 'X', ai_set: '-' },
+    { examinee_id: 'P04', seat_id: 'A-04', order: 'X', ai_set: 'none' },
+  ], ['examinee_id', 'seat_id', 'order', 'ai_set']) });
+  const { outputs, warnings } = mergeFiles(files, config);
+  assert.equal(parseCSV(outputs['responses.csv']).length, 4 * N);
+  const labels = parseCSV(outputs['labels.csv']);
+  assert.deepEqual(labels.map((l) => `${l.examinee_id}|${l.set_id}|${l.condition}|${l.self_report_help}`),
+    ['P01|X|ai|yes', 'P02|X|normal|no', 'P03|X|normal|no', 'P04|X|normal|no']);
+  assert.ok(!warnings.some((w) => /ai_set 값이 잘못됨|순서/.test(w)), warnings.join('\n'));
+});

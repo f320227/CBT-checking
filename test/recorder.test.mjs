@@ -105,6 +105,10 @@ test('④ order=YX면 Y 세트가 먼저 나오고, 연습 문항은 어떤 파�
   assert.equal(parseOrder('XX'), null);
   assert.equal(parseOrder(''), null);
   assert.equal(parseOrder(null), null);
+  // 한 세트만 푸는 시험 (order=X)
+  assert.deepEqual(parseOrder('X'), ['X']);
+  assert.equal(parseOrder('Z'), null);
+  assert.equal(parseOrder('XYX'), null);
 
   const clock = fakeClock();
   const rec = new Recorder({ examinee_id: 'P02', seat_id: 'B-01', order: parseOrder('YX'), itemsBySet: ITEMS, timeLimitMs: LIMIT, now: clock.now });
@@ -172,4 +176,17 @@ test('추가: 응시 기록 CSV의 열 이름·순서가 엔진 입력 형식과
   const { rec } = started();
   const header = rec.exportFiles()[0].text.replace(/^﻿/, '').split('\n')[0];
   assert.equal(header, 'examinee_id,set_id,seat_id,item_id,answer,time_sec');
+});
+
+test('추가: order=X(한 세트만)이면 세트를 마친 뒤 대기 화면 없이 바로 자기보고로 간다', () => {
+  const { rec, clock } = started(parseOrder('X'));
+  clock.advance(30_000); rec.selectOption(1);
+  rec.submitSet();
+  assert.equal(rec.phase, 'selfreport');
+  rec.setSelfReport('X', 'no');
+  rec.finish();
+  assert.equal(rec.phase, 'done');
+  assert.deepEqual([...new Set(rec.responsesRows().map((r) => r.set_id))], ['X']);
+  assert.equal(rec.responsesRows().length, ITEMS.X.length);
+  assert.deepEqual(rec.selfreportRows().map((r) => r.set_id), ['X']);
 });

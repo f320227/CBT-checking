@@ -24,7 +24,7 @@
 
   <section class="panel" aria-labelledby="links-title">
     <h2 id="links-title">1. 응시 전: 배정표로 응시 링크 만들기</h2>
-    <p class="hint">배정표 열: examinee_id, seat_id, order(XY 또는 YX), ai_set(X 또는 Y). 링크에는 ai_set이 들어가지 않습니다.</p>
+    <p class="hint">배정표 열: examinee_id, seat_id, order(XY 또는 YX), ai_set(X 또는 Y, AI를 쓰지 않은 사람은 빈칸). order는 XY·YX 또는 한 세트만(X). 링크에는 ai_set이 들어가지 않습니다.</p>
     <div class="row">
       <label class="file-slot"><span class="slot-name">배정표 <small>assignment.csv</small></span>
         <input type="file" id="f-assign" accept=".csv,text/csv"></label>
@@ -187,8 +187,10 @@ const BACKUP_VERSION = 1;
 function parseOrder(param, sets = ['X', 'Y']) {
   const s = String(param === undefined || param === null ? '' : param).trim().toUpperCase();
   const arr = s.split('');
-  if (arr.length !== sets.length) return null;
-  if ([...arr].sort().join('') !== [...sets].map((x) => String(x).toUpperCase()).sort().join('')) return null;
+  // 세트 일부만 풀 수도 있음 (예: order=X → 세트 X 하나만). 같은 세트를 두 번 넣거나 없는 세트는 안 됨
+  const allowed = sets.map((x) => String(x).toUpperCase());
+  if (arr.length === 0 || arr.length > allowed.length) return null;
+  if (new Set(arr).size !== arr.length || !arr.every((x) => allowed.includes(x))) return null;
   return arr;
 }
 
@@ -722,8 +724,10 @@ function mergeFiles(files, config = {}, options = {}) {
     for (const id of expIds) {
       const a = byId.get(id.toUpperCase());
       if (!a) { warnings.push(`배정표에 없는 실험 응시자: ${id} (조건표에서 빠짐)`); continue; }
-      const aiSet = String(a.ai_set).trim().toUpperCase();
-      if (!sets.includes(aiSet)) { warnings.push(`${id}: 배정표의 ai_set 값이 잘못됨 (${a.ai_set})`); continue; }
+      // ai_set 빈칸·'-'·NONE = AI를 쓰지 않은 응시자 (모든 세트 normal)
+      const aiRaw = String(a.ai_set ?? '').trim().toUpperCase();
+      const aiSet = ['', '-', 'NONE'].includes(aiRaw) ? null : aiRaw;
+      if (aiSet !== null && !sets.includes(aiSet)) { warnings.push(`${id}: 배정표의 ai_set 값이 잘못됨 (${a.ai_set})`); continue; }
       // 배정표의 세트 순서와 실제로 푼 순서 비교 (응시 기록은 푼 순서대로 저장됨)
       const order = parseOrder(a.order, sets);
       const actual = [...new Set(expResp.filter((r) => r.examinee_id === id).map((r) => r.set_id))];

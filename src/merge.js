@@ -145,8 +145,10 @@ export function mergeFiles(files, config = {}, options = {}) {
     for (const id of expIds) {
       const a = byId.get(id.toUpperCase());
       if (!a) { warnings.push(`배정표에 없는 실험 응시자: ${id} (조건표에서 빠짐)`); continue; }
-      const aiSet = String(a.ai_set).trim().toUpperCase();
-      if (!sets.includes(aiSet)) { warnings.push(`${id}: 배정표의 ai_set 값이 잘못됨 (${a.ai_set})`); continue; }
+      // ai_set 빈칸·'-'·NONE = AI를 쓰지 않은 응시자 (모든 세트 normal)
+      const aiRaw = String(a.ai_set ?? '').trim().toUpperCase();
+      const aiSet = ['', '-', 'NONE'].includes(aiRaw) ? null : aiRaw;
+      if (aiSet !== null && !sets.includes(aiSet)) { warnings.push(`${id}: 배정표의 ai_set 값이 잘못됨 (${a.ai_set})`); continue; }
       // 배정표의 세트 순서와 실제로 푼 순서 비교 (응시 기록은 푼 순서대로 저장됨)
       const order = parseOrder(a.order, sets);
       const actual = [...new Set(expResp.filter((r) => r.examinee_id === id).map((r) => r.set_id))];

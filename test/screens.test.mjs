@@ -139,15 +139,14 @@ test('추가: 더블클릭용 index.html·supervisor.html이 src/·templates/의
   assert.ok(!keys.some((k) => /labels/.test(k)));
 });
 
-test('추가: 검증 테스트 진행표(rehearsal.html)에는 AI 배정·정답 정보가 없다', () => {
+test('추가: 실전 모의 시험 진행표(rehearsal.html)에는 AI 사용자·정답 정보가 없다', () => {
   const html = read('rehearsal.html');
   assert.ok(!/ai_set|correct_answer|정답표 내용|AI 도움으로 푸는 세트/.test(html));
-  // 응시자 4명 P01~P04 (좌석 A-01~A-04), 세트 순서 XY·XY·YX·YX
-  const orders = { P01: 'XY', P02: 'XY', P03: 'YX', P04: 'YX' };
-  for (const [id, o] of Object.entries(orders)) assert.match(html, new RegExp(`order=${o}&amp;id=${id}&amp;seat=A-0${id.slice(-1)}`));
+  // 응시자 4명 P01~P04 (좌석 A-01~A-04), 세트 X만
+  for (const i of [1, 2, 3, 4]) assert.match(html, new RegExp(`order=X&amp;id=P0${i}&amp;seat=A-0${i}`));
   assert.ok(!/id=P0[5-9]&/.test(html), 'P05 이후 링크가 남아 있음');
-  // 링크의 좌석 번호는 응시 화면 형식(A-01)과 맞아야 함
+  assert.ok(!/order=(XY|YX)/.test(html), '두 세트 링크가 남아 있음');
   for (const m of html.matchAll(/seat=([^"&<]+)/g)) assert.match(m[1], /^[A-Z]-[0-9]{2}$/);
-  assert.match(html, /세트당 40분/);
+  assert.match(html, /제한 시간 40분/);
   assert.ok(!/<script[^>]+src=/.test(html));
 });

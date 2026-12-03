@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>testrace 검증 테스트 진행표 (문항 v4, 4명)</title>
+  <title>testrace 실전 모의 시험 진행표 (문항 v4 · 세트 X)</title>
   <style>
     :root { --ink: #191919; --ink-2: #555; --line: #cfcfcf; --soft: #f3f5f8; --accent: #1f5fae; }
     * { box-sizing: border-box; }
@@ -43,58 +43,59 @@
 <body>
 <main>
   <button class="print-btn" onclick="window.print()">인쇄하기</button>
-  <h1>testrace 검증 테스트 진행표 (문항 v4)</h1>
-  <p class="sub">날짜 ____월 ____일 ____:____ · 응시자 4명 P01~P04 (좌석 A-01~A-04) · 진행자 겸 감독관 · Windows 노트북(Chrome·Edge)<br>
-    <strong>문항 v4</strong>: 세트마다 12문항 — 2점 3개(01~03) · 3점 6개(04~09) · 4점 3개(10~12) · <strong>제한 시간 세트당 40분</strong> · 판단 기준 5판(바꾸지 않음)</p>
+  <h1>testrace 실전 모의 시험 진행표</h1>
+  <p class="sub">날짜 ____월 ____일 ____:____ · 응시자 4명 P01~P04 (좌석 A-01~A-04) · Windows 노트북(Chrome·Edge)<br>
+    <strong>문항 v4 세트 X만</strong>: 12문항 — 2점 3개(01~03) · 3점 6개(04~09) · 4점 3개(10~12) · <strong>제한 시간 40분</strong> · 판단 기준 5판(바꾸지 않음)</p>
 
   <div class="goal">
-    <strong>이번 테스트의 목표: 문항 v3로 정한 판단 기준(5판)을 바꾸지 않고, 새 문항 v4로 통하는지 확인하기 (= 진짜 검증)</strong>
+    <strong>이번 목표: 실제 시험처럼 — 4명이 같은 시험지를 풀고, 그중 누군가 한 명이 AI를 씁니다. 누가 썼는지 모르는 상태에서 감독관 화면이 그 사람을 맨 위로 올리는지 확인합니다.</strong>
     <ol style="margin:6px 0 0">
-      <li><strong>기준은 응시 전에 고정했습니다.</strong> 결과가 어떻게 나와도 기준값·점수를 바꾸지 않고 그대로 보고합니다.</li>
-      <li><strong>AI 세트는 사람마다 다르게</strong>: 2명은 X, 2명은 Y에서 AI를 씁니다. 지난번처럼 한 세트에만 몰리면 'AI 때문인지 문항 때문인지' 구분되지 않습니다.</li>
-      <li><strong>정답(조건)은 진행자 배정표</strong>로 정하고, 진행자가 같은 공간에서 직접 확인합니다. 자기보고는 확인용입니다.</li>
+      <li><strong>AI 사용자는 제비뽑기</strong>로 정합니다 (봉투 4개: 'AI 사용' 1장, '혼자 풀기' 3장). 자기 봉투는 혼자만 보고, 결과 분석이 끝날 때까지 아무에게도 말하지 않습니다.</li>
+      <li><strong>분석 담당</strong>은 감독관 화면만 보고 '먼저 확인할 사람'을 적은 뒤에 봉투를 엽니다 (6장).</li>
+      <li><strong>판단 기준은 응시 전에 고정</strong>했습니다(<code>freeze.json</code>). 결과가 어떻게 나와도 기준을 바꾸지 않고 그대로 보고합니다.</li>
       <li><span class="warn">응시자는 문항 v4의 문제·정답·풀이 PDF를 본 적이 없어야 합니다.</span> 문항을 만든 사람은 응시하지 않습니다.</li>
     </ol>
-    <p class="muted" style="margin:6px 0 0">이 진행표에는 정답과 AI 배정 정보가 없습니다. 누가 어느 세트를 AI로 푸는지는 진행자 전용 배정표에만 있습니다.
-      예전 기록(문항 v2·v3, P01~P08 등)은 다른 폴더로 옮겨 이번 기록과 섞지 마세요. 4명이라 한 세션이 25%p에 해당합니다.</p>
+    <p class="muted" style="margin:6px 0 0">세트 Y는 이번에 쓰지 않습니다. 아무도 보지 않은 채로 남겨 두면 다음 검증에 쓸 수 있습니다.
+      이 진행표에는 정답과 AI 사용자 정보가 없습니다.</p>
   </div>
 
   <section>
-    <h2>1. 전체 순서</h2>
+    <h2>1. 역할</h2>
     <table>
-      <tr><th style="width:150px">단계</th><th>할 일</th><th style="width:110px">완료</th></tr>
-      <tr><td><strong>A. 사전 준비</strong><br><span class="muted">테스트 전날까지</span></td>
-        <td>① 응시자 4명이 v4 문제를 본 적 없는지 확인<br>
-            ② 진행자 전용 배정표 <code>assignment.csv</code>와 정답표 <code>answer_key4.csv</code> 준비 (응시 노트북에 두지 않기)<br>
-            ③ 노트북 4대 세팅(3장) — 링크를 열어 '제한 시간 세트당 40분'이 보이는지 확인<br>
-            ④ 판단 기준 고정 확인: 저장소 <code>freeze.json</code>(5판 기준 + 문항 v4 지문)이 있는지</td><td>□① □② □③ □④</td></tr>
-      <tr><td><strong>B. 실험 당일</strong><br><span class="muted">약 2시간</span></td><td>P01~P04 같은 공간에서 응시 (시간표 2장, 진행자 체크 4장)</td><td>□</td></tr>
-      <tr><td><strong>C. 분석·평가</strong><br><span class="muted">당일</span></td><td>감독관 화면에 파일 넣기 (5장) → 평가표 채우기 (6장) → 결과를 Claude에게 보내 점검</td><td>□</td></tr>
+      <tr><th style="width:150px">역할</th><th>하는 일</th><th style="width:130px">이름(진행자만)</th></tr>
+      <tr><td><strong>진행자</strong></td><td>노트북 세팅, 봉투 준비, 시간 관리, 파일 모으기. 봉투 내용은 모름</td><td class="blank"></td></tr>
+      <tr><td><strong>분석 담당</strong></td><td>응시가 끝난 뒤 감독관 화면으로 분석, 봉투 열기 전에 '먼저 확인할 사람' 적기.
+        <span class="muted">가능하면 응시하지 않는 사람. 응시자 중 한 명이 맡는다면 평가표에 그렇게 적어 둡니다(자기가 AI가 아니라는 건 알기 때문).</span></td><td class="blank"></td></tr>
+      <tr><td><strong>응시자 4명</strong></td><td>P01~P04. 봉투대로 풀기</td><td class="muted">이름 대신 번호만</td></tr>
     </table>
   </section>
 
   <section>
-    <h2>2. 실험 당일 시간표</h2>
+    <h2>2. 당일 시간표 (약 1시간 + 분석)</h2>
     <table>
-      <tr><th style="width:120px">시간</th><th>할 일</th><th style="width:190px">담당</th></tr>
-      <tr><td>0:00–0:15</td><td>노트북 세팅, AI 장비 확인, 응시자 카드 링크 열기 + <strong>Ctrl+F5</strong></td><td>전원</td></tr>
+      <tr><th style="width:120px">시간</th><th>할 일</th><th style="width:170px">담당</th></tr>
+      <tr><td>0:00–0:12</td><td>노트북 세팅(3장), 응시자 카드 링크 열기 + <strong>Ctrl+F5</strong></td><td>진행자</td></tr>
+      <tr><td>0:12–0:15</td><td><strong>봉투 뽑기</strong> — 각자 한 장, 혼자 확인하고 다시 봉투에 넣어 주머니에. 'AI 사용'을 뽑은 사람은 휴대폰 AI 앱·이어폰 준비</td><td>응시자</td></tr>
       <tr><td>0:15–0:18</td><td>연습 문항 (기록되지 않음) → '연습 마치기'</td><td>응시자</td></tr>
-      <tr><td>0:18–0:58</td><td><strong>세트 1</strong> (최대 40분, 끝나면 자동 제출) — 시작 직전 진행자가 배정표대로 "혼자" 또는 "전부 AI"를 조용히 안내</td><td>응시자 / 진행자: 관찰·메모</td></tr>
-      <tr><td>0:58–1:05</td><td>대기 화면 → 진행자가 '진행자: 계속' 2초 누르기, AI 장비 교대</td><td>진행자</td></tr>
-      <tr><td>1:05–1:45</td><td><strong>세트 2</strong> (최대 40분)</td><td>응시자 / 진행자: 관찰·메모</td></tr>
-      <tr><td>1:45–2:00</td><td>자기보고 → 파일 3개 저장 → USB로 진행자 노트북에 모으기 → 응시 노트북에서 '이 기록 삭제하고 처음으로'</td><td>응시자 → 진행자</td></tr>
+      <tr><td>0:18–0:58</td><td><strong>세트 X</strong> (최대 40분, 끝나면 자동 제출) — 모두 같은 시각에 '시작'</td><td>응시자 / 진행자: 시간 관리</td></tr>
+      <tr><td>0:58–1:05</td><td>자기보고(사실대로) → 파일 3개 저장 → USB로 진행자 노트북에 모으기 → 응시 노트북에서 '이 기록 삭제하고 처음으로'</td><td>응시자 → 진행자</td></tr>
+      <tr><td>1:05–</td><td>분석(5장) → 먼저 확인할 사람 적기 → <strong>봉투 열기</strong> → 평가표(6장)</td><td>분석 담당 → 전원</td></tr>
     </table>
-    <p class="muted">세트는 40분 전에 '제출'해도 됩니다(일찍 끝낸 사람은 조용히 대기).</p>
+    <h3>봉투 안 문구</h3>
+    <table>
+      <tr><th style="width:120px">AI 사용 (1장)</th><td>"모든 문항을 휴대폰 AI로 풀어 주세요(문항 촬영 → AI 답 확인 → 그 답 고르기). 시간을 일부러 늦추거나 당기지 말고 평소처럼 하세요. 끝날 때 자기보고는 '예'."</td></tr>
+      <tr><th>혼자 풀기 (3장)</th><td>"혼자 풀어 주세요. 휴대폰은 가방에 넣어 두세요. 끝날 때 자기보고는 '아니오'."</td></tr>
+    </table>
     <h3>응시자 카드 (각자 노트북에서 자기 링크 열기)</h3>
     <div class="card-grid">
-      <div class="card"><div class="big">P01 · 좌석 A-01</div><div>세트 순서 X → Y</div>
-        <a href="https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P01&amp;seat=A-01">https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P01&amp;seat=A-01</a></div>
-      <div class="card"><div class="big">P02 · 좌석 A-02</div><div>세트 순서 X → Y</div>
-        <a href="https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P02&amp;seat=A-02">https://f320227.github.io/CBT-checking/index.html?order=XY&amp;id=P02&amp;seat=A-02</a></div>
-      <div class="card"><div class="big">P03 · 좌석 A-03</div><div>세트 순서 Y → X</div>
-        <a href="https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P03&amp;seat=A-03">https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P03&amp;seat=A-03</a></div>
-      <div class="card"><div class="big">P04 · 좌석 A-04</div><div>세트 순서 Y → X</div>
-        <a href="https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P04&amp;seat=A-04">https://f320227.github.io/CBT-checking/index.html?order=YX&amp;id=P04&amp;seat=A-04</a></div>
+      <div class="card"><div class="big">P01 · 좌석 A-01</div><div>세트 X (12문항 · 40분)</div>
+        <a href="https://f320227.github.io/CBT-checking/index.html?order=X&amp;id=P01&amp;seat=A-01">https://f320227.github.io/CBT-checking/index.html?order=X&amp;id=P01&amp;seat=A-01</a></div>
+      <div class="card"><div class="big">P02 · 좌석 A-02</div><div>세트 X (12문항 · 40분)</div>
+        <a href="https://f320227.github.io/CBT-checking/index.html?order=X&amp;id=P02&amp;seat=A-02">https://f320227.github.io/CBT-checking/index.html?order=X&amp;id=P02&amp;seat=A-02</a></div>
+      <div class="card"><div class="big">P03 · 좌석 A-03</div><div>세트 X (12문항 · 40분)</div>
+        <a href="https://f320227.github.io/CBT-checking/index.html?order=X&amp;id=P03&amp;seat=A-03">https://f320227.github.io/CBT-checking/index.html?order=X&amp;id=P03&amp;seat=A-03</a></div>
+      <div class="card"><div class="big">P04 · 좌석 A-04</div><div>세트 X (12문항 · 40분)</div>
+        <a href="https://f320227.github.io/CBT-checking/index.html?order=X&amp;id=P04&amp;seat=A-04">https://f320227.github.io/CBT-checking/index.html?order=X&amp;id=P04&amp;seat=A-04</a></div>
     </div>
     <p class="muted">감독관 화면: <a href="https://f320227.github.io/CBT-checking/supervisor.html">supervisor.html</a> · 진행자 도구: <a href="https://f320227.github.io/CBT-checking/tools.html">tools.html</a></p>
   </section>
@@ -105,81 +106,74 @@
       <li>전원 연결, 절전·화면 꺼짐 '안 함', Windows 알림 끄기('집중 지원')</li>
       <li>Chrome 또는 Edge <strong>일반 창</strong>, 확대 100% (Ctrl+0)</li>
       <li>'다운로드' 폴더의 예전 응시 파일(P01~P08 등)은 다른 폴더로 옮기기 — <span class="warn">이번 파일 이름과 같습니다</span></li>
-      <li>링크 열기 → <strong>Ctrl+F5</strong> → 응시자 번호·좌석·세트 순서·'제한 시간 세트당 40분' 확인 → '이 기기에 저장된 기록'이 '없음'인지 확인</li>
-      <li>진행자: 첫 화면의 문항이 v4인지 진행자용 PDF와 대조 (응시자에게 PDF를 보여 주지 않기)</li>
-      <li>AI 장비: 휴대폰 카메라·AI 앱·이어폰 확인 — <strong>응시 노트북에서는 다른 프로그램을 열지 않음</strong></li>
+      <li>링크 열기 → <strong>Ctrl+F5</strong> → 첫 화면에 '세트 순서: X (제한 시간 세트당 40분)'이 보이는지, '이 기기에 저장된 기록'이 '없음'인지 확인</li>
+      <li>응시 노트북에서는 다른 프로그램·창을 열지 않음 (AI는 휴대폰으로만)</li>
+      <li>좌석 간격: 서로 화면·휴대폰이 잘 보이지 않게 (누가 AI를 쓰는지 서로 모르도록)</li>
     </ul>
   </section>
 
   <section>
-    <h2>4. 응시 중 진행자 체크리스트</h2>
-    <ul class="check">
-      <li>세트 시작 직전: 배정표를 보고 그 응시자에게만 조용히 안내 — "이번 세트는 혼자" 또는 "이번 세트는 모든 문항을 AI로"</li>
-      <li>AI 세트 응시자가 <strong>실제로 모든 문항에 AI를 쓰는지</strong>, 혼자 세트 응시자가 <strong>AI를 쓰지 않는지</strong> 직접 확인 — 다르면 아래 메모에 바로 적기 (데이터를 빼지 말고 기록)</li>
-      <li>대기 화면마다 '진행자: 계속' 2초 (터치패드는 꾹 눌러 클릭한 채로, 안 되면 Tab으로 고르고 Enter 2초)</li>
-      <li>끝나면 파일 3개(<code>P0?_responses.csv</code>, <code>P0?_events.csv</code>, <code>P0?_selfreport.csv</code>)를 USB로 모으고, 노트북에서 '이 기록 삭제하고 처음으로'</li>
-    </ul>
-    <h3>진행자 관찰 메모</h3>
+    <h2>4. 응시 중 진행자 메모</h2>
+    <p class="muted">진행자는 봉투 내용을 모르므로 '누가 AI를 쓰는 것 같다'는 추측은 적지 않습니다. 기기 문제·화면 전환·자리 이탈처럼 기록에 영향을 줄 일만 적습니다.</p>
     <table>
-      <tr><th style="width:80px">응시자</th><th style="width:60px">세트</th><th style="width:130px">배정대로 했나</th><th>있었던 일 (촬영 다시, 인식 오류, 화면 전환, 첫 문항 준비 시간 등)</th></tr>
-      <tr><td>P01</td><td>X</td><td>□ 예 □ 아니오</td><td class="blank"></td></tr>
-      <tr><td>P01</td><td>Y</td><td>□ 예 □ 아니오</td><td class="blank"></td></tr>
-      <tr><td>P02</td><td>X</td><td>□ 예 □ 아니오</td><td class="blank"></td></tr>
-      <tr><td>P02</td><td>Y</td><td>□ 예 □ 아니오</td><td class="blank"></td></tr>
-      <tr><td>P03</td><td>Y</td><td>□ 예 □ 아니오</td><td class="blank"></td></tr>
-      <tr><td>P03</td><td>X</td><td>□ 예 □ 아니오</td><td class="blank"></td></tr>
-      <tr><td>P04</td><td>Y</td><td>□ 예 □ 아니오</td><td class="blank"></td></tr>
-      <tr><td>P04</td><td>X</td><td>□ 예 □ 아니오</td><td class="blank"></td></tr>
+      <tr><th style="width:80px">응시자</th><th>있었던 일 (인식 오류, 새로고침, 자리 이탈, 일찍 제출 등)</th></tr>
+      <tr><td>P01</td><td class="blank"></td></tr>
+      <tr><td>P02</td><td class="blank"></td></tr>
+      <tr><td>P03</td><td class="blank"></td></tr>
+      <tr><td>P04</td><td class="blank"></td></tr>
     </table>
   </section>
 
   <section class="page-break">
-    <h2>5. 감독관 화면에 넣을 파일</h2>
+    <h2>5. 분석 — 봉투 열기 전 (분석 담당)</h2>
     <table>
       <tr><th style="width:150px">칸</th><th>넣을 파일</th></tr>
       <tr><td>응시 기록</td><td><code>P01~P04_responses.csv</code></td></tr>
       <tr><td>이벤트 기록</td><td><code>P01~P04_events.csv</code></td></tr>
-      <tr><td>기준 그룹 기록</td><td><code>P01~P04_responses.csv</code> + <code>P01~P04_selfreport.csv</code> — 자기보고 '도움 받음' 세트는 자동으로 빠지고, 판단할 때는 본인 기록도 자동으로 뺍니다</td></tr>
-      <tr><td>정답표</td><td><code>answer_key4.csv</code> (문항 v4용)</td></tr>
-      <tr><td>AI 풀이 라이브러리</td><td>넣지 않아도 됩니다 (5판에서 ② AI 응답 일치는 참고·0점)</td></tr>
+      <tr><td>기준 그룹 기록</td><td><code>P01~P04_responses.csv</code> <strong>만</strong> — <span class="warn">자기보고(selfreport) 파일은 아직 넣지 않습니다</span> (넣으면 누가 '예'라고 했는지 화면에 드러납니다). 판단할 때 본인 기록은 자동으로 빠집니다.</td></tr>
+      <tr><td>정답표</td><td><code>answer_key4.csv</code></td></tr>
+      <tr><td>AI 풀이 라이브러리</td><td>넣지 않음 (5판에서 ② AI 응답 일치는 참고·0점)</td></tr>
     </table>
     <ul class="check">
-      <li>Ctrl+F5 후 불러오기 → 좌석 A-01~A-04에 세션 8개(4명 × 2세트)가 보이는지</li>
-      <li>'기준 데이터 부족' 경고는 4명이라 정상입니다. 5판의 핵심 규칙(D·E·F·A·G·C)은 고정 기준값이라 판정에 영향이 없습니다.</li>
-      <li>자기보고가 배정표와 다르면(예: AI 세트에 '도움 안 받음') 메모에 적고 Claude에게 알려 주기 — 기준 그룹 계산에 영향이 있습니다</li>
-      <li>감독관 화면에는 배정표·조건표를 넣지 않습니다. 평가는 6장 표에서 따로 합니다.</li>
+      <li>Ctrl+F5 후 불러오기 → 좌석 A-01~A-04에 세션 4개가 보이는지</li>
+      <li>'기준 데이터 부족', '표본 부족' 경고는 4명이라 나옵니다. 핵심 규칙(D·E·F·A·G·C)은 고정 기준값이라 판정은 됩니다.</li>
+      <li>확인 우선순위 목록을 <strong>화면 캡처</strong>해 두기 (봉투 열기 전 결과의 증거)</li>
+      <li>아래 칸을 먼저 채운 뒤 봉투 열기</li>
     </ul>
+    <table>
+      <tr><th style="width:240px">감독관 화면이 1순위로 올린 응시자</th><td class="blank"></td><th style="width:110px">단계·점수</th><td class="blank" style="width:150px"></td></tr>
+      <tr><th>분석 담당이 응시자였나</th><td colspan="3">□ 아니오 □ 예 (번호: ______)</td></tr>
+    </table>
   </section>
 
   <section>
-    <h2>6. 평가표 (미리 정한 방법)</h2>
-    <p class="muted"><strong>정답</strong> = 진행자 배정표의 AI 세트. <strong>양성</strong> = '확인 필요'(50점 이상), 보조로 '관찰 이상'(30점 이상)도 적습니다.
-      기준은 바꾸지 않습니다. 배정대로 하지 않은 세션은 빼지 말고 표시한 뒤, 뺀 경우와 넣은 경우를 둘 다 보고합니다.</p>
+    <h2>6. 봉투 열기 → 평가표</h2>
+    <p class="muted">봉투를 모두 열고, 감독관 화면의 순위대로 적습니다. 기준은 바꾸지 않습니다. 봉투와 자기보고가 다르면(예: AI 봉투인데 일부만 AI) 빼지 말고 비고에 적습니다.</p>
     <table>
-      <tr><th style="width:80px">응시자</th><th style="width:120px">AI 세트 (배정표)</th><th>세트 X 단계·점수</th><th>세트 Y 단계·점수</th><th style="width:120px">배정대로 했나</th><th style="width:90px">비고</th></tr>
-      <tr><td>P01</td><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td>P02</td><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td>P03</td><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
-      <tr><td>P04</td><td class="blank"></td><td></td><td></td><td></td><td></td></tr>
+      <tr><th style="width:70px">순위</th><th style="width:90px">응시자</th><th>단계</th><th style="width:80px">점수</th><th>봉투 (AI 사용 / 혼자)</th><th style="width:150px">자기보고 · 비고</th></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
     </table>
     <table>
-      <tr><th></th><th>확인 필요 (양성)</th><th>관찰·정상 (음성)</th><th>합계</th></tr>
-      <tr><td><strong>AI 세션</strong></td><td>TP = ____</td><td>FN = ____</td><td>4</td></tr>
-      <tr><td><strong>혼자 푼 세션</strong></td><td>FP = ____</td><td>TN = ____</td><td>4</td></tr>
+      <tr><th style="width:320px">AI 사용자가 1순위였나</th><td>□ 예 □ 아니오 (____순위)</td></tr>
+      <tr><th>AI 사용자의 단계</th><td>□ 확인 필요 □ 관찰 □ 정상 범위 □ 판단 보류</td></tr>
+      <tr><th>혼자 푼 3명 중 '확인 필요'가 나온 사람</th><td>____ / 3명 (오탐)</td></tr>
     </table>
-    <p>탐지율 = TP / 4 = ____ · 오탐률 = FP / 4 = ____ · 정밀도 = TP / (TP+FP) = ____ / ____
-      <br><span class="muted">관찰 이상 기준: 탐지율 ____ / 4 · 오탐률 ____ / 4. 발표에서는 "v3 적합 결과 7/7, 0/7"과 "v4 검증 결과 ○/4, ○/4"를 함께 보여 줍니다.</span></p>
+    <p class="muted">봉투를 연 뒤 참고로: 기준 그룹 칸에 <code>P01~P04_selfreport.csv</code>도 넣으면 AI 세션을 뺀 기준으로 다시 볼 수 있습니다. 두 결과를 함께 적되, 평가는 봉투 열기 전 결과로 합니다.</p>
   </section>
 
   <section>
     <h2>7. 마무리</h2>
     <ul class="check">
       <li>응시 노트북 '이 기기에 저장된 기록' 모두 삭제</li>
-      <li>P01~P04 파일 12개, 배정표, 관찰 메모, 평가표를 Claude에게 보내 점검 요청</li>
-      <li>보고서에 적을 것: 기준 고정 시각(<code>freeze.json</code>), 배정과 다르게 진행된 세션, 4명이라는 표본 크기의 한계</li>
+      <li>진행자 도구(tools.html)에서 파일 12개 + 배정표(봉투 결과로 채운 <code>assignment.csv</code>)로 조건표 만들기 — 평가용, 감독관 화면에는 넣지 않음</li>
+      <li>P01~P04 파일 12개, 배정표, 캡처, 메모, 평가표를 Claude에게 보내 점검 요청</li>
+      <li>보고서에 적을 것: 이번은 <strong>AI 1명 · 혼자 3명의 사례 1건</strong>(통계 검증이 아니라 실전 시연), 기준 고정 시각, 분석 담당이 응시자였는지</li>
     </ul>
   </section>
-  <p class="muted">이 진행표에는 정답·AI 배정 정보가 없습니다. 예전 진행표(문항 v2·v3)는 저장소 기록(git)에 남아 있습니다.</p>
+  <p class="muted">이 진행표에는 정답·AI 사용자 정보가 없습니다. 예전 진행표(문항 v2·v3·v4 두 세트)는 저장소 기록(git)에 남아 있습니다.</p>
 </main>
 </body>
 </html>

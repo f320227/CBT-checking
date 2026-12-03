@@ -1236,8 +1236,10 @@ const BACKUP_VERSION = 1;
 function parseOrder(param, sets = ['X', 'Y']) {
   const s = String(param === undefined || param === null ? '' : param).trim().toUpperCase();
   const arr = s.split('');
-  if (arr.length !== sets.length) return null;
-  if ([...arr].sort().join('') !== [...sets].map((x) => String(x).toUpperCase()).sort().join('')) return null;
+  // 세트 일부만 풀 수도 있음 (예: order=X → 세트 X 하나만). 같은 세트를 두 번 넣거나 없는 세트는 안 됨
+  const allowed = sets.map((x) => String(x).toUpperCase());
+  if (arr.length === 0 || arr.length > allowed.length) return null;
+  if (new Set(arr).size !== arr.length || !arr.every((x) => allowed.includes(x))) return null;
   return arr;
 }
 
